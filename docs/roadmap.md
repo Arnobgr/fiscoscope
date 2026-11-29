@@ -1,31 +1,31 @@
 # Roadmap — Fiscoscope for citizens: transparency & accountability
 
-Written 2026-10-26, last updated 2026-11-14. This is the forward plan;
+Written 2026-10-26, last updated 2026-11-29. This is the forward plan;
 `known-gaps.md` stays the reference for what is blocked and
 `runtime-discoveries.md` for why existing KPIs are built the way they are.
 
-**Status (2026-11-14).** Phase 0, Phase 1, 3.1 (State performance
+**Status (2026-11-29).** Phase 0, Phase 1, 3.1 (State performance
 scorecard + drill-down page), 2.1 (€ per inhabitant in constant euros on
 7 KPIs, Session J) and 2.4 (automatic context sentence on 14 cards,
 Session K; Part 6) are done and live: 16 KPIs on the site. **The next
-item is Phase 4** ("Ma commune", starting with 4.1, the OFGL fetcher).
-There is no brief yet: Part 7 gathers its starting point (source
-re-checked 2026-11-14, volumes, pitfalls, decisions to settle); turn it
-into a brief in the format of Part 5.
+item is Phase 4** (local finances). Its brief is Part 7, with the owner's
+decisions taken on 2026-11-29: départements and régions first (4.0–4.3,
+starting with 4.0, raw-cache pruning), communes as a second delivery
+(4.4–4.5).
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
    needed: Part 4 holds the repo conventions, environments and shipping steps,
    Part 5 the 3.1 brief (kept as the model brief and the reference for the
    performance datasets), Part 6 the decisions behind 2.4 (context
-   sentences), Part 7 the starting point for Phase 4.
-2. Take the next unchecked item from Part 3 (today: Phase 4, item 4.1).
-3. Before writing code, re-run that source's queries (the appendix and
-   Part 7.6 for OFGL; Part 5.8 for the performance datasets): dataset IDs
-   and columns drift (Part 4.1).
+   sentences), Part 7 the Phase 4 brief.
+2. Take the next unchecked item from Part 3 (today: Phase 4, item 4.0).
+3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
+   Part 5.8 for the performance datasets): dataset IDs and columns drift
+   (Part 4.1).
 4. Settle the open decisions with the owner before building (Part 5.5 shows
-   the format used for 3.1, Part 6.4 the one used for 2.4, Part 7.5 lists
-   those for Phase 4).
+   the format used for 3.1, Part 6.4 the one used for 2.4; Phase 4's are
+   settled in Part 7.5).
 5. When done, follow "After each item" at the end of Part 3.
 
 Figures quoted in Parts 1–2 are as of 2026-10-26 unless dated otherwise; Part 5
@@ -346,14 +346,20 @@ processor **and** a regenerated `backend/data/output/*.json` on the VPS.
 | 3.3 | **Factual timeline bands** on long series: crises (2008, 2020), governments and finance ministers with dates — same treatment for every government | Static, sourced list (Légifrance/gouvernement.fr dates) | Bands toggleable; no colour coding by party |
 | 3.4 | Monthly execution: add same-month-last-year line and, when the LFI credits dataset exists for the year, the voted annual total | existing + S15 | Shows "à fin mars, X % des dépenses votées" when data allows |
 
-### Phase 4 — Local finances: "Ma commune" (L)
+### Phase 4 — Local finances: départements, régions, then "Ma commune" (L)
+
+Reordered 2026-11-29 (brief and decisions: Part 7). Départements and régions
+ship first; communes are a second delivery. No comparison between
+territories in either (moved to "Later" below).
 
 | # | Item | Done when |
 |---|------|-----------|
-| 4.1 | Fetcher for OFGL (communes consolidated, GFP, départements, régions) — server-side filtered exports of ~10 aggregates, all years | Raw cached, < 100 MB total |
-| 4.2 | Processor producing per-territory JSON sharded by département (debt, staff costs, capital spending, gross savings, local taxes — all €/hab) plus strata medians from `tranche_population` | Each commune compares to the median of its stratum |
-| 4.3 | Search-by-commune page (name or postcode) with 2018–2025 series and stratum comparison; "durée de désendettement" (debt ÷ gross savings) as the headline solvency ratio | Works for any of ~35 k communes; mobile-friendly |
-| 4.4 | Département and région views (2012–2025) | Same template |
+| 4.0 | Raw-cache pruning: `save_raw` keeps the last 3 dated files per source | Older copies deleted on write; undated files untouched; VPS cleaned once |
+| 4.1 | Fetcher for the OFGL **consolidated** départements and régions bases — 8 aggregates, all years, one export each | Raw cached; `meta.json` shows the step `ok` |
+| 4.2 | Processor: one JSON per level, 8 series in € per inhabitant plus "durée de désendettement" (debt ÷ gross savings); each series starts when the entity exists in its current form (Part 7.3) | Every département 2012–2025 and région 2016–2025, breaks and special entities noted |
+| 4.3 | Page "Finances locales": pick a département or a région, see its series with the debt-repayment period as the headline | Mobile-friendly; OFGL named on Methodology and in the footer |
+| 4.4 | Communes: fetcher (OFGL communes consolidée, CSV gzipped) + postcode base; processor sharded by département + search index | Raw < 100 MB; one file per département |
+| 4.5 | Search-by-commune page (name or postcode), 2018–2025 series, same template as 4.3 | Works for any of ~35 k communes; mobile-friendly |
 
 ### Phase 5 — Procurement & integrity (M)
 
@@ -376,6 +382,19 @@ processor **and** a regenerated `backend/data/output/*.json` on the VPS.
 | 6.5 | Embeddable chart iframe for journalists | `/embed/kpi/<slug>` route |
 | 6.6 | Accessible data table under each chart | Screen-reader users can read every value |
 
+### Later — ideas for once Phases 0–6 are done
+
+Not scheduled. Each was deliberately left out of an earlier item; the
+reason and the data needed are kept here so it can be picked up later.
+
+| # | Idea | Why deferred / what it needs |
+|---|------|------------------------------|
+| L.1 | **Compare a commune with similar communes**: median of its population band (OFGL `tranche_population`, 11 bands), optionally filtered by `rural` / `montagne` / `touristique` with a minimum group size (e.g. 30) | Owner, 2026-11-29: not needed for the first delivery. Medians must be computed by the processor (OFGL does not publish them); band 10 has only 42 communes. Principle 2: medians, never a ranking |
+| L.2 | **Compare a département** with the median of its population band (`dep_tranche_population`, 5 bands) or of its `dep_status` (rural / urbain) | Same decision. ~95 départements: groups of 15–30 |
+| L.3 | **Special cases inside comparisons**: Paris (commune + département since 2019), Métropole de Lyon, the three CTUs (Corse, Guyane, Martinique), Mayotte, overseas communes (129, own tax system) — exclude from medians, keep their page with a note | Only matters once L.1/L.2 exist |
+| L.4 | **Link merged communes to their predecessors** (communes nouvelles) with INSEE's commune history (COG), so a 2019 merger shows 2018 too | 589 codes disappeared 2018→2025; 4.4 starts each series at the commune's creation |
+| L.5 | **Régions 2012–2015 on today's map** by summing the predecessors (OFGL already files them under the new code, Part 7.3) | Owner, 2026-11-29: régions start in 2016 |
+
 ---
 
 ## Part 3 — Suggested order
@@ -387,6 +406,8 @@ processor **and** a regenerated `backend/data/output/*.json` on the VPS.
    effort; data is clean and official. Brief: Part 5.~~ ✅ 2026-11-09
 4. ~~**2.1**~~ ✅ 2026-11-12. ~~**2.4**~~ ✅ 2026-11-14.
 5. ▶ **NEXT — Phase 4** — largest new audience (local relevance).
+   Départements and régions first (4.0 → 4.3, brief: Part 7), then
+   communes (4.4 → 4.5, Part 7.8).
 6. **3.2, 5.1**, then the rest of Phases 2, 5 and 6.
 
 Phases group work by theme; this list sets the order. Phase 2 cannot be done in
@@ -870,140 +891,281 @@ Principle 2 applies: state a fact, never a verdict.
 
 ---
 
-## Part 7 — Starting point for the next item: Phase 4 "Ma commune"
+## Part 7 — Brief for the next item: Phase 4 "Finances locales"
 
-**Status:** not started, no brief yet. This part records the source as
-re-checked on 2026-11-14 and the code it will plug into, so the brief can
-be written without re-exploring. Write the brief in the format of Part 5
-(goal, data, deliverables, decisions, caveats, done when, queries), settle
-7.5 with the owner, then build 4.1 → 4.2 → 4.3 (4.4 reuses the template).
+**Status:** brief written 2026-11-29 from the source re-checked that day
+(everything below is as of 2026-11-29 unless dated otherwise). The owner's
+decisions are in 7.5. Build 4.0 → 4.1 → 4.2 → 4.3 (départements and
+régions); communes (4.4–4.5) are the second delivery, prepared in 7.8.
 
-### 7.1 Goal (from Part 2)
-Let a citizen find their commune (name or postcode) and see its finances
-over 2018–2025 in € per inhabitant (debt, staff costs, capital spending,
-gross savings, local taxes) next to the median of communes of the same
-population band, with the debt-repayment period ("durée de désendettement"
-= debt ÷ gross savings, in years) as the headline solvency ratio. Then the
-same for départements and régions (2012–2025). Principle 2: medians of
-comparable communes, never a ranking of communes.
+### 7.1 Goal
+Let a citizen pick their département or région and see its finances in
+€ per inhabitant: debt, staff costs, capital spending, gross savings, tax
+revenue, operating revenue, total spending, debt annuity. The headline is
+the **durée de désendettement** (debt ÷ gross savings, in years): how many
+years of savings it would take to repay the debt. Départements 2012–2025,
+régions 2016–2025. Then the same for communes (2018–2025). No comparison
+between territories in this phase (owner, 7.5): each page shows one
+territory's own series. Principle 2 still applies: no ranking, no
+adjectives.
 
-### 7.2 Source re-checked (2026-11-14)
-`https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/{id}` (OpenDataSoft,
-Licence Ouverte v2.0 Etalab). No API key.
+### 7.2 Data — data.ofgl.fr (OpenDataSoft, Licence Ouverte v2.0 Etalab)
+API base: `https://data.ofgl.fr/api/explore/v2.1/catalog/datasets`. No key.
 
-| Dataset id | Modified | Rows | Years |
-|------------|----------|------|-------|
-| `ofgl-base-communes-consolidee` | 2026-07-28 | 13.5 M | 2018–2025 (~1.69 M rows/year) |
-| `ofgl-base-communes` (budget principal only) | 2026-07-29 | 21.9 M | 2018–2025 |
-| `ofgl-base-gfp` (intercommunalités) | 2026-07-22 | 3.1 M | 2018–2025 |
-| `ofgl-base-departements` | 2026-08-05 | 319 k | 2012–2025 |
-| `ofgl-base-regions` | 2026-07-17 | 24.5 k | 2012–2025 |
+| Dataset id | Modified | Rows | Years | Use |
+|------------|----------|------|-------|-----|
+| `ofgl-base-departements-consolidee` | 2026-07-17 | 88,417 | 2012–2025 | **4.1** |
+| `ofgl-base-regions-consolidee` | 2026-07-17 | 14,547 | 2012–2025 | **4.1** (2016+) |
+| `ofgl-base-communes-consolidee` | 2026-07-28 | 13.5 M | 2018–2025 | 4.4 (7.8) |
+| `ofgl-base-departements`, `ofgl-base-regions` | 2026-08-05, 2026-07-17 | 319 k, 24.5 k | 2012–2025 | **Don't use**: main and annex budgets are separate rows, not consolidated |
 
-- **Use the consolidated communes base** (budget principal + budgets
-  annexes, cross-flows neutralised): it is what the roadmap's Lyon sample
-  used and what compares communes that run services in annex budgets.
-- **Fields** (communes consolidée): `exer` (date, `exer=date'2025'` in
-  `where`), `insee` / `com_code` (INSEE code 2025), `com_name`, `categ`
-  (`Commune`, or `PARIS`), `dep_code`, `dep_name`, `reg_code`, `epci_code`,
-  `epci_name`, `tranche_population` (stratum **as of 1 Jan 2025**, codes
-  `0`–`10`: 0 < 100 hab, 1 100–199, 2 200–499, 3 500–1,999, 4 2,000–3,499,
-  5 3,500–4,999, 6 5,000–9,999, 7 10,000–19,999, 8–10 the larger bands —
-  read the full field description for their bounds), `rural`, `montagne`,
-  `touristique`, `qpv`, `tranche_revenu_imposable_par_habitant`, `agregat`,
-  `montant` (€), `ptot` (population of the year), `euros_par_habitant`,
-  `presence_budget`, plus `montant_bp`/`_ba`/`_flux`, `ordre_analyse*`.
-- **53 aggregates** in 2025, including the five of 4.2 under these exact
-  names: `Encours de dette`, `Frais de personnel`, `Dépenses d'équipement`,
-  `Epargne brute`, `Impôts locaux` (also `Annuité de la dette`,
-  `Recettes de fonctionnement`, `Dépenses totales`…).
-- **Coverage 2025:** 34,778 communes (strata counts: 0: 3,260 · 1: 5,326 ·
-  2: 9,396 · 3: 11,212 · 4: 2,286 · 5: 1,021 · 6: 1,216 · 7: 568 · 8: 359 ·
-  9: 92 · 10: 42). 101 `dep_code` values, of which `2A`, `2B`, `971`–`974`,
-  `976` are not two digits; the largest département has 887 communes.
-  The dataset page says **97 communes have no 2025 accounts yet** (e.g.
-  Mende, Gaillard), to be added late December with the DGFiP final
-  balances.
-- **Sample (Lyon `69123`, 2025):** debt 730 €/hab (384.6 M€, `ptot`
-  526,912), gross savings 166 €/hab — same as on 2026-10-26.
+"Consolidée" = main budget + annex budgets, with the flows between them
+neutralised (`montant` = `montant_bp` + `montant_ba` − `montant_flux`).
 
-### 7.3 Volume (measured 2026-11-14)
-`/exports/csv` with `select=exer,insee,agregat,montant,euros_par_habitant,ptot`
-and `where=exer=date'2025' and agregat='Encours de dette'`: 34,778 rows,
-**2.1 MB, 3.6 s**. Hence 5 aggregates × 8 years ≈ 84 MB of CSV, and 10
-aggregates ≈ 170 MB — over the "< 100 MB total" of 4.1. Ways to fit:
-one request per aggregate (drop the `agregat` column), keep
-`euros_par_habitant` only and recompute nothing, round to whole euros, store
-commune attributes (name, département, stratum…) once from a single
-export rather than on every row, and compress the cached raw. The
-records endpoint (100 rows per page) does not suit this (Part 4.2).
+- **Fields** (départements consolidée): `exer` (date; `exer=date'2025'` in
+  `where`), `dep_code`, `dep_name`, `categ` (`DEPT`, `ML` = Métropole de
+  Lyon, `PARIS`), `siren`, `lbudg` (entity name), `reg_code`, `reg_name`,
+  `outre_mer`, `dep_status`, `dep_tranche_population`, `agregat`,
+  `montant` (€), `ptot` (total INSEE population on 1 Jan of the year),
+  `euros_par_habitant` (on `ptot`), `pmun`, `euros_par_habitant_pmun`,
+  `montant_bp`/`_ba`/`_flux`, `ordre_analyse*`. Régions consolidée: the
+  same with `reg_code`, `reg_name`, `categ` (`REG`, `CTU`), `reg_is_ctu`,
+  and no `dep_*`.
+- **The 8 aggregates** (exact names, present every year 2012–2025 in both
+  bases): `Encours de dette`, `Frais de personnel`, `Dépenses d'équipement`,
+  `Epargne brute`, `Impôts et taxes`, `Recettes de fonctionnement`,
+  `Dépenses totales`, `Annuité de la dette`. 67 aggregates exist in 2025
+  (départements), 66 (régions).
+- **Not `Impôts locaux`** for these two levels: in 2021 départements and
+  régions lost most of their own taxes and received a share of VAT instead.
+  Median per inhabitant, départements: `Impôts locaux` 332 € (2020) → 99 €
+  (2021), `TVA` 0 → 239 €, `Impôts et taxes` 745 → 790 € (continuous).
+  Régions: `Impôts locaux` 129 → 10 € (−1 € in 2022). `Impôts et taxes`
+  includes the VAT share, so it is the continuous series (mention the reform
+  in the explainer).
+- **Size:** the 8 aggregates, all years, all columns: 2.5 MB (départements,
+  11,072 rows, 7.6 s) + 0.45 MB (régions, 2,192 rows, 2.6 s). Normal JSON
+  raw caching is fine.
+- **Completeness:** no empty `montant` in either export. Negative gross
+  savings are rare at this level: 0–2 départements a year.
+- **Sample (2025, départements, `categ = DEPT`):** median debt 523 €/hab,
+  median gross savings 117 €/hab (190 in 2022, 93 in 2024), so a median
+  repayment period of ~4.5 years. Paris 5,383 €/hab of debt, Métropole de
+  Lyon 1,417, Rhône 729.
 
-### 7.4 What exists and pitfalls
-- **Backend:** `fetch_ods_records` (small datasets only) and `save_raw` in
-  `fetchers/__init__.py`; `save_raw` writes one JSON per source and day —
-  check whether that suits ~80 MB, or save a gzip and document the
-  exception. `api.py` serves any name matching `^[a-z0-9_]+$` from
-  `data/output/` at `/api/kpi/<name>`: shard names must be lower case
-  (`2A` → `2a`). The annual cron (1 Feb, 1 Jun, 1 Nov) catches the
-  mid-year OFGL release; the late-December 2025 completion lands on 1 Feb.
-- **Frontend:** routes in `App.tsx` (`/`, `/kpi/:slug`, `/methodologie`,
-  `/performance`); the only table and the mobile card pattern are in
-  `pages/PerformanceDetail.tsx`; fixtures are lazy-loaded
-  (`import.meta.glob`), so per-département fixtures don't weigh on the
-  bundle. OFGL must be named on `Methodology.tsx` and in the footer of
-  `AppShell.tsx`.
-- **Postcodes are not in OFGL.** Search by postcode needs a second source
-  (e.g. the La Poste postcode base on data.gouv.fr, or geo.api.gouv.fr at
-  build time — never a runtime call to a third party without deciding it).
-  One postcode maps to several communes and vice versa.
-- **Paris** (`categ = PARIS`, `75056`) carries département functions since
-  2019: its debt is 5,383 €/hab in 2025, not comparable with any stratum.
-  Lyon is in the Métropole de Lyon, which also holds département powers
-  at the EPCI level. Overseas communes may need their own comparison.
-- **Communes change:** mergers (communes nouvelles) change INSEE codes and
-  populations across 2018–2025; the stratum is the 2025 one for every year.
-- **Debt-repayment period** is undefined or meaningless when gross savings
-  are ≤ 0: show "épargne brute négative" rather than a negative number of
-  years. Tiny communes (stratum 0) have volatile per-head values.
-- **Medians per stratum** must be computed by the processor (OFGL does not
-  publish them in these datasets) over communes with accounts that year.
+### 7.3 Entities and breaks (solved — the series rule)
+OFGL files a merged entity's predecessors **under the successor's code**:
+Bas-Rhin and Haut-Rhin appear as two rows coded `67A` ("Alsace") every year
+2012–2020, and the pre-2016 régions as several rows under the new région
+code (2012–2015, codes 27, 28, 32, 44, 75, 76, 84). `siren` tells them
+apart. No other (year, code) has more than one row.
 
-### 7.5 Decisions to settle with the owner
-1. **Scope of the first delivery:** communes only (4.1–4.3), with
-   départements/régions (4.4) later, or all levels together?
-2. **Aggregates:** the five of 4.2 plus the debt-repayment period, or more
-   (operating revenue, total spending, debt annuity)? Drives the raw size
-   (7.3).
-3. **Comparison group:** population stratum only (4.2), or also
-   `rural`/`montagne`/`touristique` filters?
-4. **Search:** name only first, or name + postcode (needs the second source
-   above and its own fetcher)?
-5. **Sharding:** one JSON per département (≤ 887 communes × 8 years ×
-   ~6 values) plus a small search index (name, code, département), or one
-   file per commune?
-6. **Paris and Lyon:** show with a note and no stratum median, or exclude
-   from medians only?
-7. **Raw caching exception:** compressed raw for this source, or keep JSON
-   and accept the size?
+**Rule: a series starts in the first year the entity exists in its current
+form** (owner, 7.5: régions on the 2016 map; the same rule for départements
+is a stated default). One series per current code; skip earlier years.
 
-### 7.6 Re-verification queries (run before coding)
+| Entity | Code | Series | Why |
+|--------|------|--------|-----|
+| 92 départements | `01`…`95`, `971`, `974` (except those below) | 2012–2025 | unchanged |
+| Mayotte | `976` | 2012–2025 | département that also holds regional powers; not in the régions base |
+| Alsace (Collectivité européenne d'Alsace) | `67A` | 2021–2025 | Bas-Rhin + Haut-Rhin merged in 2021 (two rows per year before) |
+| Rhône | `69` | 2015–2025 | lost the Lyon area to the Métropole in 2015 |
+| Métropole de Lyon | `691`, `categ = ML` | 2015–2025 | holds département powers on its territory since 2015 |
+| Paris | `75`, `categ = PARIS` | 2019–2025 | commune + département in one since 2019; the 2012–2018 rows (`categ = DEPT`) are the département alone |
+| Corse-du-Sud, Haute-Corse, Martinique, Guyane | `2A`, `2B`, `972`, `973` | not shown | ended 2017 (Corse) / 2015 (Martinique, Guyane); now CTUs in the régions base |
+| 14 régions (`REG`) | `01`, `04`, `11`…`93` | 2016–2025 | 2016 regional map |
+| Martinique, Guyane (`CTU`) | `02`, `03` | 2016–2025 | single territorial authorities: région + département |
+| Corse (`CTU`) | `94` | 2018–2025 | CTU since 2018; the 2016–2017 `REG` rows are the région alone |
+
+In 2025: 97 entities in the départements base (95 `DEPT` + `ML` +
+`PARIS`) and 17 in the régions base (14 `REG` + 3 `CTU`). Count them from
+the data, don't hard-code. Test the rule on the codes above; a new merger
+shows up as a second row per year under one code.
+
+### 7.4 Deliverables
+**4.0 — Raw-cache pruning (do first, small)**
+- `save_raw` (`fetchers/__init__.py`) deletes older copies of the same
+  source after writing, keeping the **3 most recent** (about one year of
+  annual runs; the monthly sources keep 3 months). Match the exact name
+  `{source}_YYYY-MM-DD.json` (regex, not a bare glob) so pruning
+  `oecd_debt` never touches another source sharing the prefix. Undated
+  files (`insee_idbanks.json`, `insee_idbank_mapping.csv/.zip`) are never
+  touched. Processors only read the newest file (`latest_raw`), so nothing
+  else changes.
+- Tests: keeps 3, deletes the rest, leaves another source with the same
+  prefix and undated files alone.
+- Update PRD §12 constraint 3's wording in `docs/PRD.md` ("audit trail":
+  last 3 runs) and Part 4.2 of this file.
+- After the VPS pull: run one fetcher (or a one-line cleanup) so the
+  existing backlog is pruned; check `backend/data/raw/` size before/after.
+
+**4.1 — Fetcher** `fetchers/ofgl.py`
+- One `/exports/json` request per base with server-side `select`
+  (`exer, <code>, <name>, categ, siren, ptot, agregat, montant,
+  euros_par_habitant`) and `where agregat in (…8 names…)`; double-quote
+  the names in ODSQL (`"Dépenses d'équipement"` breaks with single quotes).
+  Not `fetch_ods_records` (110 pages of 100).
+- `save_raw("ofgl_departements", …)`, `save_raw("ofgl_regions", …)` before
+  processing. Fail loudly if an aggregate returns no rows (names drift).
+- Register in `run_annual` (`run_pipeline.py`). OFGL publishes mid-year
+  (July), so the 1 November run picks up a new year; 1 February and 1 June
+  re-fetch the same vintage.
+
+**4.2 — Processor** `processors/local_finances.py`
+- Applies 7.3, then per entity and year: the 8 aggregates in € per
+  inhabitant **in constant euros of the latest full CPI year** (as 2.1:
+  deflate OFGL's current-euro `montant` with `cpi_annual`, divide by OFGL's
+  `ptot`, not the INSEE national population), plus `debt_years` =
+  `Encours de dette` ÷ `Epargne brute` (from `montant`; unaffected by
+  inflation). Gross savings ≤ 0 → `debt_years: null` with
+  `negative_savings: true` (the page says "épargne brute négative", never a
+  negative number of years). Zero debt → 0 years.
+- Outputs `local_departements.json` and `local_regions.json` (served at
+  `/api/kpi/<name>`, no API change): `level`, `kpi_name`, `source`,
+  `methodology` (French), `last_updated`, `base_year`, `aggregates`
+  (`[{id, label}]`), `entities: [{code, name, categ, first_year, note?,
+  series: {<aggregate_id>: [{year, value}]}, debt_years: [{year, value,
+  negative_savings?}]}]`. Codes lower case if ever used in a file name
+  (`2A` → `2a`, Part 7.8). Expected size: ~100 entities × 14 years × 9
+  values, a few hundred KB.
+- `note` for Paris, Métropole de Lyon, Rhône, Alsace, Mayotte and the
+  three CTUs (what the entity covers, why the series starts when it does).
+- Tests (`raw_dir` fixture, Part 4.2): the series rule (two rows under one
+  code before a merger → series starts at the merger year), negative
+  savings, constant-euro conversion, `Impôts et taxes` used (not
+  `Impôts locaux`).
+
+**4.3 — Frontend**
+- New page "Finances locales" (route `/finances-locales`, link in the
+  header nav of `AppShell.tsx`): a level toggle (Départements / Régions),
+  a select listing the entities (départements by code, régions by name),
+  then the headline debt-repayment period (`StatCallout`) and one chart
+  per aggregate (`TimeSeriesChart`, € per inhabitant, "euros 2025"). The
+  entity's `note` under the headline. Selection in the URL
+  (`?niveau=departement&code=33`) for permalinks.
+- Adapter and types in `data/adapters.ts` / `data/types.ts`; fixtures
+  `frontend/src/fixtures/local_departements.json` and
+  `local_regions.json` from real output (Part 4.5, step 7; lazy-loaded).
+- Name OFGL on `Methodology.tsx` (with the series rule, the 2021 tax
+  reform and the consolidation) and in the footer of `AppShell.tsx`.
+- Not a KPI card on the overview (it is a territory explorer, not a
+  national ratio), so the 16-KPI counts in the tests don't change.
+
+### 7.5 Decisions (owner, 2026-11-29)
+1. **Order:** départements and régions first (4.0–4.3), communes second
+   (4.4–4.5). Smaller job, cleaner data, meaningful without comparisons.
+2. **Aggregates:** the five of the original plan plus operating revenue,
+   total spending and debt annuity (8), and the debt-repayment period;
+   `Impôts et taxes` instead of `Impôts locaux` for départements and
+   régions (7.2).
+3. **Comparisons** (stratum medians, rural/mountain/tourist filters):
+   deferred to "Later" (L.1, L.2), with their special cases (L.3).
+4. **Postcode search:** yes, with the communes (4.4–4.5).
+5. **Commune output:** one JSON per département + a search index.
+6. **Paris, Lyon:** a note on their page; comparison handling deferred (L.3).
+7. **Raw caching:** communes — gzipped CSV as received, a documented
+   exception to `save_raw` (4.4); départements/régions — normal JSON.
+   Plus 4.0: keep the last 3 raw files per source. Régions start on the
+   2016 map (7.3; earlier years: L.5).
+- **Defaults stated to the owner, not yet confirmed:** constant euros of
+  the latest CPI year (consistency with 2.1); Alsace from 2021 rather than
+  summing Bas-Rhin + Haut-Rhin (same rule as the régions).
+
+### 7.6 Caveats for the explainer and methodology
+- **Not comparable across levels or with each other without care:**
+  départements mostly fund social benefits (RSA, APA, PCH), régions
+  transport, high schools and economic aid; CTUs, Paris and Mayotte combine
+  several levels. Say what each level does in the explainer.
+- **The 2021 tax reform** moved départements and régions from own taxes to
+  a VAT share: `Impôts et taxes` stays continuous, but less of it is set
+  locally.
+- **Per inhabitant** uses OFGL's `ptot` (INSEE total population on 1 Jan of
+  each year), so a growing population lowers per-head values on its own.
+- **Gross savings** = operating revenue − operating spending; it funds
+  investment and debt repayment. The repayment period is a standard
+  solvency indicator for local authorities (no threshold is set by law for
+  départements and régions — check before quoting one).
+- **Accounts are the DGFiP balances** published by OFGL; a year can be
+  revised when OFGL republishes the base.
+
+### 7.7 Done when
+The rows of 4.0–4.3 in Part 2, plus: page live in production, tests and
+lint clean (no new lint errors), docs updated per "After each item"
+(Part 3; session entry = Session L).
+
+### 7.8 Second delivery: communes (4.4–4.5)
+Kept from the 2026-11-14 notes and re-checked 2026-11-29.
+
+- **Base:** `ofgl-base-communes-consolidee`. Fields as above plus `insee` /
+  `com_code`, `com_name`, `epci_code`, `epci_name`, `tranche_population`
+  (2025 band, 0 = < 100 hab … 7 = 10,000–19,999, 8 = 20,000–49,999, 9 =
+  50,000–99,999, 10 = ≥ 100,000), `rural`, `montagne`, `touristique`, `qpv`,
+  `presence_budget` (main budget available for **2025**, on every year's
+  rows). `categ`: `Commune` or `PARIS` (one row). 53 aggregates in 2025;
+  use `Impôts locaux` for communes (their own taxes were not replaced).
+- **Coverage:** every commune 2018–2024 (35,356 in 2018 → 34,932 in 2024).
+  2025: 34,778; the **97 communes without 2025 accounts have no 2025 rows**
+  (34,778 + 97 = 34,875) and will be added late December (picked up by the
+  1 February run). 6 villages destroyed in 1916 near Verdun have `ptot` 0:
+  no per-head values.
+- **Codes follow each year's map:** 589 codes disappeared between 2018 and
+  2025 (mergers into communes nouvelles), 11 appeared. A commune's series
+  starts at its creation (linking predecessors: L.4).
+- **Hard to read on their own** (why comparisons matter later):
+  ski resorts (Vaujany, 354 inhabitants, 136,125 € of debt per inhabitant;
+  Aragnouet, Les Angles, Risoul), nuclear-plant communes with negative
+  `Impôts locaux` (Paluel −19,514 €/hab, Chooz, Golfech, Flamanville —
+  presumably a national levy netted against receipts, check OFGL's
+  methodology before writing copy), 1,512 communes with no debt.
+  **Gross savings < 0** in 2,268 communes in 2025 (6.5 %; 1,296 in 2023),
+  96 % of them under 2,000 inhabitants: the repayment period is undefined
+  for them.
+- **Volume:** one aggregate-year, all six columns 2.09 MB (0.67 MB
+  gzipped); `insee` + `euros_par_habitant` only: 0.85 MB (0.38 MB gzipped,
+  2.2 s). 8 aggregates × 8 years with the two-column export ≈ 54 MB, about
+  25 MB gzipped: fits "< 100 MB". Store commune attributes (name,
+  département, band, labels) once from one export, not on every row.
+  Constant-euro conversion as in 4.2 needs `montant` and `ptot` too (or
+  deflate `euros_par_habitant` directly — same result).
+- **Raw caching:** save the CSV as received, gzipped
+  (`ofgl_communes_<aggregate>_<date>.csv.gz` or one archive per run), and
+  document the exception to `save_raw`; 4.0's pruning must cover the
+  `.csv.gz` names.
+- **Postcodes are not in OFGL:** fetch a postcode base at pipeline time
+  (La Poste's base on data.gouv.fr or geo.api.gouv.fr — not re-checked;
+  verify licence and format first), never a runtime third-party call. One
+  postcode → several communes and the reverse (Paris, Lyon, Marseille have
+  one per arrondissement): the search returns a list.
+- **Output:** one file per département (`local_communes_<dep>`, lower
+  case: `2a`, `2b`; ≤ 887 communes × 8 years × 9 values) + one search
+  index (~35 k entries: name, INSEE code, département, postcodes; ~1.5 MB,
+  ~0.4 MB gzipped, loaded only on the search page).
+- **Paris** (`75056`, `categ = PARIS`): page with a note (commune +
+  département). Lyon's own accounts are an ordinary commune's (the
+  Métropole is in the GFP base).
+
+### 7.9 Re-verification queries (run before coding)
 URL-encode the parameters (`curl -G --data-urlencode` does it). Base
-`B=https://data.ofgl.fr/api/explore/v2.1/catalog/datasets`.
+`B=https://data.ofgl.fr/api/explore/v2.1/catalog/datasets`. In ODSQL,
+quote strings containing an apostrophe with double quotes.
 ```text
-# 1. Vintage: modified date and row count of each base
-GET {B}/ofgl-base-communes-consolidee   (and -gfp, -departements, -regions)
+# 1. Vintage: modified date, row count and fields of each base
+GET {B}/ofgl-base-departements-consolidee   (and -regions-consolidee, -communes-consolidee)
     → metas.default.modified, metas.default.records_count, fields[].name
 
-# 2. Years and rows per year
-GET {B}/ofgl-base-communes-consolidee/records?select=exer, count(*) as n&group_by=exer&order_by=exer
+# 2. Entities per year and category (spot new mergers or statuses)
+GET {B}/ofgl-base-departements-consolidee/records?select=exer, categ, count(*) as n&group_by=exer, categ&where=agregat='Encours de dette'&limit=100
 
-# 3. Aggregate names (exact spelling matters in `where`)
+# 3. The 8 aggregates exist for the first and last year
+GET …/records?select=exer, count(distinct agregat) as n&group_by=exer&where=agregat in ("Encours de dette","Frais de personnel","Dépenses d'équipement","Epargne brute","Impôts et taxes","Recettes de fonctionnement","Dépenses totales","Annuité de la dette") and (exer=date'2012' or exer=date'2025')
+
+# 4. Full export (size and duration)
+GET {B}/ofgl-base-departements-consolidee/exports/csv?where=agregat in (…8 names…)
+
+# 5. Communes (4.4): rows per year, aggregate names, one aggregate-year export
+GET {B}/ofgl-base-communes-consolidee/records?select=exer, count(*) as n&group_by=exer
 GET {B}/ofgl-base-communes-consolidee/records?select=agregat, count(*) as n&group_by=agregat&where=exer=date'2025'&limit=100
-
-# 4. Strata counts
-GET …/records?select=tranche_population, count(*) as n&group_by=tranche_population&where=exer=date'2025' and agregat='Encours de dette'
-
-# 5. Volume of one aggregate-year
-GET {B}/ofgl-base-communes-consolidee/exports/csv?select=exer,insee,agregat,montant,euros_par_habitant,ptot&where=exer=date'2025' and agregat='Encours de dette'
+GET {B}/ofgl-base-communes-consolidee/exports/csv?select=insee,euros_par_habitant&where=exer=date'2025' and agregat='Encours de dette'
 ```
 
 ---
