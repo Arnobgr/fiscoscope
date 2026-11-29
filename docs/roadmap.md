@@ -448,7 +448,8 @@ recent last period. Known drift points:
 - **Fetchers** (`backend/fetchers/*.py`): `requests.get(..., headers=DEFAULT_HEADERS, timeout=...)`
   using `DEFAULT_HEADERS` from `fetchers/__init__.py`; call
   `save_raw("<source>", data)` **before** any processing (writes
-  `data/raw/<source>_<YYYY-MM-DD>.json`, PRD §12 constraint 3). For
+  `data/raw/<source>_<YYYY-MM-DD>.json`, PRD §12 constraint 3, and deletes
+  older copies of that source beyond the newest `RAW_KEEP` = 3). For
   OpenDataSoft portals (data.economie.gouv.fr, data.ofgl.fr) reuse
   `fetch_ods_records(base, dataset_id)` for small datasets; the records endpoint
   pages 100 rows at a time and does not suit large pulls (OFGL communes: millions of rows) — use

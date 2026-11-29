@@ -1224,7 +1224,7 @@ Python 3.11+
 
 2. **OECD dataset IDs change with each Government at a Glance edition.** The dataset IDs in this PRD reference the 2025 edition. When the 2027 edition is published, the IDs will need to be updated. The fetcher should log the dataset ID used in each run.
 
-3. **Raw data must be cached locally.** Every fetcher must save its raw API response to `data/raw/{source}_{date}.json` before processing. This ensures the pipeline can be re-run without re-fetching if processing fails, and provides an audit trail.
+3. **Raw data must be cached locally.** Every fetcher must save its raw API response to `data/raw/{source}_{date}.json` before processing. This ensures the pipeline can be re-run without re-fetching if processing fails, and provides an audit trail of the last 3 runs: `save_raw` deletes older dated copies of the same source (undated files such as `insee_idbanks.json` are never pruned).
 
 4. **All KPI computations must be reproducible from raw data.** The processor scripts must be deterministic: same raw data → same output JSON, always.
 

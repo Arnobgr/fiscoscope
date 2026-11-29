@@ -1,11 +1,15 @@
 import json
 import logging
+import re
 from datetime import date
 from pathlib import Path
 
 import requests
 
 from config import RAW_DATA_DIR
+
+# Dated raw copies kept per source (PRD §12 constraint 3): ~1 year of annual runs.
+RAW_KEEP = 3
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +29,21 @@ def save_raw(source: str, data) -> Path:
     path = raw_dir / f"{source}_{date.today().isoformat()}.json"
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False, default=str))
     log.info(f"Saved raw {source} response to {path}")
+    prune_raw(source)
     return path
+
+
+def prune_raw(source: str, keep: int = RAW_KEEP) -> None:
+    """Delete all but the `keep` newest data/raw/{source}_{YYYY-MM-DD}.json files.
+
+    The exact-name match leaves other sources sharing the prefix (e.g.
+    `oecd_debt` vs `oecd_debt_holders`) and undated files untouched.
+    """
+    pattern = re.compile(rf"{re.escape(source)}_\d{{4}}-\d{{2}}-\d{{2}}\.json")
+    dated = sorted(p for p in Path(RAW_DATA_DIR).iterdir() if pattern.fullmatch(p.name))
+    for old in dated[:-keep]:
+        old.unlink()
+        log.info(f"Pruned old raw file {old}")
 
 
 def fetch_ods_records(base: str, dataset_id: str, page_size: int = 100) -> list:
