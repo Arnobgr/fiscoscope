@@ -35,6 +35,7 @@ from fetchers.eurostat import (
     fetch_eurostat_expenditure,
     fetch_eurostat_main,
 )
+from fetchers.ofgl import fetch_ofgl
 from fetchers.performance import fetch_performance
 from fetchers.oecd import (
     fetch_oecd_debt,
@@ -65,6 +66,7 @@ from processors.kpi_sustainability import (
 )
 from processors.kpi_tax_burden import compute_tax_burden
 from processors.kpi_wage_ratio import compute_wage_ratio
+from processors.local_finances import compute_local_finances
 
 PIPELINE_VERSION = "1.0.0"
 
@@ -160,6 +162,7 @@ def run_annual(sources: dict) -> None:
     )
     _run_step("tax_expenditure", fetch_tax_expenditure, sources)
     _run_step("performance", fetch_performance, sources)
+    _run_step("ofgl", fetch_ofgl, sources)
     _run_step("kpi_overhead_rate", compute_overhead_rate, sources)
     _run_step("kpi_admin_overhead", compute_admin_overhead, sources)
     _run_step("kpi_friction_ratio", compute_friction_ratio, sources)
@@ -174,6 +177,7 @@ def run_annual(sources: dict) -> None:
     _run_step("kpi_outcomes", compute_outcomes, sources)
     _run_step("kpi_tax_expenditure", compute_tax_expenditure, sources)
     _run_step("kpi_performance", compute_performance, sources)
+    _run_step("local_finances", compute_local_finances, sources)
 
 
 def main() -> None:
