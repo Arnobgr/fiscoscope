@@ -19,11 +19,19 @@ and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
    needed: Part 4 holds the repo conventions, environments and shipping steps,
    Part 5 the 3.1 brief (kept as the model brief and the reference for the
    performance datasets), Part 6 the decisions behind 2.4 (context
-   sentences), Part 7 the Phase 4 brief.
-2. Take the next unchecked item from Part 3 (today: 3.2).
+   sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
+   the postponed communes).
+2. Take the next unchecked item from Part 3 (today: 3.2). **3.2 has no
+   brief yet**: the first job of its session is to write one as Part 8, in
+   the format of Parts 5 and 7 (goal, data re-verified live, deliverables,
+   decisions for the owner, caveats, "done when", re-verification
+   queries), from S8 in Part 1 and the 3.2 row in Part 2. Check in
+   particular how far back the EDP notifications can be fetched without
+   CircaBC (401 when checked): if the history needs a manual download, the
+   owner has to do it, so ask early. Get the owner's decisions, then build.
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
-   Part 5.8 for the performance datasets): dataset IDs and columns drift
-   (Part 4.1).
+   Part 5.8 for the performance datasets; S8 in Part 1 for 3.2): dataset
+   IDs, URLs and columns drift (Part 4.1).
 4. Settle the open decisions with the owner before building (Part 5.5 shows
    the format used for 3.1, Part 6.4 the one used for 2.4; Phase 4's are
    settled in Part 7.5).
@@ -422,7 +430,7 @@ After each item: tick it in this file (append "✅ YYYY-MM-DD" to its "Done
 when" cell), update `known-gaps.md` (remove closed gaps, add new ones), append
 a session entry to `runtime-discoveries.md` (Session J, K, … — Session H was
 Phase 1, Session I item 3.1, Session J item 2.1, Session K item 2.4,
-Session L items 4.0–4.3), update the README's KPI table if a KPI was added, and move the
+Session L items 4.0–4.3; next: Session M), update the README's KPI table if a KPI was added, and move the
 "▶ NEXT" marker above.
 
 ---
@@ -603,8 +611,12 @@ Filters are repeated query params (`geo=FR&geo=DE`); `sinceTimePeriod=1995`.
 - **Production** is a VPS. How to reach it is deliberately not written in
   this public repo: ask the owner (Claude Code keeps it in its private local
   memory). The commands below run from the repo root on the server.
-- **The owner runs `git pull` on the server themselves.** Ask them, then
-  continue.
+- **`git pull` on the server:** the server account has no GitHub key. The
+  owner pulls themselves, or, when they ask Claude Code to do the server
+  steps, `git pull --ff-only https://github.com/Arnobgr/fiscoscope.git main`
+  works there (public repo, no key). First check that GitHub really has the
+  commits (`git ls-remote origin`): on 2026-11-29 a push believed done had
+  not reached it.
 - **Backend runs in Docker Compose** (`docker-compose.yml`): service `api`
   (uvicorn on `127.0.0.1:8077` behind nginx → `https://fisc.159-69-91-118.sslip.io`)
   and the one-shot service `pipeline`. The code is baked into the image, so
@@ -639,7 +651,7 @@ Filters are repeated query params (`geo=FR&geo=DE`); `sinceTimePeriod=1995`.
 
 ---
 
-## Part 5 — Brief for the next item: 3.1 Tableau de bord de la performance de l'État
+## Part 5 — Brief: 3.1 Tableau de bord de la performance de l'État (done)
 
 **Status:** ✅ done and live 2026-11-09 (Session I in `runtime-discoveries.md`, which
 records the decisions taken on 5.5 and the answers to 5.6). Kept as the
@@ -897,12 +909,15 @@ Principle 2 applies: state a fact, never a verdict.
 
 ---
 
-## Part 7 — Brief for the next item: Phase 4 "Finances locales"
+## Part 7 — Brief: Phase 4 "Finances locales" (4.0–4.3 done; communes postponed)
 
 **Status:** brief written 2026-11-29 from the source re-checked that day
 (everything below is as of 2026-11-29 unless dated otherwise). The owner's
-decisions are in 7.5. Build 4.0 → 4.1 → 4.2 → 4.3 (départements and
-régions); communes (4.4–4.5) are the second delivery, prepared in 7.8.
+decisions are in 7.5. 4.0 → 4.3 (départements and régions) are ✅ done and
+live since 2026-11-29 (Session L in `runtime-discoveries.md`); 7.1–7.7
+describe what was built. Communes (4.4–4.5, prepared in 7.8) are
+postponed until after 3.2 and 5.1 (Part 3); re-run 7.9 before starting
+them, the figures in 7.8 date from 2026-11-29.
 
 ### 7.1 Goal
 Let a citizen pick their département or région and see its finances in

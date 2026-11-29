@@ -7,9 +7,8 @@ related work, not needed at every session start. **Before re-attempting any item
 here, confirm its blocker has changed** — otherwise it will fail the same way.
 
 All 8 PRD KPIs (§5.2–5.9) plus 2 extra (wage ratio, debt service) are built and
-`ok`; the items below are the asterisks on "complete". Backend code is
-feature-complete; deployment (first live run of the FastAPI app) and the frontend
-(Phase 2) are the remaining *build* work — not "blocked", just not started.
+`ok`; the items below are the asterisks on "complete". Backend and frontend are
+live in production; forward work is planned in `roadmap.md`, not here.
 
 ---
 
