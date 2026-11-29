@@ -17,8 +17,8 @@ const SERIES_COLORS: Record<string, string> = {
   improved: "#5F8A78", not_improved: "#CC785C", not_reported: "#8A8576",
 };
 
-function merge(seriesList: ViewSeries[]): Record<string, number | string>[] {
-  const byX = new Map<number | string, Record<string, number | string>>();
+function merge(seriesList: ViewSeries[]): Record<string, number | string | null>[] {
+  const byX = new Map<number | string, Record<string, number | string | null>>();
   for (const s of seriesList) {
     for (const p of s.points) {
       const row = byX.get(p.x) ?? { x: p.x };
@@ -60,13 +60,16 @@ export function TimeSeriesChart({ view }: { view: KpiView }) {
           <YAxis width={64} tickFormatter={(v: number) => fmtAxis(v, view.unit)} />
           <Tooltip formatter={(v) => fmtValue(Number(v), view.unit)} />
           <Legend />
-          {active.map((s) => (
-            <Line key={s.id} type="monotone" dataKey={s.id} name={s.label}
+          {active.map((s) => {
+            // A series with gaps (null values) keeps them visible and shows its
+            // points, so a year standing alone after a gap is not lost.
+            const gaps = s.points.some((p) => p.y == null);
+            return <Line key={s.id} type="monotone" dataKey={s.id} name={s.label}
               stroke={SERIES_COLORS[s.id] ?? COLORS[s.role]}
               strokeWidth={s.role === "france" ? 2.5 : s.role === "peer" ? 1.25 : 1.75}
               strokeDasharray={s.role === "oecd" ? "6 4" : undefined}
-              dot={false} isAnimationActive={false} connectNulls />
-          ))}
+              dot={gaps ? { r: 3 } : false} isAnimationActive={false} connectNulls={!gaps} />;
+          })}
         </LineChart>
       </ResponsiveContainer>
     </div>

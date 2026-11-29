@@ -78,11 +78,26 @@ export interface Meta {
   output_files: string[]; sources: Record<string, unknown>;
 }
 
+// Local finances (roadmap 4.2): one file per level from the OFGL consolidated
+// accounts; € per inhabitant in constant euros of base_year.
+export interface LocalDebtYears { year: number; value: number | null; negative_savings?: boolean }
+export interface LocalEntity {
+  code: string; name: string; categ: string; first_year: number; note?: string;
+  series: Record<string, RawPoint[]>;
+  debt_years: LocalDebtYears[];       // value null when gross savings ≤ 0
+}
+export interface LocalFinancesKpi {
+  level: "departements" | "regions"; kpi_name: string; source: string; methodology: string;
+  last_updated: string; base_year: number;
+  aggregates: { id: string; label: string }[];
+  entities: LocalEntity[];
+}
+
 // ---- Normalized view model (what components consume) --------------------
 import type { Polarity } from "./format";
 export type Unit = "percent" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";
 export type XKind = "year" | "month";
-export interface ViewPoint { x: number | string; y: number; projection?: boolean }
+export interface ViewPoint { x: number | string; y: number | null; projection?: boolean } // null: a gap in the line
 export interface ViewSeries { id: string; label: string; role: "france" | "oecd" | "peer" | "secondary"; points: ViewPoint[] }
 export interface SecondaryBlock { title: string; unit: Unit; series: ViewSeries[]; comparison?: ViewSeries; peers?: ViewSeries[]; note?: string }
 // Replaces the ratio charts when the reader picks "€ par habitant": France only.

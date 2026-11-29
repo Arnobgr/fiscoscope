@@ -2,6 +2,7 @@ import type {
   KpiView, ViewSeries, Unit, RawPoint, StdSeriesKpi, SustainabilityKpi,
   OutcomesKpi, TaxExpenditureKpi, MonthlyKpi, PensionsKpi, DeficitSubsectorKpi,
   PerformanceKpi, PerfStatus, PerCapitaRaw, PerCapitaView, SecondaryBlock,
+  LocalFinancesKpi, LocalEntity,
 } from "./types";
 import { type Polarity, fmtContext } from "./format";
 
@@ -247,4 +248,30 @@ export function adaptMonthly(raw: MonthlyKpi, b: AdaptBase): KpiView {
               yoy: raw.yoy.revenue_change_pct },
     source: "", methodology: "",
   };
+}
+
+// ---- Local finances (roadmap 4.3): one territory's own series, no comparison.
+const LOCAL_NOTES: Record<string, string> = {
+  debt: "Dette restant à rembourser au 31 décembre.",
+  capex: "Investissements réalisés par la collectivité elle-même (travaux, équipements), hors subventions versées à d’autres.",
+  gross_savings: "Recettes de fonctionnement moins dépenses de fonctionnement : ce qui reste pour investir et rembourser la dette.",
+  taxes: "Depuis 2021, comprend une part de la TVA nationale versée à la place de la plupart des impôts locaux : une plus petite part de ces recettes est votée localement.",
+  debt_annuity: "Capital de la dette remboursé et intérêts payés dans l’année.",
+};
+const yearsFr = (years: number[]) => new Intl.ListFormat("fr", { type: "conjunction" }).format(years.map(String));
+
+export function localBlocks(raw: LocalFinancesKpi, e: LocalEntity): SecondaryBlock[] {
+  const line = (id: string, points: ViewSeries["points"]): ViewSeries[] => [{ id, label: e.name, role: "france", points }];
+  const negative = e.debt_years.filter((d) => d.negative_savings).map((d) => d.year);
+  return [
+    {
+      title: "Durée de désendettement, en années", unit: "years",
+      series: line("debt_years", e.debt_years.map((d) => ({ x: d.year, y: d.value }))),
+      note: negative.length ? `Épargne brute négative en ${yearsFr(negative)} : durée non calculée.` : undefined,
+    },
+    ...raw.aggregates.map((a) => ({
+      title: `${a.label}, en euros ${raw.base_year} par habitant`, unit: "eur_hab" as const,
+      series: line(a.id, yearPoints(e.series[a.id] ?? [])), note: LOCAL_NOTES[a.id],
+    })),
+  ];
 }

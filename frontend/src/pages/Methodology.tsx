@@ -18,6 +18,7 @@ export function Methodology() {
         <li><strong>GTED</strong> — Global Tax Expenditures Database (CC-BY-4.0), pour les dépenses fiscales.</li>
         <li><strong>Urssaf</strong> — masse salariale du secteur privé (open.urssaf.fr), pour le ratio masse salariale public / privé.</li>
         <li><strong>Ministère de l’Économie et des Finances</strong> — situation mensuelle du budget de l’État (data.economie.gouv.fr), pour l’exécution budgétaire mensuelle ; indicateurs de performance des programmes du budget de l’État (cibles et résultats publiés dans les rapports annuels de performance, et part des cibles atteintes depuis 2007), pour les cibles de performance.</li>
+        <li><strong>OFGL</strong> — Observatoire des finances et de la gestion publique locales (data.ofgl.fr, Licence Ouverte), comptes consolidés des départements et des régions, pour les finances locales.</li>
       </ul>
       <h2>Limites</h2>
       <p>
@@ -37,6 +38,23 @@ export function Methodology() {
         complète avec l’indice des prix à la consommation de l’INSEE, disponible depuis 1996. Cette
         vue porte sur la France seule : comparer des euros par habitant entre pays demanderait de
         corriger les écarts de prix, les comparaisons internationales restent donc exprimées en ratios.
+      </p>
+      <h2>Finances locales</h2>
+      <p>
+        Les comptes des départements et des régions viennent des bases consolidées de l’OFGL,
+        établies à partir des balances comptables de la DGFiP : budget principal et budgets annexes
+        réunis, sans les flux entre eux. Les montants sont divisés par la population totale de
+        l’INSEE au 1er janvier de l’année, puis convertis en euros constants de la dernière année
+        complète avec l’indice des prix à la consommation. La durée de désendettement rapporte
+        l’encours de dette à l’épargne brute (recettes moins dépenses de fonctionnement) ; elle
+        n’est pas calculée quand l’épargne brute est négative. Chaque série commence la première
+        année où la collectivité existe sous sa forme actuelle : 2021 pour l’Alsace (fusion du
+        Bas-Rhin et du Haut-Rhin), 2019 pour Paris (commune et département réunis), 2015 pour le
+        Rhône et la Métropole de Lyon, 2016 pour les régions (nouvelle carte) et 2018 pour la
+        Corse (collectivité unique). Depuis la réforme de 2021, départements et régions reçoivent
+        une part de la TVA à la place de la plupart de leurs impôts locaux : la ligne « Impôts et
+        taxes », qui l’inclut, reste continue. Chaque territoire est présenté seul, sans
+        classement ni comparaison.
       </p>
       <h2>Phrases de contexte</h2>
       <p>

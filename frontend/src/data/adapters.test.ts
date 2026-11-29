@@ -165,3 +165,28 @@ describe("€ par habitant view (roadmap 2.1)", () => {
     expect(perCapitaView(undefined, "% du PIB", [])).toBeUndefined();
   });
 });
+
+import { localBlocks } from "./adapters";
+import type { LocalFinancesKpi } from "./types";
+
+describe("localBlocks", () => {
+  const raw: LocalFinancesKpi = {
+    level: "departements", kpi_name: "", source: "", methodology: "", last_updated: "", base_year: 2025,
+    aggregates: [{ id: "debt", label: "Encours de dette" }],
+    entities: [],
+  };
+  const entity = {
+    code: "33", name: "Gironde", categ: "DEPT", first_year: 2022,
+    series: { debt: [{ year: 2022, value: 700 }, { year: 2023, value: 720 }] },
+    debt_years: [{ year: 2022, value: 9.5 }, { year: 2023, value: null, negative_savings: true }],
+  };
+
+  it("leaves a gap where gross savings are negative and says so", () => {
+    const [years, debt] = localBlocks(raw, entity);
+    expect(years.series[0].points).toEqual([{ x: 2022, y: 9.5 }, { x: 2023, y: null }]);
+    expect(years.note).toBe("Épargne brute négative en 2023 : durée non calculée.");
+    expect(debt.title).toBe("Encours de dette, en euros 2025 par habitant");
+    expect(debt.unit).toBe("eur_hab");
+    expect(debt.series[0]).toMatchObject({ label: "Gironde", points: [{ x: 2022, y: 700 }, { x: 2023, y: 720 }] });
+  });
+});
