@@ -9,10 +9,9 @@ scorecard + drill-down page), 2.1 (€ per inhabitant in constant euros on
 7 KPIs, Session J) and 2.4 (automatic context sentence on 14 cards,
 Session K; Part 6) are done and live: 16 KPIs on the site. **Phase 4**
 (local finances, brief: Part 7) is under way: 4.0–4.3 (raw-cache pruning,
-départements and régions, page "Finances locales") were built on
-2026-11-29 (Session L) and **await shipping** (deploy steps in the
-Session L entry of `runtime-discoveries.md`). Then communes (4.4–4.5,
-Part 7.8).
+départements and régions, page "Finances locales", Session L) are done
+and live since 2026-11-29. **The next item is 4.4** (communes, Part 7.8),
+then 4.5.
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -20,8 +19,7 @@ Part 7.8).
    Part 5 the 3.1 brief (kept as the model brief and the reference for the
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief.
-2. Take the next unchecked item from Part 3 (today: ship 4.0–4.3, then
-   Phase 4, item 4.4).
+2. Take the next unchecked item from Part 3 (today: Phase 4, item 4.4).
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
    Part 5.8 for the performance datasets): dataset IDs and columns drift
    (Part 4.1).
@@ -356,10 +354,10 @@ territories in either (moved to "Later" below).
 
 | # | Item | Done when |
 |---|------|-----------|
-| 4.0 | Raw-cache pruning: `save_raw` keeps the last 3 dated files per source | Older copies deleted on write; undated files untouched; VPS cleaned once ✅ built 2026-11-29 (VPS clean-up at deploy) |
-| 4.1 | Fetcher for the OFGL **consolidated** départements and régions bases — 8 aggregates, all years, one export each | Raw cached; `meta.json` shows the step `ok` ✅ built 2026-11-29 (raw verified locally) |
-| 4.2 | Processor: one JSON per level, 8 series in € per inhabitant plus "durée de désendettement" (debt ÷ gross savings); each series starts when the entity exists in its current form (Part 7.3) | Every département 2012–2025 and région 2016–2025, breaks and special entities noted ✅ built 2026-11-29 (97 + 17 entities) |
-| 4.3 | Page "Finances locales": pick a département or a région, see its series with the debt-repayment period as the headline | Mobile-friendly; OFGL named on Methodology and in the footer ✅ built 2026-11-29 (live once shipped) |
+| 4.0 | Raw-cache pruning: `save_raw` keeps the last 3 dated files per source | Older copies deleted on write; undated files untouched; VPS cleaned once ✅ 2026-11-29 (VPS raw 123 → 105 MB) |
+| 4.1 | Fetcher for the OFGL **consolidated** départements and régions bases — 8 aggregates, all years, one export each | Raw cached; `meta.json` shows the step `ok` ✅ 2026-11-29 |
+| 4.2 | Processor: one JSON per level, 8 series in € per inhabitant plus "durée de désendettement" (debt ÷ gross savings); each series starts when the entity exists in its current form (Part 7.3) | Every département 2012–2025 and région 2016–2025, breaks and special entities noted ✅ 2026-11-29 (97 + 17 entities) |
+| 4.3 | Page "Finances locales": pick a département or a région, see its series with the debt-repayment period as the headline | Mobile-friendly; OFGL named on Methodology and in the footer ✅ 2026-11-29 |
 | 4.4 | Communes: fetcher (OFGL communes consolidée, CSV gzipped) + postcode base; processor sharded by département + search index | Raw < 100 MB; one file per département |
 | 4.5 | Search-by-commune page (name or postcode), 2018–2025 series, same template as 4.3 | Works for any of ~35 k communes; mobile-friendly |
 
@@ -408,8 +406,8 @@ reason and the data needed are kept here so it can be picked up later.
    effort; data is clean and official. Brief: Part 5.~~ ✅ 2026-11-09
 4. ~~**2.1**~~ ✅ 2026-11-12. ~~**2.4**~~ ✅ 2026-11-14.
 5. ▶ **NEXT — Phase 4** — largest new audience (local relevance).
-   Départements and régions first (~~4.0 → 4.3~~ built 2026-11-29, Session
-   L; ship it first), then communes (4.4 → 4.5, Part 7.8).
+   Départements and régions first (~~4.0 → 4.3~~ ✅ 2026-11-29, Session L),
+   then communes (4.4 → 4.5, Part 7.8).
 6. **3.2, 5.1**, then the rest of Phases 2, 5 and 6.
 
 Phases group work by theme; this list sets the order. Phase 2 cannot be done in

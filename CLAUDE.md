@@ -69,8 +69,8 @@ ratio, debt service) compute `status: ok`, and roadmap Phase 1 (Eurostat/OECD
 foundation, 2026-11-08) added 5 more, roadmap 3.1 (2026-11-09) the State
 performance scorecard, roadmap 2.1 (2026-11-12) a € per inhabitant view on 7
 KPIs, roadmap 2.4 (2026-11-14) an automatic context sentence on 14 KPI cards —
-roadmap 4.0–4.3 (2026-11-29, built, awaiting ship) a "Finances locales" page for départements and régions (OFGL) and raw-cache pruning (last 3 files per source) —
-see `docs/roadmap.md` (next: ship 4.0–4.3, then communes 4.4–4.5; brief in its Part 7); `budget_plrg` is the only by-design
+roadmap 4.0–4.3 (2026-11-29) a "Finances locales" page for départements and régions (OFGL) and raw-cache pruning (last 3 files per source) —
+see `docs/roadmap.md` (next item: 4.4, communes; brief in its Part 7.8); `budget_plrg` is the only by-design
 `skipped` step. Output is served by `backend/api.py` (FastAPI; the old R2 upload
 was retired in Session E).
 

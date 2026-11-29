@@ -979,10 +979,19 @@ section below, then commit.
       `LocalFinances.test.tsx`, `localBlocks` in `adapters.test.ts`, nav
       link in `AppShell.test.tsx`. Lint unchanged at the 11 pre-existing
       errors.
-    - **Deploy** (not done yet): VPS pull → `du -sh backend/data/raw` →
+    - **Deploy** (done 2026-11-29, commit `07750e6`): VPS pull → `du -sh backend/data/raw` →
       `docker compose up -d --build api` (new code in the image) → `docker
       compose run --rm pipeline --mode annual` (fetches OFGL, writes
       `local_*.json`, prunes each source it re-fetches; for sources only the
       monthly run writes, run `--mode monthly` too or a one-off
       `prune_raw`) → `du -sh` again → check `/api/kpi/local_departements`
       and `/api/kpi/local_regions` → push `main` (Cloudflare Pages build).
+      Results: annual and monthly runs with no error; OFGL rows and entity
+      counts identical to the local run; raw cache 123 MB / 109 files →
+      105 MB / 63 files. What remains is the undated INSEE mapping (37 MB),
+      3 copies of `performance_detail` (5.6 MB each) and 5 copies of
+      `oecd_cofog` (21 MB, May 2026): a retired source that no code writes
+      or reads any more, so pruning never reaches it. The VPS repo was
+      updated with `git pull --ff-only https://github.com/Arnobgr/fiscoscope.git
+      main` (public repo, no key needed under `arnobgr`). Note: a monthly
+      run rewrites `meta.json` with only the monthly steps.
