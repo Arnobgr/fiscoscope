@@ -10,8 +10,9 @@ scorecard + drill-down page), 2.1 (€ per inhabitant in constant euros on
 Session K; Part 6) are done and live: 16 KPIs on the site. **Phase 4**
 (local finances, brief: Part 7) is under way: 4.0–4.3 (raw-cache pruning,
 départements and régions, page "Finances locales", Session L) are done
-and live since 2026-11-29. **The next item is 4.4** (communes, Part 7.8),
-then 4.5.
+and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
+(owner, 2026-11-29): **the next item is 3.2** (forecasts vs outturn), then
+5.1, then communes.
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -19,7 +20,7 @@ then 4.5.
    Part 5 the 3.1 brief (kept as the model brief and the reference for the
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief.
-2. Take the next unchecked item from Part 3 (today: Phase 4, item 4.4).
+2. Take the next unchecked item from Part 3 (today: 3.2).
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
    Part 5.8 for the performance datasets): dataset IDs and columns drift
    (Part 4.1).
@@ -405,10 +406,13 @@ reason and the data needed are kept here so it can be picked up later.
 3. ~~**3.1** (performance scorecard) — highest accountability value per
    effort; data is clean and official. Brief: Part 5.~~ ✅ 2026-11-09
 4. ~~**2.1**~~ ✅ 2026-11-12. ~~**2.4**~~ ✅ 2026-11-14.
-5. ▶ **NEXT — Phase 4** — largest new audience (local relevance).
-   Départements and régions first (~~4.0 → 4.3~~ ✅ 2026-11-29, Session L),
-   then communes (4.4 → 4.5, Part 7.8).
-6. **3.2, 5.1**, then the rest of Phases 2, 5 and 6.
+5. ~~**Phase 4, départements and régions** (4.0 → 4.3)~~ ✅ 2026-11-29,
+   Session L.
+6. ▶ **NEXT — 3.2** (forecasts vs outturn, source S8), then **5.1**
+   (competition in public procurement, S10).
+7. **Communes** (4.4 → 4.5, brief: Part 7.8) — postponed by the owner on
+   2026-11-29 until after 3.2 and 5.1.
+8. The rest of Phases 2, 5 and 6.
 
 Phases group work by theme; this list sets the order. Phase 2 cannot be done in
 one block yet: 2.5 needs S8 (the source of 3.2) and S15 (latest vintage PLF
