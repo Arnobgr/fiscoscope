@@ -991,7 +991,8 @@ section below, then commit.
       105 MB / 63 files. What remains is the undated INSEE mapping (37 MB),
       3 copies of `performance_detail` (5.6 MB each) and 5 copies of
       `oecd_cofog` (21 MB, May 2026): a retired source that no code writes
-      or reads any more, so pruning never reaches it. The VPS repo was
+      or reads any more, so pruning never reaches it; deleted by hand
+      (owner's OK, 2026-11-29) → raw cache 84 MB. The VPS repo was
       updated with `git pull --ff-only https://github.com/Arnobgr/fiscoscope.git
       main` (public repo, no key needed under `arnobgr`). Note: a monthly
       run rewrites `meta.json` with only the monthly steps.
