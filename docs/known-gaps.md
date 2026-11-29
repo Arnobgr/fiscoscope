@@ -51,3 +51,12 @@ needed series for several, and three KPIs are France-only by construction.
 | Official definition of "amélioration" (performance indicators) | Not given on the dataset pages | Copy uses the ministry's wording only ("cible non atteinte, en amélioration"). Data check: 141 of 174 numerically comparable RAP 2025 rows are "missed, better than the previous year" | The ministry documents the categories |
 | Deduplicating mission vs programme performance indicators | About half of the Mission rows repeat a Programme indicator, but the link field (`(Indicateur du Pxxx)`) and the labels don't match reliably (22 tagged rows have no label match) | Drill-down shows both levels and counts both, as the official series does; the page says so | A stable indicator id linking the two levels |
 | Full historical peer depth (1995) | OECD GIP peers start **2007** | **Resolved for COFOG KPIs** (Session H): Eurostat runs 1995–2024 on one basis, the INSEE+OECD stitch is retired. Still 2007+ for the OECD-sourced peers of overhead_rate and sustainability | Move those to Eurostat too (loses the UK), or OECD extends GIP history |
+
+### D. Local finances (roadmap Phase 4) — by design, for now
+
+| Limit | Why | Unblock path |
+|-------|-----|--------------|
+| Régions before 2016, Alsace before 2021 not shown | OFGL files the predecessors as several rows under the successor's code; summing them is a choice the owner deferred (series rule, roadmap 7.3) | Roadmap L.5 (régions); Alsace the same way |
+| Values differ from OFGL's own €/hab | Fiscoscope shows **constant euros** of the latest CPI year; OFGL shows current euros (identical for the latest year only) | None needed; said in the methodology |
+| Mayotte per-head values move in steps | OFGL's `ptot` for Mayotte stays flat for years (2013–2017, 2018 onward) | Upstream population update |
+| No comparison between territories | Owner decision 2026-11-29 | Roadmap L.1–L.3 |

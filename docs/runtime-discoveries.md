@@ -941,3 +941,48 @@ section below, then commit.
       processors.kpi_wage_ratio`). Live data had been revised since the
       fixtures: overhead_rate 2025 21.45 → 21.58 % (10-year change −1.0 →
       −0.9 pt), wage_ratio −4.4 → −4.2 pts; fixtures not refreshed.
+- **Session L (2026-11-29) — roadmap 4.0–4.3 (raw-cache pruning, local
+  finances of départements and régions).** Brief and decisions: roadmap
+  Part 7 (7.5).
+    - **4.0.** `save_raw` calls `prune_raw(source)`: keeps the 3 newest
+      `{source}_YYYY-MM-DD.json` (exact-name regex, so `oecd_debt` never
+      touches `oecd_debt_holders`; undated files untouched). The local
+      backlog only had 2 extra copies of 3 OECD sources; the 50 MB is mostly
+      `insee_idbank_mapping.csv` (37 MB, undated, kept).
+    - **4.1.** `fetchers/ofgl.py`: one `/exports/json` per consolidated base
+      (`select` 9 fields, `where agregat in ("…")`, double quotes because of
+      `Dépenses d'équipement`), ~7 s for both: 11,072 + 2,192 rows, no
+      empty `montant` or `ptot`. Fails if an aggregate returns no rows.
+      Steps `ofgl` and `local_finances` in `run_annual`.
+    - **4.2.** `processors/local_finances.py`. Series rule: keep the years
+      of the entity's **current SIREN**; floors Rhône 2015 and régions 2016
+      (same SIREN across the break); entities absent from the latest year
+      dropped (2A, 2B, 972, 973). €/hab = `montant` / OFGL `ptot` × CPI[base]
+      / CPI[year], rounded to the euro; `debt_years` = debt ÷ gross savings
+      (current euros, 1 decimal), `null` + `negative_savings` when savings
+      ≤ 0, 0 when debt is 0. Output compact JSON: 337 KB + 45 KB. Checks
+      against 7.2: median 2025 debt 523 €/hab (`DEPT`), Paris 5,383,
+      Métropole de Lyon 1,417, Rhône 729. Negative savings: Gironde 2023–24,
+      Hérault 2024, Paris 2020, Mayotte 2015 and 2022, Guyane 2017.
+      Gironde 2025 is 106.7 years (savings close to zero): shown as is.
+      Mayotte's `ptot` stays flat for years (217,091 in 2013–2017, 262,895
+      since 2018): its note says per-head values move in steps.
+    - **4.3.** Route `/finances-locales` (`pages/LocalFinances.tsx`),
+      `?niveau=departement|region&code=…`; header nav (new) and footer link
+      OFGL; Methodology section. Headline = latest debt-repayment period
+      (or "Épargne brute négative"), then 9 charts (`localBlocks` in
+      `adapters.ts`). `ViewPoint.y` may now be `null`: a series with nulls
+      draws gaps and dots (`TimeSeriesChart`), every other series is
+      unchanged. Fixtures = the real output (lazy chunks). Not a KPI card,
+      so the 16-KPI counts are unchanged. Tests: backend
+      `test_raw_cache.py`, `test_local_finances.py`; frontend
+      `LocalFinances.test.tsx`, `localBlocks` in `adapters.test.ts`, nav
+      link in `AppShell.test.tsx`. Lint unchanged at the 11 pre-existing
+      errors.
+    - **Deploy** (not done yet): VPS pull → `du -sh backend/data/raw` →
+      `docker compose up -d --build api` (new code in the image) → `docker
+      compose run --rm pipeline --mode annual` (fetches OFGL, writes
+      `local_*.json`, prunes each source it re-fetches; for sources only the
+      monthly run writes, run `--mode monthly` too or a one-off
+      `prune_raw`) → `du -sh` again → check `/api/kpi/local_departements`
+      and `/api/kpi/local_regions` → push `main` (Cloudflare Pages build).

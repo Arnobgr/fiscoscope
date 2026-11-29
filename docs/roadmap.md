@@ -7,11 +7,12 @@ Written 2026-10-26, last updated 2026-11-29. This is the forward plan;
 **Status (2026-11-29).** Phase 0, Phase 1, 3.1 (State performance
 scorecard + drill-down page), 2.1 (€ per inhabitant in constant euros on
 7 KPIs, Session J) and 2.4 (automatic context sentence on 14 cards,
-Session K; Part 6) are done and live: 16 KPIs on the site. **The next
-item is Phase 4** (local finances). Its brief is Part 7, with the owner's
-decisions taken on 2026-11-29: départements and régions first (4.0–4.3,
-starting with 4.0, raw-cache pruning), communes as a second delivery
-(4.4–4.5).
+Session K; Part 6) are done and live: 16 KPIs on the site. **Phase 4**
+(local finances, brief: Part 7) is under way: 4.0–4.3 (raw-cache pruning,
+départements and régions, page "Finances locales") were built on
+2026-11-29 (Session L) and **await shipping** (deploy steps in the
+Session L entry of `runtime-discoveries.md`). Then communes (4.4–4.5,
+Part 7.8).
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -19,7 +20,8 @@ starting with 4.0, raw-cache pruning), communes as a second delivery
    Part 5 the 3.1 brief (kept as the model brief and the reference for the
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief.
-2. Take the next unchecked item from Part 3 (today: Phase 4, item 4.0).
+2. Take the next unchecked item from Part 3 (today: ship 4.0–4.3, then
+   Phase 4, item 4.4).
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
    Part 5.8 for the performance datasets): dataset IDs and columns drift
    (Part 4.1).
@@ -354,10 +356,10 @@ territories in either (moved to "Later" below).
 
 | # | Item | Done when |
 |---|------|-----------|
-| 4.0 | Raw-cache pruning: `save_raw` keeps the last 3 dated files per source | Older copies deleted on write; undated files untouched; VPS cleaned once |
-| 4.1 | Fetcher for the OFGL **consolidated** départements and régions bases — 8 aggregates, all years, one export each | Raw cached; `meta.json` shows the step `ok` |
-| 4.2 | Processor: one JSON per level, 8 series in € per inhabitant plus "durée de désendettement" (debt ÷ gross savings); each series starts when the entity exists in its current form (Part 7.3) | Every département 2012–2025 and région 2016–2025, breaks and special entities noted |
-| 4.3 | Page "Finances locales": pick a département or a région, see its series with the debt-repayment period as the headline | Mobile-friendly; OFGL named on Methodology and in the footer |
+| 4.0 | Raw-cache pruning: `save_raw` keeps the last 3 dated files per source | Older copies deleted on write; undated files untouched; VPS cleaned once ✅ built 2026-11-29 (VPS clean-up at deploy) |
+| 4.1 | Fetcher for the OFGL **consolidated** départements and régions bases — 8 aggregates, all years, one export each | Raw cached; `meta.json` shows the step `ok` ✅ built 2026-11-29 (raw verified locally) |
+| 4.2 | Processor: one JSON per level, 8 series in € per inhabitant plus "durée de désendettement" (debt ÷ gross savings); each series starts when the entity exists in its current form (Part 7.3) | Every département 2012–2025 and région 2016–2025, breaks and special entities noted ✅ built 2026-11-29 (97 + 17 entities) |
+| 4.3 | Page "Finances locales": pick a département or a région, see its series with the debt-repayment period as the headline | Mobile-friendly; OFGL named on Methodology and in the footer ✅ built 2026-11-29 (live once shipped) |
 | 4.4 | Communes: fetcher (OFGL communes consolidée, CSV gzipped) + postcode base; processor sharded by département + search index | Raw < 100 MB; one file per département |
 | 4.5 | Search-by-commune page (name or postcode), 2018–2025 series, same template as 4.3 | Works for any of ~35 k communes; mobile-friendly |
 
@@ -406,8 +408,8 @@ reason and the data needed are kept here so it can be picked up later.
    effort; data is clean and official. Brief: Part 5.~~ ✅ 2026-11-09
 4. ~~**2.1**~~ ✅ 2026-11-12. ~~**2.4**~~ ✅ 2026-11-14.
 5. ▶ **NEXT — Phase 4** — largest new audience (local relevance).
-   Départements and régions first (4.0 → 4.3, brief: Part 7), then
-   communes (4.4 → 4.5, Part 7.8).
+   Départements and régions first (~~4.0 → 4.3~~ built 2026-11-29, Session
+   L; ship it first), then communes (4.4 → 4.5, Part 7.8).
 6. **3.2, 5.1**, then the rest of Phases 2, 5 and 6.
 
 Phases group work by theme; this list sets the order. Phase 2 cannot be done in
@@ -417,7 +419,8 @@ one block yet: 2.5 needs S8 (the source of 3.2) and S15 (latest vintage PLF
 After each item: tick it in this file (append "✅ YYYY-MM-DD" to its "Done
 when" cell), update `known-gaps.md` (remove closed gaps, add new ones), append
 a session entry to `runtime-discoveries.md` (Session J, K, … — Session H was
-Phase 1, Session I item 3.1, Session J item 2.1, Session K item 2.4), update the README's KPI table if a KPI was added, and move the
+Phase 1, Session I item 3.1, Session J item 2.1, Session K item 2.4,
+Session L items 4.0–4.3), update the README's KPI table if a KPI was added, and move the
 "▶ NEXT" marker above.
 
 ---
@@ -978,6 +981,13 @@ is a stated default). One series per current code; skip earlier years.
 | Martinique, Guyane (`CTU`) | `02`, `03` | 2016–2025 | single territorial authorities: région + département |
 | Corse (`CTU`) | `94` | 2018–2025 | CTU since 2018; the 2016–2017 `REG` rows are the région alone |
 
+**As implemented (4.2):** a series keeps only the years of the entity's
+current SIREN (the one of the latest year). Mergers and changes of status
+all bring a new SIREN, so this one rule gives Alsace 2021, Paris 2019,
+Corse 2018, the CTUs and merged régions 2016, Métropole de Lyon 2015. Two
+breaks keep their SIREN and are floors in the code: Rhône 2015, every
+région 2016.
+
 In 2025: 97 entities in the départements base (95 `DEPT` + `ML` +
 `PARIS`) and 17 in the régions base (14 `REG` + 3 `CTU`). Count them from
 the data, don't hard-code. Test the rule on the codes above; a new merger
@@ -1068,9 +1078,9 @@ shows up as a second row per year under one code.
    exception to `save_raw` (4.4); départements/régions — normal JSON.
    Plus 4.0: keep the last 3 raw files per source. Régions start on the
    2016 map (7.3; earlier years: L.5).
-- **Defaults stated to the owner, not yet confirmed:** constant euros of
-  the latest CPI year (consistency with 2.1); Alsace from 2021 rather than
-  summing Bas-Rhin + Haut-Rhin (same rule as the régions).
+8. **Defaults confirmed (2026-11-29):** constant euros of the latest CPI
+   year (consistency with 2.1); Alsace from 2021 rather than summing
+   Bas-Rhin + Haut-Rhin (same rule as the régions).
 
 ### 7.6 Caveats for the explainer and methodology
 - **Not comparable across levels or with each other without care:**

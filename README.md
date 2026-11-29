@@ -45,6 +45,8 @@ No institutional backing. The code and the methodology are in this repo.
 | Tax Expenditure Cost | Cost of *niches fiscales* (GTED estimate; lower than the official PLF figure) as % of revenue |
 | Monthly Budget Execution | Live cumulative revenues, spending, and balance for the current year |
 
+A **Finances locales** page shows each département's and région's accounts (OFGL) in euros per inhabitant, with the debt-repayment period, one territory at a time.
+
 The original KPI specifications are in [`docs/PRD.md`](docs/PRD.md) §5; the indicators added since are specified in [`docs/roadmap.md`](docs/roadmap.md).
 
 ---
@@ -119,7 +121,7 @@ Requirements: Python 3.11+. No secrets needed because all data sources are publi
 | Mode | What it runs | Cadence |
 |---|---|---|
 | `--mode monthly` | Budget execution, Urssaf, France Travail | 1st of each month |
-| `--mode annual` | INSEE, Eurostat, OECD, GTED, PLRG, State performance indicators, structural KPIs | 1st February, June and November (June and November follow Eurostat's April and October updates) |
+| `--mode annual` | INSEE, Eurostat, OECD, GTED, PLRG, State performance indicators, OFGL local finances, structural KPIs | 1st February, June and November (June and November follow Eurostat's April and October updates) |
 | `--mode full` | Both | Initial setup or manual refresh |
 
 ### API endpoints

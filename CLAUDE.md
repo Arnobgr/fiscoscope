@@ -69,7 +69,8 @@ ratio, debt service) compute `status: ok`, and roadmap Phase 1 (Eurostat/OECD
 foundation, 2026-11-08) added 5 more, roadmap 3.1 (2026-11-09) the State
 performance scorecard, roadmap 2.1 (2026-11-12) a € per inhabitant view on 7
 KPIs, roadmap 2.4 (2026-11-14) an automatic context sentence on 14 KPI cards —
-see `docs/roadmap.md` (next item: Phase 4, local finances — départements & régions first, then communes; brief in its Part 7); `budget_plrg` is the only by-design
+roadmap 4.0–4.3 (2026-11-29, built, awaiting ship) a "Finances locales" page for départements and régions (OFGL) and raw-cache pruning (last 3 files per source) —
+see `docs/roadmap.md` (next: ship 4.0–4.3, then communes 4.4–4.5; brief in its Part 7); `budget_plrg` is the only by-design
 `skipped` step. Output is served by `backend/api.py` (FastAPI; the old R2 upload
 was retired in Session E).
 
@@ -115,6 +116,7 @@ french-efficiency-dashboard/
 │   │   ├── oecd.py                    # OECD Data Explorer SDMX API
 │   │   ├── eurostat.py                # Eurostat JSON-stat API (COFOG, sub-sectors, debt holders)
 │   │   ├── performance.py             # data.economie.gouv.fr State performance indicators (PAP/RAP)
+│   │   ├── ofgl.py                    # data.ofgl.fr départements & régions consolidated accounts
 │   │   ├── urssaf.py                  # open.urssaf.fr private wage bill
 │   │   └── france_travail.py          # data.gouv.fr France Travail unemployment
 │   ├── processors/
@@ -126,7 +128,8 @@ french-efficiency-dashboard/
 │   │   ├── kpi_tax_burden.py          # Tax-to-GDP (OECD Revenue Statistics)
 │   │   ├── kpi_public_employment.py   # Public employment share (OECD GaaG)
 │   │   ├── kpi_performance.py         # State performance targets met + per-year drill-down files
-│   │   └── kpi_monthly.py             # Monthly Budget Execution
+│   │   ├── kpi_monthly.py             # Monthly Budget Execution
+│   │   └── local_finances.py          # Départements & régions finances (local_*.json)
 │   ├── api.py                         # FastAPI read-only server for data/output/*.json
 │   ├── data/
 │   │   ├── raw/                       # Cached API responses (not committed)
@@ -149,7 +152,8 @@ french-efficiency-dashboard/
 1. **idBank resolution is runtime-only** — never hardcode idBanks; always load
    from `data/raw/insee_idbanks.json`.
 2. **OECD dataset IDs** reference the 2025 edition — update when 2027 ships.
-3. **Raw data must be cached** — every fetcher saves its response before processing.
+3. **Raw data must be cached** — every fetcher saves its response before processing
+   (`save_raw` keeps the last 3 dated copies per source).
 4. **Reproducibility** — processors are deterministic; same raw → same output.
 5. **COFOG base change 2020** — detect and flag structural breaks in output metadata.
 6. **No secrets in git** — `.env` is gitignored; all credentials via env vars.
