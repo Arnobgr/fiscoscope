@@ -12,7 +12,8 @@ Session K; Part 6) are done and live: 16 KPIs on the site. **Phase 4**
 départements and régions, page "Finances locales", Session L) are done
 and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
 (owner, 2026-11-29): **the next item is 3.2** (forecasts vs outturn), then
-5.1, then communes.
+5.1, then communes. The 3.2 brief is written (Part 8, 2026-12-13) and
+its main decisions are taken (8.5); the CircaBC files are pending.
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -21,16 +22,13 @@ and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
    the postponed communes).
-2. Take the next unchecked item from Part 3 (today: 3.2). **3.2 has no
-   brief yet**: the first job of its session is to write one as Part 8, in
-   the format of Parts 5 and 7 (goal, data re-verified live, deliverables,
-   decisions for the owner, caveats, "done when", re-verification
-   queries), from S8 in Part 1 and the 3.2 row in Part 2. Check in
-   particular how far back the EDP notifications can be fetched without
-   CircaBC (401 when checked): if the history needs a manual download, the
-   owner has to do it, so ask early. Get the owner's decisions, then build.
+2. Take the next unchecked item from Part 3 (today: 3.2). **Its brief is
+   Part 8** (written 2026-12-13): the history comes from Wayback Machine
+   copies of the Eurostat PDFs, and France left the planned column empty
+   in many notifications (8.5 records the owner's decisions: April plan,
+   else October; first outturn; deficit only). Then build.
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
-   Part 5.8 for the performance datasets; S8 in Part 1 for 3.2): dataset
+   Part 5.8 for the performance datasets; Part 8.8 for 3.2): dataset
    IDs, URLs and columns drift (Part 4.1).
 4. Settle the open decisions with the owner before building (Part 5.5 shows
    the format used for 3.1, Part 6.4 the one used for 2.4; Phase 4's are
@@ -210,7 +208,9 @@ Eurostat **including its own plan for the current year**.
   **401 (auth required)**. Going forward the pipeline can capture each new
   notification automatically; backfilling history needs a one-time manual
   download via the CircaBC web UI, committed to the repo with source URLs
-  (principle 4).
+  (principle 4). *2026-12-13: the Wayback Machine holds copies of nearly
+  all French PDFs since 2008, and many planned columns are empty — see
+  Part 8.2.*
 - **Why it matters:** "planned in April vs. final outturn" is a sourced,
   structured measure of forecast reliability — no hand-typed numbers.
 
@@ -416,7 +416,7 @@ reason and the data needed are kept here so it can be picked up later.
 4. ~~**2.1**~~ ✅ 2026-11-12. ~~**2.4**~~ ✅ 2026-11-14.
 5. ~~**Phase 4, départements and régions** (4.0 → 4.3)~~ ✅ 2026-11-29,
    Session L.
-6. ▶ **NEXT — 3.2** (forecasts vs outturn, source S8), then **5.1**
+6. ▶ **NEXT — 3.2** (forecasts vs outturn, source S8, brief: Part 8), then **5.1**
    (competition in public procurement, S10).
 7. **Communes** (4.4 → 4.5, brief: Part 7.8) — postponed by the owner on
    2026-11-29 until after 3.2 and 5.1.
@@ -1194,6 +1194,274 @@ GET {B}/ofgl-base-departements-consolidee/exports/csv?where=agregat in (…8 nam
 GET {B}/ofgl-base-communes-consolidee/records?select=exer, count(*) as n&group_by=exer
 GET {B}/ofgl-base-communes-consolidee/records?select=agregat, count(*) as n&group_by=agregat&where=exer=date'2025'&limit=100
 GET {B}/ofgl-base-communes-consolidee/exports/csv?select=insee,euros_par_habitant&where=exer=date'2025' and agregat='Encours de dette'
+```
+
+---
+
+## Part 8 — Brief: 3.2 Prévisions vs réalité
+
+**Status:** brief written 2026-12-13 from the source re-checked that day
+(everything below is as of 2026-12-13 unless dated otherwise). The
+owner's decisions are in 8.5 (2026-12-13): build with the April plan,
+else the October one; first outturn; deficit only. Still open: the
+CircaBC files (8.5.2) and the confirmation of the defaults 8.5.6–7.
+The prototype parser and the 35 PDFs used for 8.3 were in a scratch
+directory, not in the repo.
+
+### 8.1 Goal
+In each April notification, France reports to Eurostat its deficit, debt
+and interest for the last four years **and its plan for the current
+year**. The notification of the following April gives the first outturn
+for that year. Show, per year, the deficit the government planned against
+the one it then reported, and the gap in points of GDP. Principle 2: the
+government's own figures against its own figures, from the same official
+table; no adjectives, no names of governments (3.3 will add dated bands to
+every long series alike).
+
+### 8.2 Data — Eurostat EDP notification tables (S8)
+
+**Current files.** The page
+`https://ec.europa.eu/eurostat/web/government-finance-statistics/excessive-deficit-procedure/edp-notification-tables`
+(HTTP 200, no key) links **only the two latest notifications**, today
+April and October 2026: one PDF per country,
+`/eurostat/documents/1015035/<folderId>/FR-YYYY-MM.pdf/<uuid>?t=…`. The
+folder id changes each time (2026-04: `23085083`, 2026-10: `24347494`);
+the URL also works without the `/<uuid>?t=…` tail. Scrape the page for
+`href` matching `/FR-\d{4}-(04|10)\.pdf`.
+
+**Eurostat deletes old files.** The 20 older French links found in
+archived copies of the page (2014-10 → 2024-04) all return **404** on
+Eurostat. A notification not captured while online is gone from Eurostat:
+the fetcher must carry forward what it has captured (8.4).
+
+**History.**
+- **CircaBC** (the page's "Access previous notification tables") needs a
+  login: its API answers 401. Not probed further.
+- **The Wayback Machine holds byte copies of the Eurostat PDFs.**
+  Downloaded and parsed on 2026-12-13 (CDX query in 8.8): 2008-04/10,
+  2009-04/10, 2010-04, 2011-04/10, 2012-04, 2013-04/10, 2014-04/10,
+  2015–2022 April and October, 2023-10, 2024-04/10, 2025-04/10 — with
+  2026-04/10 from Eurostat, **35 notifications**.
+- **Not in the Wayback Machine:** 2023-04 (no capture at all), 2010-10 and
+  2012-10 (capture empty or absent). Only CircaBC can supply them (8.5.2).
+- The archive rate-limits: after ~20 quick downloads it refused
+  connections for ~15 minutes. The backfill script must pause between
+  requests (≥ 10 s) and retry.
+
+**Not a substitute:** `gov_10dd_edpt1` (EDP table 1 as a Eurostat dataset,
+updated 2026-10-21) holds actuals only, to 2025: no planned year, no
+vintages.
+
+**Table 1 is on page 2** of a 12-page PDF; `pdfplumber` reads it in every
+vintage. Rows used (match the start of the line):
+
+| Row label | Item |
+|---|---|
+| `General government S.13` | Deficit (B.9), M€ |
+| `- Central government S.1311`, `- Local government S.1313`, `- Social security funds S.1314` | Sub-sectors (kept in the archive, not needed for the KPI) |
+| `Level at nominal value outstanding at end of year` | Maastricht debt, M€ |
+| `Interest (consolidated) D.41 (uses)` | Interest, M€. Until 2014-04 the table also has `Interest (consolidated) EDP D.41` (incl. swaps): always take the `D.41 (uses)` line (`p.m.:` prefix then) |
+| `Gross domestic product at current market prices B.1*g` | GDP, M€: the % of GDP denominator, from the same table |
+
+**Format drift — parse by column position, not by splitting text.**
+- Thousands separator: none (2008–2010, `-59576`), comma (2011–2018,
+  2025-04: `-104,961`), dot (2019–2020, 2025-10, 2026: `-125.896`),
+  **space** (2021–2024: `-67 962`; one 2012 cell too). Space-separated numbers cannot be split
+  reliably from the text: the prototype assigns each word
+  (`page.extract_words()`) to the nearest year column by its x-position
+  under the header years, then joins and parses the cell. That handled
+  all 35 vintages.
+- The header line `ESA 2010` contains a year-like token: skip a number
+  preceded by `ESA`.
+- In 2025-04, 2025-10 and 2026-10 the header cells for the planned year
+  (`2025`/`2026`, `planned`, status `4`) wrap onto separate lines: collect
+  header years from the first ~12 lines.
+- Accounting basis: ESA 95 until 2014-04, ESA 2010 from 2014-10. National
+  accounts base 2014 → 2020 between the April and October 2024
+  notifications (GDP 2022: 2,639,092 M€ in 2024-04, 2,655,435 in 2024-10).
+- Cells may be `L` (not available), `M` (not applicable) or blank.
+
+**The planned column is often empty — a property of the source, not of
+the parser** (checked in the extracted text):
+
+| Notification | Planned year | What France reported |
+|---|---|---|
+| 2008-04 | 2008 | blank |
+| 2016-04 | 2016 | deficit, interest, GDP; **debt blank** |
+| 2019-10 | 2019 | deficit, debt; interest and GDP `L` |
+| 2020-04 | 2020 | blank |
+| 2021-04 | 2021 | deficit, debt; interest and GDP `L` (no % of GDP) |
+| 2022-04 | 2022 | `L` |
+| 2024-04, 2024-10 | 2024 | `L` |
+| 2025-04 | 2025 | deficit `L`, rest blank |
+| 2025-10 | 2025 | blank |
+
+So the **April plan exists for 2009–2019 and 2026** only (2023-04
+unknown: file missing). The October plan fills 2020–2023. **No
+notification carries a plan for 2024 or 2025.**
+
+### 8.3 What the data says (prototype, 2026-12-13)
+Deficit, % of GDP of the same table. First outturn = April notification
+of N+1 (October N+1 where April is missing). Error = outturn − plan
+(negative: deficit larger than planned).
+
+| Year | April plan | October plan | First outturn | Error vs April, pp | Error vs October, pp |
+|---|---|---|---|---|---|
+| 2009 | −5.6 | −8.2 | −7.5 | −1.9 | +0.6 |
+| 2010 | −8.0 | — | −7.0 | +1.0 | — |
+| 2011 | −5.7 | −5.7 | −5.2 | +0.5 | +0.5 |
+| 2012 | −4.4 | — | −4.8 | −0.5 | — |
+| 2013 | −3.7 | −4.1 | −4.3 | −0.5 | −0.1 |
+| 2014 | −3.8 | −4.4 | −4.0 | −0.2 | +0.4 |
+| 2015 | −3.8 | −3.8 | −3.5 | +0.2 | +0.2 |
+| 2016 | −3.3 | −3.3 | −3.4 | −0.1 | −0.1 |
+| 2017 | −2.8 | −2.9 | −2.6 | +0.2 | +0.3 |
+| 2018 | −2.3 | −2.6 | −2.5 | −0.2 | +0.0 |
+| 2019 | −3.1 | — | −3.0 | +0.1 | — |
+| 2020 | — | −10.2 | −9.2 | — | +1.0 |
+| 2021 | — | −8.4 | −6.5 | — | +1.9 |
+| 2022 | — | −5.0 | −4.8 (Oct 2023) | — | +0.2 |
+| 2023 | — | −4.9 | −5.5 | — | −0.6 |
+| 2024 | — | — | −5.8 | — | — |
+| 2025 | — | — | −5.1 | — | — |
+| 2026 | −5.0 | −5.0 | (April 2027) | — | — |
+
+Reading: apart from 2009–2010, the April plan lands within ±0.5 pt; the
+October plan, made with nine months of the year known, is close to a
+nowcast. The years a citizen is most likely to ask about (2024, 2025)
+have no plan in this source. The 2014 pair crosses ESA 95 → ESA 2010, the
+2024 pair would cross base 2014 → 2020.
+
+### 8.4 Deliverables
+**Backend**
+- `backend/data/archive/edp_fr.json` (committed; `raw/` and `output/` are
+  gitignored): one entry per notification (`2008-04` … `2026-10`) with the
+  Table 1 values in M€ (years, statuses, deficit, sub-sectors, debt,
+  interest, GDP; `L`/`M`/blank kept as `null` plus a `flag`), the Eurostat
+  URL, the Wayback URL when the copy came from there, the PDF's sha256 and
+  the extraction date. Values only, never the PDFs (4.4).
+- `backend/scripts/edp_backfill.py` (run once, by hand): Wayback CDX →
+  download each French PDF with pauses → same parser as the fetcher →
+  write the archive. Principle 4's declared exception. 2023-04 (and the
+  two missing Octobers) added from CircaBC if the owner supplies them.
+- `fetchers/edp.py`: scrape the Eurostat page, download the French PDFs,
+  parse Table 1 (x-position parser, 8.2), and `save_raw("edp_notifications", …)`
+  = **union of the committed archive, the previous raw copy and what is
+  online now**, so a vintage captured on the VPS survives both the 3-copy
+  pruning and Eurostat's deletion. The PDF is not kept (documented
+  exception to "raw as received", like OFGL communes in 7.5.7; the sha256
+  is). Fail loudly if the page lists no French PDF or Table 1 does not
+  parse.
+- A notification captured on the VPS but not yet in the committed archive
+  must be copied into it at the next session; add the reminder to
+  `known-gaps.md`. Otherwise a lost VPS disk loses it.
+- `processors/kpi_forecasts.py` → `kpi_forecast_errors.json`: standard
+  payload, `france` = **deficit forecast error, pp of GDP** per year, each
+  point with `source` and `plan` (`avril` / `octobre`); a `secondary` block
+  with the planned and outturn deficit (% GDP) series; the current year's
+  plan (2026: −5.0 %) as pending; missing plans listed explicitly with
+  their reason (8.2 table), not dropped silently. Debt and interest stay in
+  the archive for 2.5.
+- Register `edp` (fetch) and `kpi_forecast_errors` in `run_annual`. The
+  1 June run catches the April notification (published ~22 April), the
+  1 November run the October one (~21 October).
+- `pdfplumber` pinned in `requirements.txt` (MIT).
+- Tests from **text/word fixtures**, not PDFs: 2008-04 (no separator,
+  blank planned), 2012-04 (commas), 2021-04 (spaces, `L` GDP), 2026-10
+  (dots, wrapped header, `ESA 2010`); the plan/outturn pairing incl. the
+  October fallbacks; the carry-forward union.
+
+**Frontend**
+- Registry entry (theme "Soutenabilité", next to the deficit) and adapter:
+  headline = error bars with sign; bars from an October plan visibly
+  distinguished (pattern or lighter tone + legend); secondary chart =
+  planned vs outturn lines; "non publié" years shown as gaps with a note.
+- The 2026 plan labelled "prévision du gouvernement, avril 2026" (the
+  wording 2.5 will reuse).
+- `Methodology.tsx`: Eurostat is listed; add the EDP notifications and the
+  Wayback Machine copies (principle 3: archived copy of an official
+  file). Fixtures from real output (Part 4.5, step 7).
+
+### 8.5 Decisions (owner, 2026-12-13)
+1. **Scope, given the empty planned columns (8.2): B, decided.**
+   - **A — as specified:** April plan only → errors for 2009–2019, then
+     nothing until April 2027 (2026). Honest but thin and stale.
+   - **B — April, else October (chosen):** errors for 2009–2023, each
+     bar labelled with the plan used; 2024–2025 shown as "pas de prévision
+     publiée dans la notification". Mixes two forecast horizons; the label
+     makes it explicit.
+   - **C — B plus the stability programme / PSMT tables** for 2024–2025
+     (PDFs, typed by hand): covers the salient years but breaks principle 4
+     (a recurring manual input) and principle 3's single source.
+   - **D — postpone 3.2** and take 5.1 next.
+2. **CircaBC (open):** the owner will download FR-2023-04 (and
+   FR-2010-10, FR-2012-10) if CircaBC is free: it needs an EU Login
+   account (free to create); whether the library opens to any registered
+   user was not checked (unauthenticated API: 401). Only 2023-04 changes
+   the KPI (the 2023 April plan, the 2022 first outturn); without it 2023
+   uses October. Entry point: the "Access previous notification tables"
+   link on the Eurostat page (8.2), today
+   `https://s-circabc.europa.eu/ui/group/ca7c9cc4-b473-4abc-8e95-263dcd57d79d/library/968f9c29-5c7c-4125-b8c4-537b297f46b6`.
+   The PDFs are read once to extract their values and are not committed.
+3. **Backfill from the Wayback Machine** (follows from 1): one-time script,
+   each entry recorded with Eurostat URL, Wayback URL and sha256 —
+   rather than a manual CircaBC download of all ~35 files.
+4. **Which outturn: first outturn, decided** (April N+1, same table,
+   mostly the same accounting basis): it isolates forecast error from
+   later statistical revisions.
+5. **Items: deficit only, decided;** debt and interest kept in the
+   archive for 2.5.
+6. **Peers (default, to confirm):** every EU country files the same
+   table; France only now (the backfill would grow five-fold).
+7. **Polarity (default, to confirm):** `neutral`, as for 3.1: the sign
+   shows the direction; no red/green.
+
+### 8.6 Caveats for the explainer and methodology
+- **The April plan is a short-horizon forecast,** made at the end of March
+  of the year itself; the October plan is close to a nowcast. Neither is
+  the budget law's target (voted the previous December), which is not in
+  these tables. Say "prévision d'avril/d'octobre", never "objectif du
+  budget".
+- **Each ratio uses its own table's GDP:** an error in pp mixes a deficit
+  miss and a GDP miss.
+- **Accounting breaks inside a pair:** 2014 (plan ESA 95, outturn ESA
+  2010); 2024 if it ever gets a plan (base 2014 → 2020). Flag in the
+  payload.
+- **The first outturn is itself provisional** (`estimated` /
+  `half-finalized` in the table) and is revised later.
+- **Missing plans are information:** show them as "non publié", never as
+  zero, and do not speculate on why in the copy.
+- **2009 and 2020–2021** (crises) carry the largest errors; shown as they
+  are, without comment.
+
+### 8.7 Done when
+The roadmap row's criterion ("Auto-capture new notifications; one-time
+archive backfill committed with URLs; parser tests on ≥ 3 vintages"),
+plus: KPI card and detail page live in production, tests and lint clean
+(no new lint errors), docs updated per "After each item" (Part 3; session
+entry = Session M).
+
+### 8.8 Re-verification queries (run before coding)
+```text
+# 1. Current files: French PDF links on the Eurostat page
+GET https://ec.europa.eu/eurostat/web/government-finance-statistics/excessive-deficit-procedure/edp-notification-tables
+    → grep href for /FR-\d{4}-(04|10)\.pdf
+
+# 2. Eurostat deletes old files (expect 404)
+GET https://ec.europa.eu/eurostat/documents/1015035/18953640/FR-2024-04.pdf
+
+# 3. Wayback captures of the French PDFs (pause between requests)
+GET https://web.archive.org/cdx/search/cdx?url=ec.europa.eu/eurostat/documents/1015035/<folderId>/FR-YYYY-MM.pdf*&fl=timestamp,statuscode,mimetype,original
+# raw bytes of one capture: https://web.archive.org/web/<timestamp>id_/<original>
+# folder ids per vintage: from archived copies of the page in query 1
+#   (https://web.archive.org/web/<timestamp>id_/<page URL>), or a broad
+#   CDX prefix query on ec.europa.eu/eurostat/documents/1015035/* (slow)
+
+# 4. Table 1 text of a PDF
+python -c "import pdfplumber,sys; print(pdfplumber.open(sys.argv[1]).pages[1].extract_text())" FR-2026-10.pdf
+
+# 5. Actuals-only dataset (confirms no planned year)
+GET https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=FR&sector=S13&sinceTimePeriod=2018
 ```
 
 ---
