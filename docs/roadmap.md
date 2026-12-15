@@ -13,7 +13,7 @@ départements and régions, page "Finances locales", Session L) are done
 and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
 (owner, 2026-11-29): **the next item is 3.2** (forecasts vs outturn), then
 5.1, then communes. The 3.2 brief is written (Part 8, 2026-12-13) and
-its main decisions are taken (8.5); the CircaBC files are pending.
+its main decisions are taken (8.5); CircaBC turned out to be closed.
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -1204,7 +1204,8 @@ GET {B}/ofgl-base-communes-consolidee/exports/csv?select=insee,euros_par_habitan
 (everything below is as of 2026-12-13 unless dated otherwise). The
 owner's decisions are in 8.5 (2026-12-13): build with the April plan,
 else the October one; first outturn; deficit only. Still open: the
-CircaBC files (8.5.2) and the confirmation of the defaults 8.5.6–7.
+confirmation of the defaults 8.5.6–7. CircaBC is closed (8.2); the 2022
+first outturn comes from INSEE (8.5.2).
 The prototype parser and the 35 PDFs used for 8.3 were in a scratch
 directory, not in the repo.
 
@@ -1236,14 +1237,26 @@ the fetcher must carry forward what it has captured (8.4).
 
 **History.**
 - **CircaBC** (the page's "Access previous notification tables") needs a
-  login: its API answers 401. Not probed further.
+  login: its API answers 401. **2026-12-15: both S-CIRCABC links on the
+  Eurostat page return 404** (headless Chrome, anonymous) and the owner
+  could not reach them either: S-CIRCABC is the restricted, institutional
+  instance. Treat the old notifications as unavailable outside the
+  Wayback Machine.
 - **The Wayback Machine holds byte copies of the Eurostat PDFs.**
   Downloaded and parsed on 2026-12-13 (CDX query in 8.8): 2008-04/10,
   2009-04/10, 2010-04, 2011-04/10, 2012-04, 2013-04/10, 2014-04/10,
   2015–2022 April and October, 2023-10, 2024-04/10, 2025-04/10 — with
   2026-04/10 from Eurostat, **35 notifications**.
 - **Not in the Wayback Machine:** 2023-04 (no capture at all), 2010-10 and
-  2012-10 (capture empty or absent). Only CircaBC can supply them (8.5.2).
+  2012-10 (capture empty or absent). CircaBC is closed (above); two
+  Common Crawl indexes (2023-40, 2024-10) have no capture of 2023-04, the
+  others timed out. Only 2023-04 matters (8.5.2).
+- **2022 first outturn without 2023-04:** INSEE's release of 28 March
+  2023 (Informations Rapides n° 75, sourced "notification de mars 2023")
+  gives the figures France notified that spring:
+  `https://www.insee.fr/fr/statistiques/fichier/7232553/IR75_complements.xlsx`
+  (sheet `T_3106_Source_Prod_Euros_2`): S13 −124.867 Md€, GDP
+  2,644.039 Md€, **−4.72 % of GDP** (October 2023 notification: −4.8).
 - The archive rate-limits: after ~20 quick downloads it refused
   connections for ~15 minutes. The backfill script must pause between
   requests (≥ 10 s) and retry.
@@ -1320,7 +1333,7 @@ of N+1 (October N+1 where April is missing). Error = outturn − plan
 | 2019 | −3.1 | — | −3.0 | +0.1 | — |
 | 2020 | — | −10.2 | −9.2 | — | +1.0 |
 | 2021 | — | −8.4 | −6.5 | — | +1.9 |
-| 2022 | — | −5.0 | −4.8 (Oct 2023) | — | +0.2 |
+| 2022 | — | −5.0 | −4.8 (Oct 2023); −4.72 INSEE, used (8.5.2) | — | +0.2 (+0.3 with INSEE) |
 | 2023 | — | −4.9 | −5.5 | — | −0.6 |
 | 2024 | — | — | −5.8 | — | — |
 | 2025 | — | — | −5.1 | — | — |
@@ -1394,15 +1407,13 @@ have no plan in this source. The 2014 pair crosses ESA 95 → ESA 2010, the
      (PDFs, typed by hand): covers the salient years but breaks principle 4
      (a recurring manual input) and principle 3's single source.
    - **D — postpone 3.2** and take 5.1 next.
-2. **CircaBC (open):** the owner will download FR-2023-04 (and
-   FR-2010-10, FR-2012-10) if CircaBC is free: it needs an EU Login
-   account (free to create); whether the library opens to any registered
-   user was not checked (unauthenticated API: 401). Only 2023-04 changes
-   the KPI (the 2023 April plan, the 2022 first outturn); without it 2023
-   uses October. Entry point: the "Access previous notification tables"
-   link on the Eurostat page (8.2), today
-   `https://s-circabc.europa.eu/ui/group/ca7c9cc4-b473-4abc-8e95-263dcd57d79d/library/968f9c29-5c7c-4125-b8c4-537b297f46b6`.
-   The PDFs are read once to extract their values and are not committed.
+2. **CircaBC: closed (2026-12-15).** The S-CIRCABC links return 404 and
+   the owner could not reach the archive (8.2). FR-2023-04 is therefore
+   unavailable: 2023 uses the October plan. **The 2022 first outturn
+   comes from INSEE's March 2023 release** (−4.72 %, the figures notified
+   that spring; 8.2), decided 2026-12-15: one archived value, recorded in
+   `edp_fr.json` with its INSEE URL and labelled with its source, in
+   place of the October 2023 fallback (−4.8 %).
 3. **Backfill from the Wayback Machine** (follows from 1): one-time script,
    each entry recorded with Eurostat URL, Wayback URL and sha256 —
    rather than a manual CircaBC download of all ~35 files.
