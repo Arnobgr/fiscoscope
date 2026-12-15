@@ -66,7 +66,7 @@ def _cell(text: str) -> float | None:
 
 def parse_table1(words: list[dict], page_width: float) -> dict:
     """
-    Table 1 → {"years": [y1..y5], <item>: {year: M€ or None}}. The last year is the
+    Table 1 → {"years": [y1..y5], <item>: {"year": M€ or None}}. The last year is the
     planned one. Values are placed by x-position under the header years: thousands
     separators vary by vintage (none, comma, dot, space) and spaces cannot be split
     reliably from the text. L (not available), M (not applicable) and blank → None.
@@ -97,7 +97,7 @@ def parse_table1(words: list[dict], page_width: float) -> dict:
             i = min(range(5), key=lambda j: abs(centers[j] - c))
             if abs(centers[i] - c) <= half * 1.2 and w["x0"] > centers[0] - half * 1.5:
                 cells[ys[i]] += w["text"]
-        out[item] = {y: _cell(t) for y, t in cells.items()}
+        out[item] = {str(y): _cell(t) for y, t in cells.items()}  # str keys, as JSON stores them
     return out
 
 
@@ -107,11 +107,6 @@ def parse_pdf(content: bytes) -> dict:
         page = pdf.pages[1]
         table = parse_table1(page.extract_words(), page.width)
     return {**table, "sha256": hashlib.sha256(content).hexdigest()}
-
-
-def _jsonable(table: dict) -> dict:
-    """Year keys as strings, as they come back from JSON."""
-    return {k: ({str(y): v for y, v in val.items()} if isinstance(val, dict) else val) for k, val in table.items()}
 
 
 def online_notifications() -> dict:
@@ -128,7 +123,7 @@ def online_notifications() -> dict:
     for key, url in sorted(links.items()):
         pdf = requests.get(url, headers=DEFAULT_HEADERS, timeout=120)
         pdf.raise_for_status()
-        out[key] = {**_jsonable(parse_pdf(pdf.content)), "url": url, "extracted": date.today().isoformat()}
+        out[key] = {**parse_pdf(pdf.content), "url": url, "extracted": date.today().isoformat()}
     return out
 
 

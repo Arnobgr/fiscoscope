@@ -29,6 +29,11 @@ export function fmtPp(v: number): string {
 export function fmtNumber(v: number): string {
   return num(v, 0, 0);
 }
+// Headline figure (card and detail callout). "eur" (monthly execution) in compact euros.
+export function fmtHeadline(v: number, unit: string): string {
+  if (unit === "eur") return new Intl.NumberFormat("fr-FR", { notation: "compact", style: "currency", currency: "EUR" }).format(v);
+  return ["eur_bn", "eur_hab", "years", "ratio", "pp"].includes(unit) ? fmtValue(v, unit) : fmtPercent(v); // e.g. "mixed": %
+}
 // Chart tooltip value for a KPI unit. "eur" series are raw euros → shown in Md€.
 export function fmtValue(v: number, unit: string): string {
   switch (unit) {

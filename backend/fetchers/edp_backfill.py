@@ -27,7 +27,7 @@ from pathlib import Path
 import requests
 
 from fetchers import DEFAULT_HEADERS
-from fetchers.edp import ARCHIVE, _jsonable, online_notifications, parse_pdf
+from fetchers.edp import ARCHIVE, online_notifications, parse_pdf
 
 log = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ def backfill(local: Path = ARCHIVE.parent.parent / "raw" / "edp_wayback") -> dic
             time.sleep(PAUSE)
         content = copy.read_bytes()
         notifications[vintage] = {
-            **_jsonable(parse_pdf(content)),
+            **parse_pdf(content),
             "url": original, "wayback": wayback, "extracted": date.today().isoformat(),
         }
         log.info(f"{vintage}: parsed")

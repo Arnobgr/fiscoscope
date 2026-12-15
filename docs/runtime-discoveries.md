@@ -1043,8 +1043,11 @@ section below, then commit.
       no YoY. 17 KPI cards. Tests: backend `test_edp.py` (4 real vintages
       from word fixtures `tests/edp_table1_words.json`, the pairing
       rules); frontend counts. Lint unchanged at 11 pre-existing errors.
-    - **Deploy (to do):** VPS pull → `docker compose up -d --build api`
-      (new dependency `pdfplumber`, image rebuild) → `docker compose run
-      --rm --entrypoint python pipeline -m fetchers.edp` then
-      `-m processors.kpi_forecasts` → check `/api/kpi/kpi_forecast_errors`
-      → push `main`.
+    - **Deploy** (done 2026-12-15, commit `06246f2`): VPS pull →
+      `docker compose up -d --build api` (new dependency `pdfplumber`,
+      image rebuild) → `docker compose run --rm --entrypoint python
+      pipeline -m fetchers.edp` (35 notifications) then
+      `-m processors.kpi_forecasts` (16 points, identical to the local run
+      and the fixture) → `/api/kpi/kpi_forecast_errors` checked; `main`
+      had been pushed first, so the card was briefly unavailable. Single
+      steps do not update `meta.json`; the 1 February annual run will.

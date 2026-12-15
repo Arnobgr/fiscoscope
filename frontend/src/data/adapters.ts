@@ -153,14 +153,16 @@ export function adaptDeficitSubsector(raw: DeficitSubsectorKpi, b: AdaptBase): K
   };
 }
 
-// Roadmap 3.2. Every series spans all years so a missing value is a visible gap
-// (null), never a line drawn across years without a plan.
+// Roadmap 3.2. The planned / outturn chart spans all years, so a year without a
+// plan is a visible gap (null); the headline lines span the error years only
+// (trailing nulls would squeeze the card's sparkline).
 export function adaptForecastErrors(raw: ForecastErrorsKpi, b: AdaptBase): KpiView {
   const years = [...new Set([...raw.planned, ...raw.outturn].map((p) => p.year))].sort((x, y) => x - y);
+  const errorYears = raw.france.map((r) => r.year);
   type Row = RawPoint & { plan?: string };
-  const line = (id: string, label: string, role: ViewSeries["role"], rows: Row[], keep?: (r: Row) => boolean): ViewSeries => {
+  const line = (xs: number[], id: string, label: string, role: ViewSeries["role"], rows: Row[], keep?: (r: Row) => boolean): ViewSeries => {
     const at = new Map(rows.filter((r) => !keep || keep(r)).map((r) => [r.year, r.value]));
-    return { id, label, role, points: years.map((x) => ({ x, y: at.get(x) ?? null })) };
+    return { id, label, role, points: xs.map((x) => ({ x, y: at.get(x) ?? null })) };
   };
   const october = (r: Row) => r.plan === "octobre";
   const pending = raw.planned.filter((p) => !raw.outturn.some((o) => o.year === p.year));
@@ -173,12 +175,12 @@ export function adaptForecastErrors(raw: ForecastErrorsKpi, b: AdaptBase): KpiVi
     slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
     unit: "pp", xKind: "year",
     series: [
-      line("france", "Écart constaté − prévu", "france", raw.france),
-      line("october", "dont prévision d’octobre", "secondary", raw.france, october),
+      line(errorYears, "france", "Écart constaté − prévu", "france", raw.france),
+      line(errorYears, "october", "dont prévision d’octobre", "secondary", raw.france, october),
     ],
     secondary: {
       title: "Déficit prévu et constaté, en % du PIB", unit: "percent", note,
-      series: [line("planned", "Prévu", "france", raw.planned), line("outturn", "Constaté", "secondary", raw.outturn)],
+      series: [line(years, "planned", "Prévu", "france", raw.planned), line(years, "outturn", "Constaté", "secondary", raw.outturn)],
     },
     latest: latestFrom(raw.france, "pp", raw.latest ?? undefined),
     ...meta(raw),

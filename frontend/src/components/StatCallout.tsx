@@ -1,15 +1,10 @@
 import type { KpiView } from "../data/types";
-import { fmtPercent, fmtEurBn, fmtEurHab, fmtYears, fmtRatio, fmtPp, fmtYoy, yoySentiment } from "../data/format";
+import { fmtHeadline, fmtYoy, yoySentiment } from "../data/format";
 
 export function StatCallout({ view }: { view: KpiView }) {
   if (!view.latest) return null;
   const { unit, value, year, yoy } = view.latest;
-  const v = unit === "eur_bn" ? fmtEurBn(value) : unit === "years" ? fmtYears(value)
-    : unit === "ratio" ? fmtRatio(value)
-    : unit === "pp" ? fmtPp(value)
-    : unit === "eur_hab" ? fmtEurHab(value)
-    : unit === "eur" ? new Intl.NumberFormat("fr-FR", { notation: "compact", style: "currency", currency: "EUR" }).format(value)
-    : fmtPercent(value);
+  const v = fmtHeadline(value, unit);
   const y = yoy != null ? fmtYoy(yoy, unit) : null;
   const sentiment = y ? yoySentiment(y.dir, view.polarity) : "neutral";
   return (

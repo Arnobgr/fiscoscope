@@ -2,16 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { KpiView } from "../data/types";
 import { Sparkline } from "./Sparkline";
-import { fmtPercent, fmtEurBn, fmtYears, fmtRatio, fmtPp, fmtYoy, yoySentiment } from "../data/format";
-
-function fmtValue(unit: KpiView["unit"], v: number): string {
-  if (unit === "eur_bn") return fmtEurBn(v);
-  if (unit === "years") return fmtYears(v);
-  if (unit === "ratio") return fmtRatio(v);
-  if (unit === "pp") return fmtPp(v);
-  if (unit === "eur") return new Intl.NumberFormat("fr-FR", { notation: "compact", style: "currency", currency: "EUR" }).format(v);
-  return fmtPercent(v);
-}
+import { fmtHeadline, fmtYoy, yoySentiment } from "../data/format";
 
 const BADGES: Record<string, string> = {
   OECD_AVG: "vs 6 pays", EU27_AVG: "vs UE à 27", OECD_REP: "vs OCDE",
@@ -28,7 +19,7 @@ export function KpiCard({ view, index = 0 }: { view: KpiView; index?: number }) 
       <div className="kpi-card__figure">
         {view.latest && (
           <span data-testid="kpi-latest" className="kpi-card__value">
-            {fmtValue(view.latest.unit, view.latest.value)}
+            {fmtHeadline(view.latest.value, view.latest.unit)}
           </span>
         )}
         {yoy && (
