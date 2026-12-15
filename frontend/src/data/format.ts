@@ -22,6 +22,10 @@ export function fmtRatio(v: number): string {
 export function fmtEurHab(v: number): string {
   return `${num(v, 0, 0)} €`;
 }
+// Points of GDP, always signed (a forecast error: outturn − plan).
+export function fmtPp(v: number): string {
+  return `${v > 0 ? "+" : ""}${num(v, 1, 1)} pt`;
+}
 export function fmtNumber(v: number): string {
   return num(v, 0, 0);
 }
@@ -34,6 +38,7 @@ export function fmtValue(v: number, unit: string): string {
     case "eur_hab": return fmtEurHab(v);
     case "years": return fmtYears(v);
     case "ratio": return fmtRatio(v);
+    case "pp": return fmtPp(v);
     default: return num(v, 0, 2);
   }
 }
@@ -46,6 +51,7 @@ export function fmtAxis(v: number, unit: string): string {
     case "eur_hab": return Math.abs(v) >= 10000 ? `${num(v / 1000, 0, 1)} k€` : `${num(v, 0, 0)} €`;
     case "years": return `${num(v, 0, 0)} ans`;
     case "ratio": return `${num(v, 0, 1)}×`;
+    case "pp": return `${num(v, 0, 1)} pt`;
     default: return num(v, 0, 1);
   }
 }

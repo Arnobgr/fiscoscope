@@ -17,6 +17,15 @@ export interface StdSeriesKpi {            // overhead, admin_overhead, friction
   per_capita?: PerCapitaRaw;
   context?: ContextFacts;
 }
+// Roadmap 3.2: deficit forecast error (pp of GDP) per year; plan from the April
+// notification, else the October one; years with an outturn but no plan listed.
+type PlanLabel = "avril" | "octobre";
+export interface ForecastErrorsKpi extends StdSeriesKpi {
+  france: (RawPoint & { plan: PlanLabel })[];
+  planned: (RawPoint & { plan: PlanLabel })[];
+  outturn: RawPoint[];
+  missing_plans: number[];
+}
 export interface SustainabilityKpi extends StdSeriesKpi {
   debt: { france: RawPoint[] };
   debt_holders?: { france: { non_residents: RawPoint[]; central_bank: RawPoint[]; other_residents: RawPoint[] } };
@@ -95,7 +104,7 @@ export interface LocalFinancesKpi {
 
 // ---- Normalized view model (what components consume) --------------------
 import type { Polarity } from "./format";
-export type Unit = "percent" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";
+export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";
 export type XKind = "year" | "month";
 export interface ViewPoint { x: number | string; y: number | null; projection?: boolean } // null: a gap in the line
 export interface ViewSeries { id: string; label: string; role: "france" | "oecd" | "peer" | "secondary"; points: ViewPoint[] }

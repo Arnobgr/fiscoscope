@@ -59,3 +59,11 @@ needed series for several, and three KPIs are France-only by construction.
 | Values differ from OFGL's own €/hab | Fiscoscope shows **constant euros** of the latest CPI year; OFGL shows current euros (identical for the latest year only) | None needed; said in the methodology |
 | Mayotte per-head values move in steps | OFGL's `ptot` for Mayotte stays flat for years (2013–2017, 2018 onward) | Upstream population update |
 | No comparison between territories | Owner decision 2026-11-29 | Roadmap L.1–L.3 |
+
+### E. Planned vs actual deficit (roadmap 3.2) — source limits
+
+| Limit | Why | Unblock path |
+|-------|-----|--------------|
+| No plan for 2024 and 2025 (and none in April 2008, 2020, 2022, 2024, 2025) | France left the "planned" column of Table 1 blank or `L` in those notifications (roadmap 8.2) | None: shown as "aucune prévision" |
+| FR-2023-04 missing (2023 uses the October plan; 2022 outturn from INSEE) | Not in the Wayback Machine; the S-CIRCABC archive returns 404 since 2026-12 | A copy of FR-2023-04.pdf (e.g. Eurostat user support) → add to the archive |
+| **Vintages captured on the VPS are not in git** | `fetch_edp` keeps every vintage in the raw (archive ∪ previous raw ∪ online) and logs a warning for those missing from `backend/data/archive/edp_fr.json`; Eurostat deletes old PDFs | After each April/October notification: copy the new entries from the VPS raw into the archive and commit (next due: April 2027) |

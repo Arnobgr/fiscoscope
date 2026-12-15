@@ -2,12 +2,13 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { KpiView } from "../data/types";
 import { Sparkline } from "./Sparkline";
-import { fmtPercent, fmtEurBn, fmtYears, fmtRatio, fmtYoy, yoySentiment } from "../data/format";
+import { fmtPercent, fmtEurBn, fmtYears, fmtRatio, fmtPp, fmtYoy, yoySentiment } from "../data/format";
 
 function fmtValue(unit: KpiView["unit"], v: number): string {
   if (unit === "eur_bn") return fmtEurBn(v);
   if (unit === "years") return fmtYears(v);
   if (unit === "ratio") return fmtRatio(v);
+  if (unit === "pp") return fmtPp(v);
   if (unit === "eur") return new Intl.NumberFormat("fr-FR", { notation: "compact", style: "currency", currency: "EUR" }).format(v);
   return fmtPercent(v);
 }

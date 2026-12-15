@@ -35,6 +35,7 @@ from fetchers.eurostat import (
     fetch_eurostat_expenditure,
     fetch_eurostat_main,
 )
+from fetchers.edp import fetch_edp
 from fetchers.ofgl import fetch_ofgl
 from fetchers.performance import fetch_performance
 from fetchers.oecd import (
@@ -58,6 +59,7 @@ from processors.kpi_monthly import compute_monthly_execution
 from processors.kpi_outcomes import compute_outcomes, compute_tax_expenditure
 from processors.kpi_overhead import compute_admin_overhead, compute_overhead_rate
 from processors.kpi_debt_service import compute_debt_service
+from processors.kpi_forecasts import compute_forecast_errors
 from processors.kpi_performance import compute_performance
 from processors.kpi_public_employment import compute_public_employment
 from processors.kpi_sustainability import (
@@ -163,6 +165,7 @@ def run_annual(sources: dict) -> None:
     _run_step("tax_expenditure", fetch_tax_expenditure, sources)
     _run_step("performance", fetch_performance, sources)
     _run_step("ofgl", fetch_ofgl, sources)
+    _run_step("edp", fetch_edp, sources)
     _run_step("kpi_overhead_rate", compute_overhead_rate, sources)
     _run_step("kpi_admin_overhead", compute_admin_overhead, sources)
     _run_step("kpi_friction_ratio", compute_friction_ratio, sources)
@@ -178,6 +181,7 @@ def run_annual(sources: dict) -> None:
     _run_step("kpi_tax_expenditure", compute_tax_expenditure, sources)
     _run_step("kpi_performance", compute_performance, sources)
     _run_step("local_finances", compute_local_finances, sources)
+    _run_step("kpi_forecast_errors", compute_forecast_errors, sources)
 
 
 def main() -> None:

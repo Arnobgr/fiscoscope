@@ -996,3 +996,55 @@ section below, then commit.
       updated with `git pull --ff-only https://github.com/Arnobgr/fiscoscope.git
       main` (public repo, no key needed under `arnobgr`). Note: a monthly
       run rewrites `meta.json` with only the monthly steps.
+- **Session M (2026-12-13 → 2026-12-15) — roadmap 3.2 (planned vs actual
+  deficit).** Brief and decisions: roadmap Part 8 (8.5).
+    - **Source.** Eurostat links only the two latest EDP notification PDFs
+      and deletes the rest (404); the S-CIRCABC archive it points to
+      returns 404 to the public since 2026-12. History = Wayback Machine
+      byte copies of the Eurostat files (33 notifications 2008-04 →
+      2025-10; missing 2010-10, 2012-10, 2023-04). The Wayback Machine
+      throttles by IP (connection refused after ~20 downloads on
+      2026-12-13, HTTP 429 on every request on 2026-12-15): the backfill
+      therefore takes an optional folder of copies already downloaded
+      from the same URLs (`python -m fetchers.edp_backfill <dir>`).
+    - **Parser** (`fetchers/edp.py`, `parse_table1`): Table 1 is page 2.
+      Thousands separators change across vintages (none, comma, dot,
+      space) and space-separated numbers cannot be split from the text,
+      so each word is assigned to the nearest header-year column by
+      x-position and the cell is joined, then parsed. `ESA 2010` in the
+      header is skipped; the planned year's header cell may wrap onto a
+      later line (2025-04, 2025-10, 2026-10). `L`/`M`/blank → `null`.
+      All 35 vintages parse.
+    - **France often left the planned column empty** (blank or `L`):
+      2008-04, 2020-04, 2022-04, 2024-04/10, 2025-04/10; 2021-04 has a
+      planned deficit but no planned GDP; 2016-04 no planned debt. Hence
+      the owner's rule: April plan, else October. Result: errors
+      2008–2023 (2008 and 2020–2023 on an October plan), no plan for
+      2024–2025, 2026 plan pending (−5.04 % of GDP).
+    - **First outturn** = April notification of N+1; 2022 from INSEE's
+      28 March 2023 release (IR n° 75, "notification de mars 2023":
+      −124,867 M€ / 2,644,039 M€ = −4.72 %; October 2023 gave −4.8 %),
+      owner 2026-12-15; else October N+1. Each ratio uses its own table's
+      GDP; rounding only at the end (2022 error +0.24, not +0.25).
+    - **Base change detected from the PDFs:** GDP 2022 is 2,639,092 M€ in
+      2024-04 and 2,655,435 M€ in 2024-10 — INSEE's base 2014 → 2020
+      switch fell between the two notifications.
+    - **Archive and raw.** `backend/data/archive/edp_fr.json` (committed;
+      `data/` is the mounted volume, so a VPS `git pull` updates it) holds
+      the 35 notifications' values, Eurostat and Wayback URLs, sha256 and
+      the INSEE 2022 figure. `fetch_edp` saves archive ∪ previous raw ∪
+      online (first capture wins) and warns about vintages not in the
+      archive: copy them in after each notification (`known-gaps.md` E).
+    - **Frontend.** Unit `pp` (signed "pt", `fmtPp`), adapter
+      `adaptForecastErrors`: headline line = error for every year, a
+      second line marks the October-plan years; detail chart = planned vs
+      constaté with gaps for years without a plan, and a note naming them.
+      No context sentence (a rank of forecast errors reads as a verdict),
+      no YoY. 17 KPI cards. Tests: backend `test_edp.py` (4 real vintages
+      from word fixtures `tests/edp_table1_words.json`, the pairing
+      rules); frontend counts. Lint unchanged at 11 pre-existing errors.
+    - **Deploy (to do):** VPS pull → `docker compose up -d --build api`
+      (new dependency `pdfplumber`, image rebuild) → `docker compose run
+      --rm --entrypoint python pipeline -m fetchers.edp` then
+      `-m processors.kpi_forecasts` → check `/api/kpi/kpi_forecast_errors`
+      → push `main`.

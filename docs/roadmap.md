@@ -11,9 +11,9 @@ Session K; Part 6) are done and live: 16 KPIs on the site. **Phase 4**
 (local finances, brief: Part 7) is under way: 4.0–4.3 (raw-cache pruning,
 départements and régions, page "Finances locales", Session L) are done
 and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
-(owner, 2026-11-29): **the next item is 3.2** (forecasts vs outturn), then
-5.1, then communes. The 3.2 brief is written (Part 8, 2026-12-13) and
-its main decisions are taken (8.5); CircaBC turned out to be closed.
+(owner, 2026-11-29). 3.2 (forecasts vs outturn, Part 8, Session M) is
+built (2026-12-15): 17 KPIs. **The next item is 5.1** (competition in
+public procurement), then communes.
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -22,13 +22,15 @@ its main decisions are taken (8.5); CircaBC turned out to be closed.
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
    the postponed communes).
-2. Take the next unchecked item from Part 3 (today: 3.2). **Its brief is
-   Part 8** (written 2026-12-13): the history comes from Wayback Machine
-   copies of the Eurostat PDFs, and France left the planned column empty
-   in many notifications (8.5 records the owner's decisions: April plan,
-   else October; first outturn; deficit only). Then build.
+2. Take the next unchecked item from Part 3 (today: 5.1). **5.1 has no
+   brief yet**: the first job of its session is to write one as Part 9, in
+   the format of Parts 5, 7 and 8 (goal, data re-verified live,
+   deliverables, decisions for the owner, caveats, "done when",
+   re-verification queries), from S10 in Part 1, the 5.1 row in Part 2 and
+   4.4 (DECP). Get the owner's decisions, then build.
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
-   Part 5.8 for the performance datasets; Part 8.8 for 3.2): dataset
+   Part 5.8 for the performance datasets; Part 8.8 for EDP; S10 in Part 1
+   for 5.1): dataset
    IDs, URLs and columns drift (Part 4.1).
 4. Settle the open decisions with the owner before building (Part 5.5 shows
    the format used for 3.1, Part 6.4 the one used for 2.4; Phase 4's are
@@ -351,7 +353,7 @@ processor **and** a regenerated `backend/data/output/*.json` on the VPS.
 | # | Item | Data | Done when |
 |---|------|------|-----------|
 | 3.1 | **Tableau de bord de la performance de l'État** (brief in Part 5): share of targets met per year since 2007 (incl. "non renseigné"); drill-down by mission → programme → indicator with target vs result; filter "objectifs manqués", "non renseignés" | S7 | Fetcher discovers yearly vintages via catalog search; per-vintage column normalisation tested; consistent denominator documented ✅ 2026-11-09 — `kpi_performance.json` (official series only, 2007–2024) + `performance_detail_YYYY.json` 2022–2025, page `/performance` |
-| 3.2 | **Prévisions vs réalité**: for each year, the deficit/interest/debt the government planned (April EDP notification) vs final outturn; forecast error in pp of GDP | S8 | Auto-capture new notifications; one-time archive backfill committed with URLs; parser tests on ≥ 3 vintages |
+| 3.2 | **Prévisions vs réalité**: for each year, the deficit/interest/debt the government planned (April EDP notification) vs final outturn; forecast error in pp of GDP | S8 | Auto-capture new notifications; one-time archive backfill committed with URLs; parser tests on ≥ 3 vintages ✅ 2026-12-15 — `kpi_forecast_errors.json`, errors 2008–2023 (April plan, else October; none published for 2024–2025), archive `backend/data/archive/edp_fr.json` (35 notifications), Session M |
 | 3.3 | **Factual timeline bands** on long series: crises (2008, 2020), governments and finance ministers with dates — same treatment for every government | Static, sourced list (Légifrance/gouvernement.fr dates) | Bands toggleable; no colour coding by party |
 | 3.4 | Monthly execution: add same-month-last-year line and, when the LFI credits dataset exists for the year, the voted annual total | existing + S15 | Shows "à fin mars, X % des dépenses votées" when data allows |
 
@@ -416,8 +418,9 @@ reason and the data needed are kept here so it can be picked up later.
 4. ~~**2.1**~~ ✅ 2026-11-12. ~~**2.4**~~ ✅ 2026-11-14.
 5. ~~**Phase 4, départements and régions** (4.0 → 4.3)~~ ✅ 2026-11-29,
    Session L.
-6. ▶ **NEXT — 3.2** (forecasts vs outturn, source S8, brief: Part 8), then **5.1**
-   (competition in public procurement, S10).
+6. ~~**3.2** (forecasts vs outturn, brief: Part 8)~~ ✅ 2026-12-15, Session M.
+   ▶ **NEXT — 5.1** (competition in public procurement, S10; no brief yet:
+   write it first, in the format of Parts 5, 7 and 8).
 7. **Communes** (4.4 → 4.5, brief: Part 7.8) — postponed by the owner on
    2026-11-29 until after 3.2 and 5.1.
 8. The rest of Phases 2, 5 and 6.
@@ -430,7 +433,7 @@ After each item: tick it in this file (append "✅ YYYY-MM-DD" to its "Done
 when" cell), update `known-gaps.md` (remove closed gaps, add new ones), append
 a session entry to `runtime-discoveries.md` (Session J, K, … — Session H was
 Phase 1, Session I item 3.1, Session J item 2.1, Session K item 2.4,
-Session L items 4.0–4.3; next: Session M), update the README's KPI table if a KPI was added, and move the
+Session L items 4.0–4.3, Session M item 3.2; next: Session N), update the README's KPI table if a KPI was added, and move the
 "▶ NEXT" marker above.
 
 ---
@@ -1198,14 +1201,14 @@ GET {B}/ofgl-base-communes-consolidee/exports/csv?select=insee,euros_par_habitan
 
 ---
 
-## Part 8 — Brief: 3.2 Prévisions vs réalité
+## Part 8 — Brief: 3.2 Prévisions vs réalité (done)
 
-**Status:** brief written 2026-12-13 from the source re-checked that day
-(everything below is as of 2026-12-13 unless dated otherwise). The
-owner's decisions are in 8.5 (2026-12-13): build with the April plan,
-else the October one; first outturn; deficit only. Still open: the
-confirmation of the defaults 8.5.6–7. CircaBC is closed (8.2); the 2022
-first outturn comes from INSEE (8.5.2).
+**Status:** ✅ built 2026-12-15 (Session M in `runtime-discoveries.md`).
+Brief written 2026-12-13 from the source re-checked that day (everything
+below is as of 2026-12-13 unless dated otherwise). The owner's decisions
+are in 8.5: April plan, else October; first outturn; deficit only; the
+2022 first outturn from INSEE (CircaBC is closed, 8.2). Built with the
+defaults 8.5.6–7 (France only, neutral polarity).
 The prototype parser and the 35 PDFs used for 8.3 were in a scratch
 directory, not in the repo.
 

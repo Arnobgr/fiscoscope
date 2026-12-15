@@ -1,6 +1,6 @@
 import type {
   KpiView, ViewSeries, Unit, RawPoint, StdSeriesKpi, SustainabilityKpi,
-  OutcomesKpi, TaxExpenditureKpi, MonthlyKpi, PensionsKpi, DeficitSubsectorKpi,
+  OutcomesKpi, TaxExpenditureKpi, MonthlyKpi, PensionsKpi, DeficitSubsectorKpi, ForecastErrorsKpi,
   PerformanceKpi, PerfStatus, PerCapitaRaw, PerCapitaView, SecondaryBlock,
   LocalFinancesKpi, LocalEntity,
 } from "./types";
@@ -149,6 +149,38 @@ export function adaptDeficitSubsector(raw: DeficitSubsectorKpi, b: AdaptBase): K
     perCapita: perCapitaView(raw.per_capita, "% du PIB", [{ title: "Solde par habitant", lines: SUBSECTORS }]),
     latest: latestFrom(raw.france, "percent", raw.latest),
     context: fmtContext(raw.context, "percent", raw.france[raw.france.length - 1]),
+    ...meta(raw),
+  };
+}
+
+// Roadmap 3.2. Every series spans all years so a missing value is a visible gap
+// (null), never a line drawn across years without a plan.
+export function adaptForecastErrors(raw: ForecastErrorsKpi, b: AdaptBase): KpiView {
+  const years = [...new Set([...raw.planned, ...raw.outturn].map((p) => p.year))].sort((x, y) => x - y);
+  type Row = RawPoint & { plan?: string };
+  const line = (id: string, label: string, role: ViewSeries["role"], rows: Row[], keep?: (r: Row) => boolean): ViewSeries => {
+    const at = new Map(rows.filter((r) => !keep || keep(r)).map((r) => [r.year, r.value]));
+    return { id, label, role, points: years.map((x) => ({ x, y: at.get(x) ?? null })) };
+  };
+  const october = (r: Row) => r.plan === "octobre";
+  const pending = raw.planned.filter((p) => !raw.outturn.some((o) => o.year === p.year));
+  const note = [
+    "Prévision : notification d’avril de l’année, à défaut celle d’octobre. Constat : première estimation, notifiée au printemps suivant.",
+    raw.missing_plans.length ? `Aucune prévision dans les notifications pour ${raw.missing_plans.join(", ")}.` : "",
+    ...pending.map((p) => `${p.year} : prévision du gouvernement (notification d’${p.plan} ${p.year}), constat attendu au printemps ${p.year + 1}.`),
+  ].filter(Boolean).join(" ");
+  return {
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    unit: "pp", xKind: "year",
+    series: [
+      line("france", "Écart constaté − prévu", "france", raw.france),
+      line("october", "dont prévision d’octobre", "secondary", raw.france, october),
+    ],
+    secondary: {
+      title: "Déficit prévu et constaté, en % du PIB", unit: "percent", note,
+      series: [line("planned", "Prévu", "france", raw.planned), line("outturn", "Constaté", "secondary", raw.outturn)],
+    },
+    latest: latestFrom(raw.france, "pp", raw.latest ?? undefined),
     ...meta(raw),
   };
 }

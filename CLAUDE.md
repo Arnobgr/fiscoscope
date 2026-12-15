@@ -70,7 +70,8 @@ foundation, 2026-11-08) added 5 more, roadmap 3.1 (2026-11-09) the State
 performance scorecard, roadmap 2.1 (2026-11-12) a € per inhabitant view on 7
 KPIs, roadmap 2.4 (2026-11-14) an automatic context sentence on 14 KPI cards —
 roadmap 4.0–4.3 (2026-11-29) a "Finances locales" page for départements and régions (OFGL) and raw-cache pruning (last 3 files per source) —
-see `docs/roadmap.md` (next item: 3.2, forecasts vs outturn; communes 4.4–4.5 postponed); `budget_plrg` is the only by-design
+roadmap 3.2 (2026-12-15) a planned vs actual deficit KPI from Eurostat's EDP notifications —
+see `docs/roadmap.md` (next item: 5.1, competition in public procurement; communes 4.4–4.5 postponed); `budget_plrg` is the only by-design
 `skipped` step. Output is served by `backend/api.py` (FastAPI; the old R2 upload
 was retired in Session E).
 
@@ -117,6 +118,7 @@ french-efficiency-dashboard/
 │   │   ├── eurostat.py                # Eurostat JSON-stat API (COFOG, sub-sectors, debt holders)
 │   │   ├── performance.py             # data.economie.gouv.fr State performance indicators (PAP/RAP)
 │   │   ├── ofgl.py                    # data.ofgl.fr départements & régions consolidated accounts
+│   │   ├── edp.py                     # Eurostat EDP notification PDFs (+ edp_backfill.py, one-time)
 │   │   ├── urssaf.py                  # open.urssaf.fr private wage bill
 │   │   └── france_travail.py          # data.gouv.fr France Travail unemployment
 │   ├── processors/
@@ -128,10 +130,12 @@ french-efficiency-dashboard/
 │   │   ├── kpi_tax_burden.py          # Tax-to-GDP (OECD Revenue Statistics)
 │   │   ├── kpi_public_employment.py   # Public employment share (OECD GaaG)
 │   │   ├── kpi_performance.py         # State performance targets met + per-year drill-down files
+│   │   ├── kpi_forecasts.py           # Planned vs actual deficit (EDP notifications)
 │   │   ├── kpi_monthly.py             # Monthly Budget Execution
 │   │   └── local_finances.py          # Départements & régions finances (local_*.json)
 │   ├── api.py                         # FastAPI read-only server for data/output/*.json
 │   ├── data/
+│   │   ├── archive/                   # Committed one-time backfills (edp_fr.json)
 │   │   ├── raw/                       # Cached API responses (not committed)
 │   │   └── output/                    # Final JSON files served by api.py (not committed)
 │   ├── config.py                      # All constants and environment variables

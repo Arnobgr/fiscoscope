@@ -2,7 +2,7 @@ import type { KpiView, Unit } from "./types";
 import type { Polarity } from "./format";
 import {
   type AdaptBase, adaptStandard, adaptSustainability, adaptOutcomes,
-  adaptTaxExpenditure, adaptMonthly, adaptPensions, adaptDeficitSubsector, adaptPerformance,
+  adaptTaxExpenditure, adaptMonthly, adaptPensions, adaptDeficitSubsector, adaptPerformance, adaptForecastErrors,
   withPerCapita,
 } from "./adapters";
 
@@ -42,6 +42,8 @@ export const REGISTRY: Entry[] = [
     "Solde public (déficit ou excédent) en % du PIB, accompagné de la dette publique au sens de Maastricht. Indique si les finances publiques sont soutenables dans la durée.", adaptSustainability),
   e("deficit_subsector", "soutenabilite", "percent", "higher_good", "Déficit : État, collectivités, Sécurité sociale",
     "Solde (déficit ou excédent) de chacune des trois composantes des administrations publiques, en % du PIB : l’État et les organismes centraux, les collectivités locales, les administrations de sécurité sociale (régimes de base et complémentaires, assurance chômage, hôpitaux). Le chiffre mis en avant est celui de l’État. Chaque solde s’entend après les transferts entre administrations : l’État finance une partie des ressources des collectivités et de la Sécurité sociale. Les collectivités ne peuvent emprunter que pour investir.", adaptDeficitSubsector),
+  e("forecast_errors", "soutenabilite", "pp", "neutral", "Déficit prévu et déficit constaté",
+    "Chaque printemps et chaque automne, le gouvernement notifie à la Commission européenne le déficit public des années passées et sa prévision pour l’année en cours. L’écart rapporte le déficit finalement constaté (première estimation, publiée l’année suivante) à celui prévu, en points de PIB : négatif quand le déficit a été plus élevé que prévu. La prévision retenue est celle d’avril, à défaut celle d’octobre, faite avec neuf mois de l’année connus. Ce n’est pas l’objectif voté dans la loi de finances. Plusieurs notifications ne contiennent aucune prévision, dont toutes celles de 2024 et 2025.", adaptForecastErrors),
   e("debt_service", "soutenabilite", "percent", "higher_bad", "Charge de la dette",
     "Intérêts de la dette publique rapportés aux recettes : la part des recettes absorbée par le seul service de la dette, avant toute dépense.",
     withPerCapita(adaptStandard, "% des recettes", [{ title: "Intérêts de la dette par habitant", lines: [["france", "France"]] }])),

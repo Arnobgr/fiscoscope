@@ -3,8 +3,8 @@ import { REGISTRY, THEMES, bySlug, buildView } from "./registry";
 import overhead from "../fixtures/kpi_overhead_rate.json";
 
 describe("registry", () => {
-  it("has all 16 KPIs across 3 themes", () => {
-    expect(REGISTRY.length).toBe(16);
+  it("has all 17 KPIs across 3 themes", () => {
+    expect(REGISTRY.length).toBe(17);
     expect(THEMES.length).toBe(3);
   });
   it("every entry maps slug → apiId with kpi_ prefix and has French copy", () => {
@@ -29,8 +29,9 @@ describe("registry", () => {
     expect(title).not.toMatch(/productiv/i);
   });
   it("every KPI with a yearly history gets a context sentence (roadmap 2.4)", async () => {
-    // performance: the indicator set changes every year; monthly_execution: no yearly history.
-    const without = new Set(["performance", "monthly_execution"]);
+    // performance: the indicator set changes every year; monthly_execution: no yearly history;
+    // forecast_errors: a rank ("highest since…") of forecast errors would read as a verdict.
+    const without = new Set(["performance", "monthly_execution", "forecast_errors"]);
     for (const e of REGISTRY) {
       const raw = (await import(`../fixtures/${e.apiId}.json`)).default;
       const view = buildView(e.slug, raw);
