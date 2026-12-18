@@ -1,5 +1,5 @@
 import type {
-  KpiView, ViewSeries, Unit, RawPoint, StdSeriesKpi, SustainabilityKpi,
+  KpiView, ViewPoint, ViewSeries, Unit, RawPoint, StdSeriesKpi, SustainabilityKpi,
   OutcomesKpi, TaxExpenditureKpi, MonthlyKpi, PensionsKpi, DeficitSubsectorKpi, ForecastErrorsKpi,
   ProcurementKpi, ProcurementPoint, ProcurementRates,
   PerformanceKpi, PerfStatus, PerCapitaRaw, PerCapitaView, SecondaryBlock,
@@ -299,18 +299,22 @@ export function adaptOutcomes(raw: OutcomesKpi, b: AdaptBase): KpiView {
   };
 }
 
+// GTED's latest years are projections: drawn, labelled in the tooltip, never the headline
+// (as the backend's context sentence; same rule as provisional procurement years).
+const PROJECTION_NOTE = "projection GTED";
 export function adaptTaxExpenditure(raw: TaxExpenditureKpi, b: AdaptBase): KpiView {
-  const points = raw.france.map((r) => ({ x: r.year, y: r.total_cost_eur_bn, projection: r.projection }));
-  const rows = raw.france;
+  const projected = new Set(raw.france.filter((r) => r.projection).map((r) => r.year));
+  const mark = (p: ViewPoint): ViewPoint => (projected.has(p.x as number) ? { ...p, note: PROJECTION_NOTE } : p);
+  const points = raw.france.map((r) => mark({ x: r.year, y: r.total_cost_eur_bn }));
+  const rows = raw.france.filter((r) => !r.projection);
   const last = rows[rows.length - 1];
   const prev = rows[rows.length - 2];
   const perCapita = perCapitaView(raw.per_capita, "Md€ courants", [
     { title: "Coût des dépenses fiscales par habitant", lines: [["france", "France"]] },
   ]);
-  const projected = new Set(rows.filter((r) => r.projection).map((r) => r.year));
   if (perCapita) {
-    perCapita.blocks[0].series[0].points = perCapita.blocks[0].series[0].points
-      .map((p) => ({ ...p, projection: projected.has(p.x as number) }));
+    perCapita.blocks[0].series[0].points = perCapita.blocks[0].series[0].points.map(mark);
+    perCapita.latest = latestFrom(raw.per_capita!.series.france.filter((p) => !projected.has(p.year)), "eur_hab");
   }
   return {
     slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
@@ -326,6 +330,11 @@ export function adaptTaxExpenditure(raw: TaxExpenditureKpi, b: AdaptBase): KpiVi
   };
 }
 
+// "2026-09" → "septembre 2026"
+function monthFr(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  return new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(y, m - 1));
+}
 export function adaptMonthly(raw: MonthlyKpi, b: AdaptBase): KpiView {
   const months = raw.revenues.months;
   const toPoints = (vals: number[]) => months.map((m, i) => ({ x: m, y: vals[i] }));
@@ -337,8 +346,9 @@ export function adaptMonthly(raw: MonthlyKpi, b: AdaptBase): KpiView {
       { id: "revenues", label: "Recettes (cumul, €)", role: "france", points: toPoints(raw.revenues.total as number[]) },
       { id: "spending", label: "Dépenses (cumul, €)", role: "secondary", points: toPoints(raw.spending.total as number[]) },
     ],
-    latest: { year: raw.last_month, value: (raw.balance.cumulative as number[])[lastIdx], unit: "eur",
-              yoy: raw.yoy.revenue_change_pct },
+    // No year-on-year figure: the payload has the change in revenue and in spending, not in
+    // the balance shown here, and a revenue change beside a deficit reads as the deficit's.
+    latest: { year: monthFr(raw.last_month), value: (raw.balance.cumulative as number[])[lastIdx], unit: "eur" },
     source: "", methodology: "",
   };
 }

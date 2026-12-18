@@ -43,6 +43,12 @@ describe("french formatters", () => {
     expect(fmtYoy(1.2)).toEqual({ text: "+1,2 %", dir: "up" });
     expect(fmtYoy(0)).toEqual({ text: "0,0 %", dir: "flat" });
   });
+  it("formats a rate's YoY in points, not percent", () => {
+    // A deficit from −5,5 % to −5,8 % of GDP moved 0,3 point, not 0,3 %.
+    expect(fmtYoy(-0.3, "percent")).toEqual({ text: `${MIN}0,3 pt`, dir: "down" });
+    expect(fmtYoy(0.41, "pp").text).toBe("+0,41 pt");
+    expect(fmtYoy(4.2, "eur_bn").text).toBe("+4,2 %"); // tax expenditure: a relative change
+  });
   it("formats a ratio YoY with × instead of %", () => {
     expect(fmtYoy(0.12, "ratio")).toEqual({ text: "+0,12×", dir: "up" });
   });

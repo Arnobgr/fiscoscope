@@ -99,12 +99,13 @@ export function fmtDateFr(iso: string): string {
 }
 export type YoyDir = "up" | "down" | "flat";
 // `unit` "ratio" → YoY is a delta of multiples (×), shown without a "%" suffix;
-// "eur_hab" → a delta in euros per inhabitant.
+// "percent"/"pp" → a difference of two rates, in points (pt), not a relative %;
+// "eur_hab" → a delta in euros per inhabitant; others ("eur", "eur_bn") → a relative %.
 export function fmtYoy(v: number, unit?: string): { text: string; dir: YoyDir } {
   const dir: YoyDir = v > 0 ? "up" : v < 0 ? "down" : "flat";
   const sign = v > 0 ? "+" : ""; // negatives carry U+2212 via num()
   if (unit === "eur_hab") return { text: `${sign}${fmtEurHab(v)}`, dir };
-  const suffix = unit === "ratio" ? "×" : " %";
+  const suffix = unit === "ratio" ? "×" : unit === "percent" || unit === "pp" ? " pt" : " %";
   return { text: `${sign}${num(v, 1, 2)}${suffix}`, dir }; // 1–2 decimals (e.g. +1,2 / −0,41)
 }
 

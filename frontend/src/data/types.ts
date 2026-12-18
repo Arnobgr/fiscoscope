@@ -116,7 +116,7 @@ export interface LocalFinancesKpi {
 import type { Polarity } from "./format";
 export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";
 export type XKind = "year" | "month";
-export interface ViewPoint { x: number | string; y: number | null; projection?: boolean; note?: string } // null: a gap in the line; note: shown in the tooltip
+export interface ViewPoint { x: number | string; y: number | null; note?: string } // null: a gap in the line; note: shown in the tooltip
 export interface ViewSeries { id: string; label: string; role: "france" | "oecd" | "peer" | "secondary"; points: ViewPoint[] }
 export interface Break { x: number; label: string }  // a vertical marker on a chart (e.g. a legal threshold change)
 export interface SecondaryBlock { title: string; unit: Unit; series: ViewSeries[]; comparison?: ViewSeries; peers?: ViewSeries[]; note?: string; breaks?: Break[] }

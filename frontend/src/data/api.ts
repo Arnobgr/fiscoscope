@@ -1,12 +1,6 @@
 import type { Meta } from "./types";
 
 const BASE = import.meta.env.VITE_API_BASE ?? "";
-const ALL_APP_IDS = [
-  "kpi_overhead_rate", "kpi_admin_overhead", "kpi_friction_ratio", "kpi_productive_spend", "kpi_public_employment", "kpi_wage_ratio",
-  "kpi_procurement_competition",
-  "kpi_tax_burden", "kpi_sustainability", "kpi_deficit_subsector", "kpi_forecast_errors", "kpi_debt_service", "kpi_pension_investment",
-  "kpi_pensions", "kpi_outcomes", "kpi_performance", "kpi_tax_expenditure", "kpi_monthly_execution",
-];
 
 // Fixtures for dev/test (used when BASE is empty). Lazy: each is its own chunk,
 // loaded on first use, so the ~0.5 MB performance drill-down files never weigh
@@ -39,4 +33,3 @@ export async function getMeta(): Promise<Meta> {
 export async function getKpi(apiId: string): Promise<unknown> {
   return load(apiId, `/api/kpi/${apiId}`);
 }
-export const ALL_KPI_IDS = ALL_APP_IDS;

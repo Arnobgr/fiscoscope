@@ -68,9 +68,18 @@ describe("adaptOutcomes", () => {
 describe("adaptTaxExpenditure", () => {
   const v = adaptTaxExpenditure(taxexp as any,
     { slug: "tax_expenditure", title: "T", explainer: "E", unit: "eur_bn", polarity: "higher_bad" });
-  it("plots total_cost_eur_bn and marks projections", () => {
-    expect(v.series[0].points[0]).toEqual({ x: 1999, y: 52.95, projection: false });
-    expect(v.series[0].points.some((p) => p.projection === true)).toBe(true);
+  it("plots total_cost_eur_bn and labels projections in the tooltip", () => {
+    expect(v.series[0].points[0]).toEqual({ x: 1999, y: 52.95 });
+    expect(v.series[0].points.slice(-3)).toEqual([
+      { x: 2024, y: 87.97 },
+      { x: 2025, y: 87.94, note: "projection GTED" },
+      { x: 2026, y: 78.63, note: "projection GTED" },
+    ]);
+    expect(v.perCapita!.blocks[0].series[0].points.at(-1)).toEqual({ x: 2025, y: 1275, note: "projection GTED" });
+  });
+  it("headlines the last estimated year, never a projection", () => {
+    expect(v.latest).toEqual({ year: 2024, value: 87.97, unit: "eur_bn", yoy: 7.7 });
+    expect(v.perCapita!.latest).toEqual({ year: 2024, value: 1294, unit: "eur_hab", yoy: 64 });
   });
 });
 
@@ -83,6 +92,10 @@ describe("adaptMonthly", () => {
     expect(ids).toContain("revenues");
     expect(ids).toContain("spending");
     expect(v.series[0].points[0].x).toBe("2026-01");
+  });
+  it("headlines the balance by month in words, without a revenue change beside it", () => {
+    expect(v.latest!.year).toBe("mars 2026");
+    expect(v.latest!.yoy).toBeUndefined();
   });
 });
 
