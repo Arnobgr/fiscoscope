@@ -26,7 +26,8 @@ download) is a nice-to-have, kept for the very end.
    sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
    the postponed communes).
 2. Take the next unchecked item from Part 3 (today: 2.2, "Où vont
-   1 000 €"; no brief yet: write one in the format of Parts 8–9 first).
+   1 000 €"; brief in Part 10, decisions 10.5.1–4 settled, 5–8
+   proposed defaults).
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
    Part 5.8 for the performance datasets; Part 8.8 for EDP; Part 9.8
    for 5.1): dataset
@@ -1864,6 +1865,205 @@ SELECT acheteur_categorie, count(DISTINCT uid) FROM 'decp.parquet' GROUP BY 1;
 
 # 5. Threshold law (works threshold after law n° 2026-403?)
 https://www.legifrance.gouv.fr → Code de la commande publique, art. R2122-8
+```
+
+---
+
+## Part 10 — Brief: 2.2 Où vont 1 000 € de dépense publique
+
+**Status:** brief written 2026-12-18 from the source re-checked that day
+(everything below is as of 2026-12-18). The owner settled 10.5.1–4 on
+2026-12-18; 10.5.5–8 are the proposed defaults, not yet confirmed. The checks behind 10.3 ran
+in a scratch directory with the repo's own `decode_jsonstat`; nothing
+was added to the repo.
+
+### 10.1 Goal
+Turn total public spending into a figure anyone can hold: of every
+1 000 € spent by the general government (State, local authorities, social
+security), how many euros go to pensions, hospitals, schools, debt
+interest, defence… France, any year since 1995, the 10 COFOG functions
+with their sub-functions, next to a peer country or the EU27. Principle 2:
+amounts only, the COFOG function names, no "useful / wasteful" framing.
+Acceptance (Part 2): new page; numbers reconcile to S1 totals.
+
+### 10.2 Data — Eurostat `gov_10a_exp` (S1)
+- Same endpoint and decoder as Phase 1
+  (`fetchers/eurostat.py`, `decode_jsonstat`). Dataset updated
+  2026-10-21. Licence: Eurostat re-use policy (free re-use, cite the
+  source), already credited on the Methodology page.
+- **Slice needed:** `sector=S13`, `unit=MIO_EUR`, `na_item=TE`, **all
+  80 `cofog99` codes** (TOTAL, 10 level-1, 69 level-2), geos FR DE IT
+  ES NL SE EU27_2020, from 1995: **220 KB** of JSON. Today's
+  `eurostat_exp` fetch takes only TOTAL, GF01–GF10 and GF1002 (but for
+  2 units × 3 transactions, 281 KB); adding all level-2 codes to it
+  would make it ~1.9 MB, mostly cells nobody reads. Proposed: a second
+  small fetch in the same module, `save_raw("eurostat_cofog2", …)`,
+  leaving `eurostat_exp` and its six processors untouched.
+- **French labels exist upstream:** `lang=fr` returns the official
+  French COFOG ("CFAP") names, e.g. GF0107 "Opérations concernant la
+  dette publique", GF1007 "Exclusion sociale n.c.a.". Fetch the slice
+  with `lang=fr` and use those names (some need light shortening for
+  display, see 10.5.6), instead of translating 79 labels by hand.
+- **Coverage (cells present, level 1 / level 2):**
+
+  | Geo | Level 1 | Level 2 |
+  |---|---|---|
+  | FR, ES, NL | 1995–2024 | 1995–2024 |
+  | DE | 1995–2024 | 2000–2024 |
+  | IT, SE | 1995–2024 | 2001–2024 |
+  | EU27_2020 | 2010–2024 | 2010–2024 |
+
+  No 2025 yet (the 2025 COFOG release is expected around February 2027;
+  the annual run of 1 February or 1 June picks it up). 2023–2024 are
+  flagged provisional (`p`) for FR, DE 2022–2024 and ES 2024. No UK
+  (post-Brexit, as for every Eurostat KPI).
+- **Refresh:** the annual run, beside the existing Eurostat fetches.
+
+### 10.3 What the data says (France 2024)
+Total expenditure 1 671.8 Md€. Reconciliation: the 10 level-1 functions
+sum to TOTAL within 0.2 M€, and each function's level-2 children sum to
+the function within 0.2 M€, for every geo and year checked (2001, 2010,
+2024). Gaps are rounding; the processor should assert them (tolerance
+e.g. 1 M€ or 0.01 %).
+
+| Function (COFOG) | € per 1 000 € | Largest sub-functions (€) |
+|---|---|---|
+| GF10 Protection sociale | 414.5 | old age 234.5, sickness & disability 50.2, family 39.9, unemployment 29.0, survivors 24.3, social exclusion 21.8 |
+| GF07 Santé | 156.2 | hospital 65.4, outpatient 54.9, medical products 26.1 |
+| GF01 Services généraux | 108.3 | **debt interest 35.2**, general services 32.2, executive & legislative 25.6, basic research 11.9 |
+| GF04 Affaires économiques | 99.3 | transport 36.3, general economic & labour 27.1, R&D 12.8 |
+| GF09 Enseignement | 88.9 | secondary 38.1, pre-primary & primary 25.2, tertiary 7.4 |
+| GF02 Défense | 32.4 | military defence 28.5 |
+| GF03 Ordre et sécurité publics | 31.2 | police 17.3, law courts 5.0, fire 4.7, prisons 3.1 |
+| GF08 Loisirs, culture et culte | 25.8 | cultural services 11.3, sport 9.3 |
+| GF06 Logement et équipements collectifs | 25.2 | community development 16.3, housing 5.0 |
+| GF05 Protection de l'environnement | 18.1 | waste 9.5, waste water 3.1 |
+
+Peers, level 1, 2024 (€ per 1 000 €): social protection FR 415, DE 413,
+IT 422, ES 410, NL 373, SE 380, EU27 400; health FR 156, EU27 150;
+general public services FR 108, IT 154, EU27 124; education FR 89,
+SE 144, NL 115, EU27 97. The shares are close; the gap between countries
+is mostly in total spending relative to GDP, which this page does not
+show (10.5.4).
+
+Other points:
+- **About 101 € of every 1 000 € was borrowed in 2024**: deficit (B9)
+  169.1 Md€ ÷ total expenditure 1 672.7 Md€ in `gov_10a_main`
+  (`eurostat_main`, already fetched). That TE differs from the COFOG
+  TOTAL by 0.9 Md€ (0.05 %); use each figure only with its own
+  dataset.
+- 5 negative level-2 cells out of 11 k (EU27 GF0108, NL 1996 GF0406, SE
+  GF0806 / GF1009 in old years), none for France. Display them as they
+  are; they do not affect any sum.
+- Many level-2 cells are 0 (553), e.g. FR GF0105 or GF0108 (transfers
+  between levels of government cancel out in the consolidated S13
+  total). Hide zero rows.
+
+### 10.4 Deliverables
+**Backend**
+- `fetchers/eurostat.py`: `fetch_eurostat_cofog2()` (slice above,
+  `lang=fr`), registered in `run_annual` next to the other Eurostat
+  fetches.
+- `processors/spending_breakdown.py` → `spending_breakdown.json` (not a
+  `kpi_*` file: it is a page, like `local_*.json`). Per geo and year:
+  TOTAL in Md€, and for each function and sub-function its amount (Md€)
+  and euros per 1 000 €. Plus the French labels, the provisional flags,
+  the "borrowed" figure if 10.5.3 keeps it, `source`, `methodology`
+  (French), `last_updated`. Assert the reconciliation (10.3); fail the
+  step, not the page, if it breaks. Deterministic, reads only the raw.
+  Rounding rule in 10.5.5.
+- Tests (copy the `raw_dir` fixture of `test_phase1.py`): a tiny
+  JSON-stat with 2 functions × 2 sub-functions; the per-1 000 € values;
+  the rounding rule (rounded values sum to 1 000 and children to their
+  parent); a broken reconciliation raising; a missing peer year giving
+  no entry rather than zeros.
+
+**Frontend**
+- New page (route in 10.5.7), link in the header nav (`AppShell.tsx`).
+  Year selector (France's years, 1995–2024), comparison selector (peers
+  available that year, 10.2), the breakdown as a sorted horizontal bar
+  list (one row per function: name, euros, bar), expandable into its
+  sub-functions (10.5.1). No pie or treemap: bars read amounts best and
+  stay legible on mobile and for screen readers. A "€ par habitant"
+  view is out of scope (2.1 covers amounts per head on the KPI pages).
+- Fixture `frontend/src/fixtures/spending_breakdown.json` from real
+  output; getter like the local-finances page's.
+- `Methodology.tsx`: describe the page (COFOG, consolidated general
+  government, provisional years). The footer already names Eurostat.
+- KPI counts in the tests do not change (no new KPI).
+
+### 10.5 Decisions (owner, 2026-12-18: 1–4 decided; 5–8 proposed defaults)
+1. **Depth.** A: **level 1, each function expandable into its
+   sub-functions** (69 rows, zeros hidden). B: level 1 only (simpler,
+   but hides the most telling detail: pensions 235 € and debt interest
+   35 € sit inside broader functions). **A decided.**
+2. **Comparison.** A: **France and one comparator side by side on each
+   row** (default EU27, else any peer; level 1 and level 2 alike when
+   the comparator has them). B: switch the whole breakdown to another
+   country (no side-by-side reading). C: France only. **Decided: France
+   only unless the data is really there for the other country, then A.**
+   It is (10.2: every peer at level 1 from 1995 and level 2 from
+   2000–01, EU27 from 2010, all reconciled), so A, with the comparator
+   shown only for the years and levels it has (10.5.8).
+3. **"Dont X € empruntés".** A: **one line above the breakdown: "En
+   2024, environ 101 € de ces 1 000 € ont été financés par l'emprunt"**
+   (B9 ÷ TE, France and comparator, from data already fetched).
+   B: leave it out (the deficit KPIs already show it). **A decided.**
+4. **Spending relative to GDP.** The breakdown says where money goes,
+   not how much is spent. A: **one sentence giving total spending in
+   Md€ and % of GDP for the year** (S1 `PC_GDP`, already fetched for
+   TOTAL). B: none. **A decided.**
+5. **Rounding.** **Whole euros, largest-remainder so the 10 functions
+   sum to exactly 1 000 € and each function's sub-functions to their
+   function;** values under 0.5 € shown as "< 1 €". Alternative: one
+   decimal everywhere (no forced sums).
+6. **Labels.** **Eurostat's French COFOG names, with a short display
+   name for the longest** (e.g. GF0101 "Organes exécutifs et
+   législatifs, affaires financières et fiscales, affaires étrangères"),
+   full name in a tooltip or the methodology.
+7. **Route and entry points.** **`/depenses` ("Où vont 1 000 €"),
+   header nav link, and a one-line teaser on the Overview** linking to
+   it. Alternative: header link only.
+8. **Years shown.** **All of France's years (1995–2024), the
+   comparator only where it has data** (EU27 from 2010, DE level 2 from
+   2000, IT/SE from 2001). Alternative: 2010+ only, so the EU27 is
+   always available.
+
+### 10.6 Caveats for the explainer and methodology
+- **Consolidated general government**: State, local authorities and
+  social security together, transfers between them removed. It is not
+  the State budget (the "1 000 €" are not the 1 000 € of a tax bill;
+  2.3 "Mes impôts" will make that link).
+- **COFOG classifies by purpose, not by ministry**: debt interest is a
+  sub-function of general public services (GF0107), pensions of social
+  protection (GF1002), the Health insurance's reimbursements of health
+  (GF07).
+- **Shares are not levels**: two countries can spend the same share on
+  health with very different euros per head or % of GDP (10.5.4).
+- **Provisional years** (FR 2023–2024) are revised at the next release.
+- **Social contributions and transfers count as spending**: a pension
+  paid is spending, even though it is income for the retiree.
+
+### 10.7 Done when
+The roadmap row's criterion (new page, numbers reconcile to S1 totals,
+checked by the processor's assertion), plus: the fetch and processor are
+`ok` in `meta.json` on the VPS, the page is live, tests and lint clean
+(no new lint errors), docs updated per "After each item" (Part 3;
+session entry = Session O).
+
+### 10.8 Re-verification queries (run before coding)
+```text
+# 1. Slice: all COFOG codes, French labels, France + peers + EU27
+GET https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_exp
+    ?format=JSON&lang=fr&sector=S13&unit=MIO_EUR&na_item=TE&sinceTimePeriod=1995
+    &geo=FR&geo=DE&geo=IT&geo=ES&geo=NL&geo=SE&geo=EU27_2020
+    → `updated`, 80 cofog99 codes, latest year, `status` flags
+
+# 2. Reconciliation: decode, then per geo/year compare sum(level 1) to TOTAL
+#    and sum(children) to each function (expect ≤ 0.2 M€)
+
+# 3. Borrowed share (if 10.5.3 A)
+GET …/gov_10a_main?format=JSON&geo=FR&sector=S13&unit=MIO_EUR&na_item=B9&na_item=TE&time=2024
 ```
 
 ---
