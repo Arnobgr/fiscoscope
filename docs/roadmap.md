@@ -13,9 +13,8 @@ départements and régions, page "Finances locales", Session L) are done
 and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
 (owner, 2026-11-29). 3.2 (forecasts vs outturn, Part 8, Session M) is
 built (2026-12-15): 17 KPIs. 5.1 (competition in public procurement,
-Part 9, Session N) is built and committed on `dev` (2026-12-18), **not yet
-deployed** (owner: commit only): 18 KPIs once shipped. **The next item is
-communes** (4.4–4.5, Part 7.8).
+Part 9, Session N) is done and live since 2026-12-18: 18 KPIs. **The next
+item is communes** (4.4–4.5, Part 7.8).
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -24,8 +23,8 @@ communes** (4.4–4.5, Part 7.8).
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
    the postponed communes).
-2. Take the next unchecked item from Part 3 (today: ship 5.1 — Part 9.9 —
-   then communes, brief: Part 7.8).
+2. Take the next unchecked item from Part 3 (today: communes, brief:
+   Part 7.8; re-run 7.9 first).
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
    Part 5.8 for the performance datasets; Part 8.8 for EDP; Part 9.8
    for 5.1): dataset
@@ -374,7 +373,7 @@ territories in either (moved to "Later" below).
 
 | # | Item | Data | Done when |
 |---|------|------|-----------|
-| 5.1 | **Concurrence dans la commande publique**: single-bid share and "sans publicité ni mise en concurrence" share by year (2024+ only, where `offresRecues` ≥ ~80 % filled), by buyer category and by département | S10 (DuckDB over the parquet, weekly) | Counts only; fill rate displayed next to every rate; no euro totals — built 2026-12-18 (Session N), not yet deployed |
+| 5.1 | **Concurrence dans la commande publique**: single-bid share and "sans publicité ni mise en concurrence" share by year (2024+ only, where `offresRecues` ≥ ~80 % filled), by buyer category and by département | S10 (DuckDB over the parquet, weekly) | Counts only; fill rate displayed next to every rate; no euro totals ✅ 2026-12-18 |
 | 5.2 | Buyer drill-down: top buyers by single-bid share (min. contract threshold to avoid noise) | S10 | Methodology explains thresholds and the third-party consolidation |
 | 5.3 | **Lobbying on finance bills**: declared actions targeting PLF/PLFSS per year, by organisation category | S12 | Aggregate only; licence confirmed first |
 | 5.4 | Searchable table of State subsidies to associations | S13 | Per-recipient, per-programme |
@@ -417,8 +416,8 @@ reason and the data needed are kept here so it can be picked up later.
 5. ~~**Phase 4, départements and régions** (4.0 → 4.3)~~ ✅ 2026-11-29,
    Session L.
 6. ~~**3.2** (forecasts vs outturn, brief: Part 8)~~ ✅ 2026-12-15, Session M.
-   **5.1** (competition in public procurement, brief: Part 9) — built
-   2026-12-18, Session N; to ship (Part 9.9).
+   ~~**5.1** (competition in public procurement, brief: Part 9)~~ ✅
+   2026-12-18, Session N.
 7. ▶ **NEXT — Communes** (4.4 → 4.5, brief: Part 7.8) — postponed by the owner on
    2026-11-29 until after 3.2 and 5.1.
 8. The rest of Phases 2, 5 and 6.
@@ -1480,8 +1479,8 @@ GET https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd
 
 ## Part 9 — Brief: 5.1 Concurrence dans la commande publique
 
-**Status:** ✅ built 2026-12-18 (Session N in `runtime-discoveries.md`),
-committed on `dev`, not yet deployed (9.9). Brief written 2026-12-18 from
+**Status:** ✅ done and live 2026-12-18 (Session N in
+`runtime-discoveries.md`). Brief written 2026-12-18 from
 the source re-checked that day (everything below is as of 2026-12-18
 unless dated otherwise). The owner settled every decision in 9.5 on
 2026-12-18. The queries
@@ -1807,15 +1806,15 @@ on the VPS (`meta.json` step `ok`), the KPI card and detail page are live
 in production, tests and lint are clean (no new lint errors), and the docs
 are updated per "After each item" (Part 3; session entry = Session N).
 
-### 9.9 Shipping (to do)
-Owner's choice on 2026-12-18: commit only. To ship: push `dev`,
+### 9.9 Shipping (done 2026-12-18)
+Steps used: push `dev`,
 fast-forward `main`, push `main`; on the VPS pull, `docker compose up -d
 --build api` (new dependency `duckdb`, so the image must be rebuilt), then
 `docker compose run --rm --entrypoint python pipeline -m fetchers.decp`
 and `-m processors.kpi_procurement`, and check
 `/api/kpi/kpi_procurement_competition`. The VPS memory check above holds:
-the step peaks at ~425 MB RSS. Push `main` only once the VPS has the file,
-or the card is briefly unavailable (as with 3.2).
+the step peaks at ~425 MB RSS. The VPS pulled `dev` from the public repo
+first, so the file was served before `main` was pushed (no gap).
 
 ### 9.8 Re-verification queries (run before coding)
 ```text

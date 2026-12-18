@@ -71,8 +71,8 @@ performance scorecard, roadmap 2.1 (2026-11-12) a € per inhabitant view on 7
 KPIs, roadmap 2.4 (2026-11-14) an automatic context sentence on 14 KPI cards —
 roadmap 4.0–4.3 (2026-11-29) a "Finances locales" page for départements and régions (OFGL) and raw-cache pruning (last 3 files per source) —
 roadmap 3.2 (2026-12-15) a planned vs actual deficit KPI from Eurostat's EDP notifications —
-roadmap 5.1 (2026-12-18, committed on `dev`, not yet deployed) a public procurement competition KPI from the DECP consolidation —
-see `docs/roadmap.md` (next: ship 5.1, then communes 4.4–4.5); `budget_plrg` is the only by-design
+roadmap 5.1 (2026-12-18) a public procurement competition KPI from the DECP consolidation —
+see `docs/roadmap.md` (next item: communes 4.4–4.5); `budget_plrg` is the only by-design
 `skipped` step. Output is served by `backend/api.py` (FastAPI; the old R2 upload
 was retired in Session E).
 

@@ -1087,7 +1087,17 @@ section below, then commit.
       Tests: backend `test_procurement.py` (tiny parquet built with DuckDB
       in the test); frontend adapter test and counts. Lint unchanged at
       11 pre-existing errors.
-    - **Not deployed** (owner: commit only); steps in roadmap 9.9. Still
-      open from the brief: law n° 2026-403 (works threshold) not checked
+    - **Review fixes** (`a2c2823`): départements under the minimum get
+      all three shares blanked; categories sorted ignoring accents;
+      methodology names the fill-rate sentence; unused `coverage` dropped.
+    - **Deploy** (done 2026-12-18): VPS `git pull --ff-only <public repo>
+      dev` (VPS was at `06246f2`) → `docker compose up -d --build api`
+      (new dependency `duckdb` 2.0.1) → `docker compose run --rm
+      --entrypoint python pipeline -m fetchers.decp` then
+      `-m processors.kpi_procurement`: same figures as the Mac, API file
+      identical to the fixture (bar `last_updated`), no parquet left in
+      `/tmp`. Then `main` pushed; Cloudflare live within ~30 s, 18 cards,
+      no page errors. Single steps do not update `meta.json`; the
+      1 January monthly run will. Still open from the brief: law n° 2026-403 (works threshold) not checked
       on Légifrance; where State buyers sit among the categories not
       checked.
