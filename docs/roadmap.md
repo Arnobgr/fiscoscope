@@ -1,6 +1,6 @@
 # Roadmap — Fiscoscope for citizens: transparency & accountability
 
-Written 2026-10-26, last updated 2026-11-29. This is the forward plan;
+Written 2026-10-26, last updated 2026-12-18. This is the forward plan;
 `known-gaps.md` stays the reference for what is blocked and
 `runtime-discoveries.md` for why existing KPIs are built the way they are.
 
@@ -13,7 +13,7 @@ départements and régions, page "Finances locales", Session L) are done
 and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
 (owner, 2026-11-29). 3.2 (forecasts vs outturn, Part 8, Session M) is
 built (2026-12-15): 17 KPIs. **The next item is 5.1** (competition in
-public procurement), then communes.
+public procurement; brief: Part 9, decisions settled), then communes.
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -22,14 +22,10 @@ public procurement), then communes.
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
    the postponed communes).
-2. Take the next unchecked item from Part 3 (today: 5.1). **5.1 has no
-   brief yet**: the first job of its session is to write one as Part 9, in
-   the format of Parts 5, 7 and 8 (goal, data re-verified live,
-   deliverables, decisions for the owner, caveats, "done when",
-   re-verification queries), from S10 in Part 1, the 5.1 row in Part 2 and
-   4.4 (DECP). Get the owner's decisions, then build.
+2. Take the next unchecked item from Part 3 (today: 5.1, brief: Part 9,
+   written 2026-12-18). Its decisions (9.5) are all settled: build.
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
-   Part 5.8 for the performance datasets; Part 8.8 for EDP; S10 in Part 1
+   Part 5.8 for the performance datasets; Part 8.8 for EDP; Part 9.8
    for 5.1): dataset
    IDs, URLs and columns drift (Part 4.1).
 4. Settle the open decisions with the owner before building (Part 5.5 shows
@@ -419,8 +415,8 @@ reason and the data needed are kept here so it can be picked up later.
 5. ~~**Phase 4, départements and régions** (4.0 → 4.3)~~ ✅ 2026-11-29,
    Session L.
 6. ~~**3.2** (forecasts vs outturn, brief: Part 8)~~ ✅ 2026-12-15, Session M.
-   ▶ **NEXT — 5.1** (competition in public procurement, S10; no brief yet:
-   write it first, in the format of Parts 5, 7 and 8).
+   ▶ **NEXT — 5.1** (competition in public procurement, S10; brief: Part 9,
+   decisions in 9.5 settled).
 7. **Communes** (4.4 → 4.5, brief: Part 7.8) — postponed by the owner on
    2026-11-29 until after 3.2 and 5.1.
 8. The rest of Phases 2, 5 and 6.
@@ -1476,6 +1472,358 @@ python -c "import pdfplumber,sys; print(pdfplumber.open(sys.argv[1]).pages[1].ex
 
 # 5. Actuals-only dataset (confirms no planned year)
 GET https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=FR&sector=S13&sinceTimePeriod=2018
+```
+
+---
+
+## Part 9 — Brief: 5.1 Concurrence dans la commande publique
+
+**Status:** brief written 2026-12-18 from the source re-checked that day
+(everything below is as of 2026-12-18 unless dated otherwise). The owner
+settled every decision in 9.5 on 2026-12-18. The queries
+behind 9.3 ran with DuckDB 2.0.1 in a scratch venv over the downloaded
+parquet; neither is in the repo.
+
+### 9.1 Goal
+Every public buyer must publish the "données essentielles" of the contracts
+it awards (DECP), including the procedure used and the number of bids
+received. From those, show per year how often a public contract drew **a
+single bid**, and how often it was awarded **without advertising or
+competition** ("sans publicité ni mise en concurrence préalable"). Show both
+nationally, by buyer category and by département. These two rates are the
+usual competition indicators (the European Commission's Single Market
+Scoreboard tracks both for contracts above the EU thresholds). Principle 2:
+counts and shares only, the fill rate next to every rate, no adjectives, no
+named buyers (5.2 is a separate item). Principle 3: the consolidation is a
+third party's work and is labelled as such on screen.
+
+### 9.2 Data — DECP consolidées (S10)
+
+**Dataset.** data.gouv.fr `608c055b35eb4e6ee20eb325`, "Données essentielles
+de la commande publique consolidées (format tabulaire)", Licence Ouverte
+v2.0 (`lov2`), frequency `daily`, last modified 2026-12-18 03:08 UTC. It is
+published by an individual (organisation "Colmo"; code
+`github.com/ColinMaudry/decp-processing`), not by the State. It
+consolidates **73 sources** (`statistiques-marches.json` → `sources`): the
+ministry's PES feed, AIFE/DUME, purchasing platforms (Atexo, Maximilien,
+Megalis, marches-publics.info…), scraped portals and a few large buyers.
+The description says it is more complete than the ministry's own DECP
+files.
+
+**Resources** (resolve URLs from the dataset API each time: the path
+carries the publication timestamp and changes daily):
+
+| Title | Size | Use |
+|---|---|---|
+| `decp.parquet` | 279 MB (278,667,224 B) | The input |
+| `decp.csv.gz` | 444 MB | Not needed |
+| `schema.json` | 24 KB | Column definitions |
+| `statistiques-marches.json` | 7 KB | Row count, source list, column list |
+| `statistiques-sources.csv` | 12 KB | Per source: organisation, data.gouv URL, contracts, buyers |
+
+Download from the Mac took ~6 s.
+
+**Shape.** 3,400,907 rows, **1,900,596 distinct `uid`**, 67 columns
+(`uid`, `procedure`, `techniques`, `offresRecues` SMALLINT,
+`dateNotification` DATE, `acheteur_id`, `acheteur_categorie`,
+`acheteur_departement_code`, `type`, `nature`, `montant`,
+`modification_id`, `donneesActuelles`, `sourceDataset`, …). Up from 3.32 M
+rows / 1.85 M uid on 2026-10-26.
+
+**Counting a contract.** `uid` = buyer SIRET + internal id + CPV code. One
+contract has several rows when it has several holders (`titulaire_*`) or
+modifications (`modification_id` > 0). Per the dataset's description, a
+modification can change only the holders, `montant` and `dureeMois`, so
+**procedure and bid count belong to the initial award**: count one row per
+`uid` with `modification_id = 0` (1,890,576 uid have one; the ~10 k
+without one are dropped). This differs from 4.4's
+"`donneesActuelles = true`", which picks the latest modification: either
+works for procedure and bids, but `modification_id = 0` is the
+definition. 6,956 uid have more than one distinct value of `offresRecues`
+or `procedure` across their rows (multiple holders entered differently):
+take one value (DuckDB `any_value`, or the min for determinism).
+
+**Year** = year of `dateNotification`. There are no future dates (max =
+today) and no nulls, but there are junk years (1–31, 200–1999: a few
+hundred rows); the 2024+ filter removes them.
+
+**`offresRecues` quality.**
+- **99 is a placeholder:** 6,790 contracts, 6,778 of them from source `edf`,
+  where every contract has 99. Treat as unknown.
+- **0** (1,544 contracts in 2024, mostly `scrap_marches-publics.info`) and
+  **> 200** (~550–1,400 a year) are implausible: treat as unknown.
+- **Fill rate depends on the source:** ~100 % for most platforms, but the
+  ministry's PES feed (`pes_marche_2024`, the largest source: 257 k contracts
+  since 2024) is 65 %, AIFE/DUME 5 % and `scrap_marches-securises.fr`
+  0.1 %. Among filled rows, single-bid shares also differ by source (PES
+  28.8 %, most others 18–24 %). The national rate therefore moves with the
+  source mix (9.6).
+
+**`procedure` values (2024+).** Main values: `Procédure adaptée` (414 k),
+`Appel d'offres ouvert` (255 k), `Marché passé sans publicité ni mise en
+concurrence préalable` (49.5 k), `Procédure avec négociation` (18 k),
+`Appel d'offres restreint` (14 k), null (5.2 k), `Dialogue compétitif`.
+Spelling variants exist (`Appel d’offres ouvert` with a curly apostrophe,
+`Marché négocié sans publicité…`, `Marché public négocié sans publicité…`):
+classify "no competition" by matching `sans publicité` (case- and
+accent-insensitive), not by exact value.
+
+**Frameworks.** `nature` is almost always `Marché`. Frameworks are marked in
+`techniques` (`Accord-cadre`: 37 % of 2025 contracts); `idAccordCadre` is
+filled for ~17 %. The single-bid share is the same with or without
+frameworks (2025, excluding no-competition procedures: 20.5 % for both).
+
+**Buyer category** (`acheteur_categorie`, added by the consolidation):
+`Commune`, `Groupement de communes`, `EPIC`, `Département`,
+`Établissement hospitalier`, `Syndicat mixte`, `État`, `Région`,
+`Département outre-mer`, and **null for 21 % of 2024+ contracts** (156 k,
+nearly all with a valid 14-digit SIRET, so the gap comes from the
+consolidation's enrichment, not from bad identifiers). `État` has only
+~7 k contracts a year: State buyers are probably spread over null and
+`EPIC`. Not verified.
+
+**Département** (`acheteur_departement_code`, the buyer's location): 107
+codes in 2024+ (the 96 metropolitan départements, 971–978, 986–988), 5.6 k
+null.
+
+**Publication lag.** Monthly counts in 2026 fall from ~20 k (Jan–Jul) to
+12.7 k (Oct), 8 k (Nov) and 4.3 k (Dec, partial month), against 21–31 k in
+the same months of 2025. Contracts keep arriving months after
+notification, so **the current year is incomplete**. `ajoute_le` cannot
+measure the lag: every 2024 contract has `ajoute_le` after 2025-06-30
+(apparently a reprocessing date).
+
+**Legal break, 1 April 2026.** Décret n° 2025-1386 of 29 December 2025
+raised the threshold under which a buyer may award **supplies and
+services** without advertising or competition from 40 k€ to **60 k€ HT**,
+from 1 April 2026. For **works**, the 100 k€ threshold was made permanent
+from 1 January 2026. The data shows the break: for contracts of
+40–60 k€, the no-competition share went from 7.0 % (Q2–Q4 2025) to
+**12.6 %** (Q2–Q4 2026). A web source also mentions a law n° 2026-403 of
+26 May 2026 raising the works threshold again: **not verified, check on
+Légifrance** before writing the methodology note.
+
+### 9.3 What the data says (2026-12-18)
+One contract = one `uid`, initial award. Bid count unknown when null, 0,
+99 or > 200. Single-bid share = contracts with 1 bid ÷ contracts with a
+known bid count, **excluding no-competition procedures** (decision 9.5.1).
+
+| Year | Contracts | No competition | Bid count filled (excl. no competition) | Single bid (excl. no competition) | Single bid, all procedures (S10 definition) |
+|---|---|---|---|---|---|
+| 2019 | 132,368 | 2.2 % | 1.6 %¹ | 19.3 % | 13.0 % |
+| 2020 | 180,260 | 2.7 % | 17.5 %¹ | 7.6 % | 11.6 % |
+| 2021 | 250,830 | 2.7 % | 17.3 %¹ | 10.7 % | 13.2 % |
+| 2022 | 273,884 | 3.3 % | 19.3 %¹ | 16.5 % | 17.2 % |
+| 2023 | 275,860 | 3.6 % | 26.8 %¹ | 21.5 % | 21.5 % |
+| **2024** | 291,366 | 6.1 % | 82.3 % | **22.0 %** | 25.4 % |
+| **2025** | 276,276 | 6.5 % | 84.9 % | **20.5 %** | 24.6 % |
+| 2026 (partial) | 189,440 | 7.6 % | 82.1 % | 18.6 % | 23.7 % |
+
+¹ Fill rate over all procedures. Before 2024 the bid count is too sparse:
+the single-bid series jumps 19 → 8 → 21 % with no real-world cause.
+
+Reading:
+- **Excluding no-competition procedures matters.** Contracts awarded
+  without competition have one bid 84 % of the time, by design. Counting
+  them inflates the single-bid share by ~4 points (24.6 % → 20.5 % in
+  2025). The S10 figures (24.7 % / 23.7 %, 2026-10-26) used every
+  procedure.
+- **The figures drift between downloads.** On 2026-10-26 the 2024 fill rate
+  was 79 % and the single-bid share 24.7 %; today they are 83.5 % and 25.4 %
+  (same definition), as sources are added and backfilled. 2024 and 2025 are
+  not final either.
+- **By buyer category (2025, excl. no competition):** single bid ranges from
+  15.4 % (EPIC, hospitals) to 28.7 % (régions) and 31.5 % (overseas
+  départements, 870 contracts, fill 62 %). No competition: 3.5 %
+  (syndicats mixtes) to 11–12 % (hospitals, overseas départements).
+- **By département (2025):** 101 départements have ≥ 300 contracts with a
+  known bid count (excl. no competition). Their single-bid share runs from
+  10.5 % to 37.2 % (median 20.3 %, 10th–90th percentile 15.2–26.7 %).
+  Below 300: 986 (1 contract), 975 (20), 988 (26), 987 (28), 978 (115),
+  977 (165) and **Creuse (23): 180**.
+- **By type (2025):** works 15.1 %, services 22.9 %, supplies 25.2 %.
+
+### 9.4 Deliverables
+**Backend**
+- `fetchers/decp.py`: resolve the `decp.parquet` URL from
+  `https://www.data.gouv.fr/api/1/datasets/608c055b35eb4e6ee20eb325/`
+  (resource with `title == "decp.parquet"`), stream it to a temp file,
+  aggregate with DuckDB, delete the parquet, then
+  `save_raw("decp_aggregates", …)`. The raw file holds **counts, not
+  rates**, so every threshold stays in the processor (principle 4,
+  reproducible). Per year (2024 → current) × scope (national, each
+  `acheteur_categorie` incl. null, each département incl. null): contracts,
+  no-competition contracts, and among the others: known bid count, single
+  bid. Also store the dataset's `last_modified`, the resource URL and size,
+  and the total rows and uid. This is a documented exception to "raw as
+  received", like OFGL communes (7.5.7) and EDP (8.4). Fail loudly if the
+  resource is missing or a used column is gone.
+- Memory: open DuckDB with `memory_limit='512MB'` and `threads=2`. The VPS
+  (checked 2026-12-18) has 3.8 GB RAM, of which ~2.3 GB is available
+  (shared with six other services' containers), 0.9 of 2 GB swap already
+  in use, 2 vCPUs, and 14 GB free on `/`. The pipeline container has no
+  memory limit. Measured on the Mac with those settings, the full
+  aggregate (2024+, by year, category and département) peaks at **~330 MB
+  RSS** and takes under a second; a full-file `count(DISTINCT uid)` peaks
+  at ~315 MB. With `memory_limit='256MB'` both still finish (~260–290 MB
+  RSS). The 279 MB parquet sits in a temp file during the step: stream the
+  download (no 279 MB `response.content` in memory) and delete the file in
+  a `finally`.
+- `processors/kpi_procurement.py` → `kpi_procurement_competition.json`:
+  standard payload. `france` = single-bid share (excl. no competition) per
+  year, each point with `fill_rate` and `n`. A `secondary` block holds the
+  no-competition share, with the 1 April 2026 break flagged. `by_category`
+  and `by_departement` blocks give the latest complete year (both rates,
+  fill rate, n), with département values under the minimum sample
+  (9.5.6) set to `null` and the reason given, not dropped. The current
+  year (9.5.3 C) goes in `france` with `provisional: true`; `build_latest`,
+  `build_context` and the category and département blocks use the last
+  complete year only. `source` names the third-party
+  consolidation (9.6). Call `build_latest` and `build_context` on the
+  national series' complete years. No `per_capita` block: these are shares.
+- Register `decp` (fetch) and `kpi_procurement_competition` in the run
+  chosen in 9.5.7.
+- Pin `duckdb` in `requirements.txt` (MIT licence). Check the Docker image
+  still builds on the VPS.
+- Tests: build a tiny parquet in the test with DuckDB itself (no binary
+  fixture). Cover: one contract with several holder rows and a
+  modification counted once; 99 / 0 / > 200 treated as unknown;
+  no-competition matched across spelling variants and excluded from the
+  single-bid share; a junk year ignored; the minimum sample turning a
+  département to `null`.
+
+**Frontend**
+- Registry entry: theme `efficacite` unless the owner says otherwise
+  (9.5.9). Title such as "Concurrence dans la commande publique", card value
+  = single-bid share. The explainer says what a single bid is, why
+  no-competition contracts are excluded, and that this is the
+  consolidation's coverage, not every contract. Fill rate shown next to the
+  headline value and in the tooltip.
+- Detail page: national series 2024 →, the current year drawn as a hollow
+  or dashed point labelled "année en cours, données incomplètes" (9.5.3).
+  The card value already follows the payload's `latest` when present
+  (`latestFrom` in `adapters.ts`); keep the provisional point out of the
+  card's sparkline too. The no-competition share comes as a
+  second chart (break marker at April 2026), then the buyer-category and
+  département views (9.5.5) on the same page. No new route unless 9.5.5
+  chooses a separate page.
+- `Methodology.tsx` and the `AppShell.tsx` footer: name the DECP
+  consolidation, its author and licence, and data.gouv.fr. Update the KPI
+  counts in `registry.test.ts` and `Overview.test.tsx` (17 → 18).
+  Fixtures from real output (Part 4.5, step 7).
+
+### 9.5 Decisions (owner, 2026-12-18)
+1. **Single-bid definition: exclude no-competition procedures, decided.**
+   Contracts awarded without competition have one bid by design; this is
+   how the Single Market Scoreboard reads it. Counting every procedure (the
+   S10 figures) would add ~4 points.
+2. **Frameworks: keep, decided.** They are 37 % of contracts and the rate
+   is the same with or without them.
+3. **Current year: C, decided.** The data arrives months late (9.2).
+   What showing it would do, measured on 2026-12-18:
+   - **It would read as a fall that is partly an artefact.** 2026 so far:
+     18.6 %, against 20.5 % (2025) and 22.0 % (2024). Q4 has the highest
+     single-bid share every year (2024: 23.1 % vs 21.2–21.7 % in Q1–Q3;
+     2025: 21.7 % vs 19.1–20.7 %), and Q4 2026 is barely in (25 k
+     contracts vs 76 k in Q4 2025). Jan–Sep 2025 alone gives 20.0 %
+     against 20.5 % for the full year. The source mix differs too: the
+     consolidator's own collection (`decp_colmo`) is 7 % of 2026
+     contracts against 19 % of 2025, so its contracts land late. How much
+     of the 2-point gap is real cannot be told until the year fills in.
+   - **Complete years move as well:** between 2026-10-26 and 2026-12-18
+     the 2024 rate (all procedures) went 24.7 → 25.4 % and 2025's
+     23.7 → 24.6 %. A partial year moves more.
+   - **Side effects:** if it is the latest point, the card value, the
+     year-on-year arrow and the automatic context sentence (2.4,
+     `build_context`) would be computed on it (e.g. a "plus bas" sentence
+     on a provisional value). 94 départements reach the 300-contract
+     minimum in 2026 so far, against 101 in 2025. The no-competition share
+     for 2026 also carries the 1 April threshold break.
+   - **Options.**
+     - **A — complete years only.** Add year N at the first run after
+       30 June N+1. Simplest; the latest point is ~6–18 months old.
+     - **B — current year as the latest point,** labelled "provisoire"
+       on the chart, card and context sentence. Most current; the card
+       would show the artefact above.
+     - **C — current year on the chart only** (hollow or dashed point,
+       "année en cours, données incomplètes"). The card value, arrow,
+       context sentence and the category and département tables stay on
+       the last complete year. Current information without making the
+       headline depend on it. One more field in the payload
+       (`provisional`) and a point style in the adapter. **Chosen.**
+4. **1 April 2026 threshold change: marked break and a one-line note
+   naming the decree, decided.** No ≥ 100 k€ comparison series
+   (`montant` is unreliable, S10).
+5. **Département view: a table sorted by département code, decided.**
+   The national value is shown as reference; no ranking, no map.
+6. **Minimum sample per département: 300 contracts with a known bid
+   count, decided.** In 2025 this leaves out 986, 975, 988, 987, 978, 977
+   and Creuse.
+7. **Refresh: the existing monthly cron (5th of the month), decided.** No
+   new cron line.
+8. **Peers: France only, decided.** An EU comparison would need TED /
+   Single Market Scoreboard data (not verified) and covers only contracts
+   above the EU thresholds.
+9. **Polarity `neutral`, theme `efficacite`: decided for now;** the owner
+   may revisit them later.
+10. **Buyer categories: the consolidation's categories as they are, with
+    "Catégorie non renseignée" (21 %) as its own row, decided.** Deriving
+    them from the SIRENE legal category stays a possible later
+    improvement.
+
+### 9.6 Caveats for the explainer and methodology
+- **Third-party consolidation:** the data is official (each buyer's own
+  published data), but the consolidation, deduplication and buyer
+  categories are the work of an independent project. Name it on screen
+  (principle 3).
+- **Coverage is not exhaustive** and changes over time: buyers that do not
+  publish are missing, and sources are added retroactively, so past rates
+  move between downloads (2024: +0.7 pt since October).
+- **The fill rate differs by source,** and the ministry's PES feed, the
+  largest, is the least complete (65 %). A rate is computed only over
+  contracts with a known bid count, so it reflects the sources that report
+  one.
+- **One bid is not misconduct.** It can reflect a narrow market, a small
+  lot or a remote location. Say "une seule offre reçue", never "absence de
+  concurrence" for this rate. The no-competition share is a procedure
+  choice the law allows below thresholds and in listed cases.
+- **Thresholds move:** 1 April 2026 for supplies and services (9.2), so
+  2026 and 2025 no-competition shares are not comparable without the note.
+- **Before 2024 the bid count is too sparse** to use. The series starts in
+  2024 by design, not because older contracts don't exist.
+- **Never euro totals:** `montant` holds framework ceilings (S10).
+
+### 9.7 Done when
+The roadmap row's criterion ("Counts only; fill rate displayed next to
+every rate; no euro totals"), plus: the fetcher runs in the chosen cron
+on the VPS (`meta.json` step `ok`), the KPI card and detail page are live
+in production, tests and lint are clean (no new lint errors), and the docs
+are updated per "After each item" (Part 3; session entry = Session N).
+
+### 9.8 Re-verification queries (run before coding)
+```text
+# 1. Dataset metadata and current resource URLs (licence, last_modified, sizes)
+GET https://www.data.gouv.fr/api/1/datasets/608c055b35eb4e6ee20eb325/
+    → resources[title == "decp.parquet"].url
+
+# 2. Columns and row count without the parquet
+GET <statistiques-marches.json url from query 1>   → nb_lignes, colonnes_triees, sources
+
+# 3. Per-year contracts, fill, single bid (DuckDB, after downloading decp.parquet)
+WITH m AS (SELECT uid, min(offresRecues) o, min(procedure) p, min(dateNotification) dn
+           FROM 'decp.parquet' WHERE modification_id = 0 GROUP BY uid)
+SELECT year(dn) y, count(*) n,
+       avg((p ILIKE '%sans publicit%')::int) nopub,
+       count(*) FILTER (WHERE o = 1 AND p NOT ILIKE '%sans publicit%')
+     / count(*) FILTER (WHERE o BETWEEN 1 AND 200 AND o <> 99 AND p NOT ILIKE '%sans publicit%') single
+FROM m WHERE year(dn) >= 2024 GROUP BY y ORDER BY y;
+
+# 4. Placeholders and categories still as described
+SELECT sourceDataset, count(*) FILTER (WHERE offresRecues = 99) FROM 'decp.parquet' GROUP BY 1 ORDER BY 2 DESC LIMIT 3;
+SELECT acheteur_categorie, count(DISTINCT uid) FROM 'decp.parquet' GROUP BY 1;
+
+# 5. Threshold law (works threshold after law n° 2026-403?)
+https://www.legifrance.gouv.fr → Code de la commande publique, art. R2122-8
 ```
 
 ---
