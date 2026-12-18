@@ -6,3 +6,4 @@ fastapi==0.136.1
 uvicorn[standard]==0.47.0
 slowapi==0.1.9
 pdfplumber==0.11.11
+duckdb==2.0.1

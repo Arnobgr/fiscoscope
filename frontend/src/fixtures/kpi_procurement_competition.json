@@ -1,0 +1,1135 @@
+{
+  "kpi_id": "procurement_competition",
+  "kpi_name": "Concurrence dans la commande publique",
+  "description": "Part des marchés publics n'ayant reçu qu'une seule offre, hors marchés passés sans publicité ni mise en concurrence, et part des marchés passés sans publicité ni mise en concurrence.",
+  "unit": "percent",
+  "source": "Données essentielles de la commande publique (DECP), publiées par chaque acheteur et consolidées par un projet indépendant de Colin Maudry (github.com/ColinMaudry/decp-processing), data.gouv.fr, Licence Ouverte 2.0 — fichier du 2026-12-18",
+  "methodology": "Chaque acheteur public doit publier les données essentielles des marchés qu'il attribue, dont la procédure suivie et le nombre d'offres reçues. Un marché = un identifiant (uid), lu dans son attribution initiale : les modifications ultérieures ne changent ni la procédure ni le nombre d'offres. Année = année de notification. Le nombre d'offres est tenu pour inconnu lorsqu'il est absent, égal à 0, à 99 (valeur de remplissage) ou supérieur à 200. Part « une seule offre » = marchés ayant reçu une offre ÷ marchés dont le nombre d'offres est connu, hors marchés passés sans publicité ni mise en concurrence (qui n'ont souvent qu'une offre par construction) ; le taux de renseignement du nombre d'offres est donné à côté de chaque part. Les accords-cadres sont inclus. La série commence en 2024 : avant, le nombre d'offres est trop rarement renseigné. Les marchés sont publiés avec plusieurs mois de retard : une année reste provisoire jusqu'au 30 juin de l'année suivante. Elle figure sur le graphique à titre indicatif, mais la valeur mise en avant et les tableaux portent sur la dernière année complète. La consolidation, le dédoublonnage et les catégories d'acheteurs sont l'œuvre d'un projet indépendant ; les acheteurs qui ne publient pas manquent, et des sources sont ajoutées après coup, si bien que les parts des années passées changent d'un téléchargement à l'autre. Le taux de renseignement varie selon la source (environ 65 % pour le flux du ministère, le plus important) : une part ne reflète que les marchés dont le nombre d'offres est connu. Une seule offre ne signifie pas une irrégularité : elle peut tenir à un marché étroit, à un petit lot ou à l'éloignement. Le marché sans publicité ni mise en concurrence est une procédure permise sous certains seuils et dans des cas prévus par la loi. Aucun montant n'est additionné : le champ montant contient les plafonds des accords-cadres. Depuis le 1er avril 2026 (décret n° 2025-1386 du 29 décembre 2025), les fournitures et services peuvent être achetés sans publicité ni mise en concurrence jusqu'à 60 000 € HT, contre 40 000 € auparavant : la part de 2026 n'est pas comparable à celle de 2025.",
+  "last_updated": "2026-12-18T11:57:43Z",
+  "france": [
+    {
+      "year": 2024,
+      "value": 21.9,
+      "fill_rate": 81.69,
+      "n": 223843
+    },
+    {
+      "year": 2025,
+      "value": 20.48,
+      "fill_rate": 84.9,
+      "n": 219340
+    },
+    {
+      "year": 2026,
+      "value": 18.63,
+      "fill_rate": 82.05,
+      "n": 143548,
+      "provisional": true
+    }
+  ],
+  "latest": {
+    "year": 2025,
+    "value": 20.48,
+    "yoy_change": -1.42
+  },
+  "context": {},
+  "secondary": {
+    "no_competition": [
+      {
+        "year": 2024,
+        "value": 5.96,
+        "n": 291366
+      },
+      {
+        "year": 2025,
+        "value": 6.48,
+        "n": 276276
+      },
+      {
+        "year": 2026,
+        "value": 7.64,
+        "n": 189440,
+        "provisional": true
+      }
+    ],
+    "break": {
+      "year": 2026,
+      "month": 4,
+      "note": "Depuis le 1er avril 2026 (décret n° 2025-1386 du 29 décembre 2025), les fournitures et services peuvent être achetés sans publicité ni mise en concurrence jusqu'à 60 000 € HT, contre 40 000 € auparavant : la part de 2026 n'est pas comparable à celle de 2025."
+    }
+  },
+  "by_category": {
+    "year": 2025,
+    "rows": [
+      {
+        "single_bid": 21.77,
+        "fill_rate": 82.81,
+        "n": 74854,
+        "no_competition": 4.77,
+        "contracts": 94918,
+        "label": "Commune"
+      },
+      {
+        "single_bid": 20.29,
+        "fill_rate": 90.61,
+        "n": 13817,
+        "no_competition": 8.9,
+        "contracts": 16738,
+        "label": "Département"
+      },
+      {
+        "single_bid": 31.51,
+        "fill_rate": 59.82,
+        "n": 457,
+        "no_competition": 12.18,
+        "contracts": 870,
+        "label": "Département outre-mer"
+      },
+      {
+        "single_bid": 15.35,
+        "fill_rate": 93.37,
+        "n": 16505,
+        "no_competition": 4.63,
+        "contracts": 18536,
+        "label": "EPIC"
+      },
+      {
+        "single_bid": 20.48,
+        "fill_rate": 84.6,
+        "n": 37785,
+        "no_competition": 5.71,
+        "contracts": 47369,
+        "label": "Groupement de communes"
+      },
+      {
+        "single_bid": 28.79,
+        "fill_rate": 83.04,
+        "n": 3994,
+        "no_competition": 8.78,
+        "contracts": 5273,
+        "label": "Région"
+      },
+      {
+        "single_bid": 21.32,
+        "fill_rate": 84.44,
+        "n": 9487,
+        "no_competition": 3.55,
+        "contracts": 11648,
+        "label": "Syndicat mixte"
+      },
+      {
+        "single_bid": 15.42,
+        "fill_rate": 72.82,
+        "n": 11354,
+        "no_competition": 11.16,
+        "contracts": 17550,
+        "label": "Établissement hospitalier"
+      },
+      {
+        "single_bid": 22.84,
+        "fill_rate": 99.75,
+        "n": 6406,
+        "no_competition": 8.14,
+        "contracts": 6991,
+        "label": "État"
+      },
+      {
+        "single_bid": 20.2,
+        "fill_rate": 86.65,
+        "n": 44681,
+        "no_competition": 8.55,
+        "contracts": 56383,
+        "label": "Catégorie non renseignée"
+      }
+    ]
+  },
+  "by_departement": {
+    "year": 2025,
+    "min_known": 300,
+    "rows": [
+      {
+        "single_bid": 17.24,
+        "fill_rate": 93.51,
+        "n": 2390,
+        "no_competition": 5.79,
+        "contracts": 2713,
+        "name": "Ain",
+        "code": "01"
+      },
+      {
+        "single_bid": 19.15,
+        "fill_rate": 96.54,
+        "n": 1227,
+        "no_competition": 5.85,
+        "contracts": 1350,
+        "name": "Aisne",
+        "code": "02"
+      },
+      {
+        "single_bid": 18.88,
+        "fill_rate": 76.29,
+        "n": 1229,
+        "no_competition": 1.83,
+        "contracts": 1641,
+        "name": "Allier",
+        "code": "03"
+      },
+      {
+        "single_bid": 22.49,
+        "fill_rate": 79.74,
+        "n": 547,
+        "no_competition": 5.64,
+        "contracts": 727,
+        "name": "Alpes-de-Haute-Provence",
+        "code": "04"
+      },
+      {
+        "single_bid": 25.0,
+        "fill_rate": 76.49,
+        "n": 732,
+        "no_competition": 2.35,
+        "contracts": 980,
+        "name": "Hautes-Alpes",
+        "code": "05"
+      },
+      {
+        "single_bid": 27.96,
+        "fill_rate": 71.0,
+        "n": 3083,
+        "no_competition": 8.76,
+        "contracts": 4759,
+        "name": "Alpes-Maritimes",
+        "code": "06"
+      },
+      {
+        "single_bid": 15.27,
+        "fill_rate": 82.67,
+        "n": 1159,
+        "no_competition": 3.58,
+        "contracts": 1454,
+        "name": "Ardèche",
+        "code": "07"
+      },
+      {
+        "single_bid": 20.98,
+        "fill_rate": 93.05,
+        "n": 777,
+        "no_competition": 4.24,
+        "contracts": 872,
+        "name": "Ardennes",
+        "code": "08"
+      },
+      {
+        "single_bid": 21.13,
+        "fill_rate": 81.51,
+        "n": 776,
+        "no_competition": 5.84,
+        "contracts": 1011,
+        "name": "Ariège",
+        "code": "09"
+      },
+      {
+        "single_bid": 24.95,
+        "fill_rate": 84.74,
+        "n": 994,
+        "no_competition": 10.8,
+        "contracts": 1315,
+        "name": "Aube",
+        "code": "10"
+      },
+      {
+        "single_bid": 23.22,
+        "fill_rate": 94.96,
+        "n": 1318,
+        "no_competition": 5.9,
+        "contracts": 1475,
+        "name": "Aude",
+        "code": "11"
+      },
+      {
+        "single_bid": 30.89,
+        "fill_rate": 86.14,
+        "n": 845,
+        "no_competition": 3.16,
+        "contracts": 1013,
+        "name": "Aveyron",
+        "code": "12"
+      },
+      {
+        "single_bid": 32.54,
+        "fill_rate": 92.83,
+        "n": 7357,
+        "no_competition": 10.86,
+        "contracts": 8891,
+        "name": "Bouches-du-Rhône",
+        "code": "13"
+      },
+      {
+        "single_bid": 18.86,
+        "fill_rate": 87.35,
+        "n": 3251,
+        "no_competition": 5.12,
+        "contracts": 3923,
+        "name": "Calvados",
+        "code": "14"
+      },
+      {
+        "single_bid": 23.94,
+        "fill_rate": 63.3,
+        "n": 376,
+        "no_competition": 9.31,
+        "contracts": 655,
+        "name": "Cantal",
+        "code": "15"
+      },
+      {
+        "single_bid": 23.18,
+        "fill_rate": 89.65,
+        "n": 1143,
+        "no_competition": 5.76,
+        "contracts": 1353,
+        "name": "Charente",
+        "code": "16"
+      },
+      {
+        "single_bid": 18.91,
+        "fill_rate": 75.78,
+        "n": 1433,
+        "no_competition": 6.94,
+        "contracts": 2032,
+        "name": "Charente-Maritime",
+        "code": "17"
+      },
+      {
+        "single_bid": 26.46,
+        "fill_rate": 82.69,
+        "n": 669,
+        "no_competition": 5.27,
+        "contracts": 854,
+        "name": "Cher",
+        "code": "18"
+      },
+      {
+        "single_bid": 16.67,
+        "fill_rate": 86.94,
+        "n": 426,
+        "no_competition": 8.75,
+        "contracts": 537,
+        "name": "Corrèze",
+        "code": "19"
+      },
+      {
+        "single_bid": 21.76,
+        "fill_rate": 85.5,
+        "n": 1746,
+        "no_competition": 8.96,
+        "contracts": 2243,
+        "name": "Côte-d'Or",
+        "code": "21"
+      },
+      {
+        "single_bid": 19.41,
+        "fill_rate": 84.2,
+        "n": 2174,
+        "no_competition": 5.56,
+        "contracts": 2734,
+        "name": "Côtes-d'Armor",
+        "code": "22"
+      },
+      {
+        "single_bid": null,
+        "fill_rate": 67.16,
+        "n": 180,
+        "no_competition": 4.29,
+        "contracts": 280,
+        "name": "Creuse",
+        "code": "23",
+        "reason": "moins de 300 marchés dont le nombre d'offres est connu"
+      },
+      {
+        "single_bid": 23.5,
+        "fill_rate": 83.7,
+        "n": 868,
+        "no_competition": 4.34,
+        "contracts": 1084,
+        "name": "Dordogne",
+        "code": "24"
+      },
+      {
+        "single_bid": 18.92,
+        "fill_rate": 83.78,
+        "n": 2077,
+        "no_competition": 2.97,
+        "contracts": 2555,
+        "name": "Doubs",
+        "code": "25"
+      },
+      {
+        "single_bid": 19.22,
+        "fill_rate": 91.71,
+        "n": 1504,
+        "no_competition": 10.53,
+        "contracts": 1833,
+        "name": "Drôme",
+        "code": "26"
+      },
+      {
+        "single_bid": 14.24,
+        "fill_rate": 87.07,
+        "n": 1152,
+        "no_competition": 4.13,
+        "contracts": 1380,
+        "name": "Eure",
+        "code": "27"
+      },
+      {
+        "single_bid": 25.82,
+        "fill_rate": 92.08,
+        "n": 1069,
+        "no_competition": 9.51,
+        "contracts": 1283,
+        "name": "Eure-et-Loir",
+        "code": "28"
+      },
+      {
+        "single_bid": 19.18,
+        "fill_rate": 91.44,
+        "n": 4124,
+        "no_competition": 3.09,
+        "contracts": 4654,
+        "name": "Finistère",
+        "code": "29"
+      },
+      {
+        "single_bid": 37.24,
+        "fill_rate": 84.16,
+        "n": 1015,
+        "no_competition": 6.29,
+        "contracts": 1287,
+        "name": "Corse-du-Sud",
+        "code": "2A"
+      },
+      {
+        "single_bid": 30.03,
+        "fill_rate": 87.68,
+        "n": 726,
+        "no_competition": 4.17,
+        "contracts": 864,
+        "name": "Haute-Corse",
+        "code": "2B"
+      },
+      {
+        "single_bid": 23.02,
+        "fill_rate": 79.07,
+        "n": 2494,
+        "no_competition": 3.78,
+        "contracts": 3278,
+        "name": "Gard",
+        "code": "30"
+      },
+      {
+        "single_bid": 20.33,
+        "fill_rate": 77.28,
+        "n": 5042,
+        "no_competition": 5.56,
+        "contracts": 6908,
+        "name": "Haute-Garonne",
+        "code": "31"
+      },
+      {
+        "single_bid": 15.57,
+        "fill_rate": 53.02,
+        "n": 334,
+        "no_competition": 6.11,
+        "contracts": 671,
+        "name": "Gers",
+        "code": "32"
+      },
+      {
+        "single_bid": 15.86,
+        "fill_rate": 93.65,
+        "n": 5309,
+        "no_competition": 9.5,
+        "contracts": 6264,
+        "name": "Gironde",
+        "code": "33"
+      },
+      {
+        "single_bid": 17.23,
+        "fill_rate": 75.9,
+        "n": 3413,
+        "no_competition": 8.06,
+        "contracts": 4891,
+        "name": "Hérault",
+        "code": "34"
+      },
+      {
+        "single_bid": 16.02,
+        "fill_rate": 95.08,
+        "n": 5760,
+        "no_competition": 9.66,
+        "contracts": 6706,
+        "name": "Ille-et-Vilaine",
+        "code": "35"
+      },
+      {
+        "single_bid": 26.74,
+        "fill_rate": 85.85,
+        "n": 546,
+        "no_competition": 6.06,
+        "contracts": 677,
+        "name": "Indre",
+        "code": "36"
+      },
+      {
+        "single_bid": 20.49,
+        "fill_rate": 72.59,
+        "n": 1576,
+        "no_competition": 6.62,
+        "contracts": 2325,
+        "name": "Indre-et-Loire",
+        "code": "37"
+      },
+      {
+        "single_bid": 20.16,
+        "fill_rate": 84.18,
+        "n": 4176,
+        "no_competition": 6.24,
+        "contracts": 5291,
+        "name": "Isère",
+        "code": "38"
+      },
+      {
+        "single_bid": 20.94,
+        "fill_rate": 76.87,
+        "n": 721,
+        "no_competition": 10.84,
+        "contracts": 1052,
+        "name": "Jura",
+        "code": "39"
+      },
+      {
+        "single_bid": 15.22,
+        "fill_rate": 90.99,
+        "n": 2404,
+        "no_competition": 2.9,
+        "contracts": 2721,
+        "name": "Landes",
+        "code": "40"
+      },
+      {
+        "single_bid": 26.93,
+        "fill_rate": 93.16,
+        "n": 1062,
+        "no_competition": 5.08,
+        "contracts": 1201,
+        "name": "Loir-et-Cher",
+        "code": "41"
+      },
+      {
+        "single_bid": 12.73,
+        "fill_rate": 92.58,
+        "n": 3094,
+        "no_competition": 6.26,
+        "contracts": 3565,
+        "name": "Loire",
+        "code": "42"
+      },
+      {
+        "single_bid": 23.7,
+        "fill_rate": 95.51,
+        "n": 979,
+        "no_competition": 3.03,
+        "contracts": 1057,
+        "name": "Haute-Loire",
+        "code": "43"
+      },
+      {
+        "single_bid": 16.61,
+        "fill_rate": 92.98,
+        "n": 5575,
+        "no_competition": 4.75,
+        "contracts": 6295,
+        "name": "Loire-Atlantique",
+        "code": "44"
+      },
+      {
+        "single_bid": 22.39,
+        "fill_rate": 87.3,
+        "n": 2510,
+        "no_competition": 4.42,
+        "contracts": 3008,
+        "name": "Loiret",
+        "code": "45"
+      },
+      {
+        "single_bid": 19.07,
+        "fill_rate": 82.1,
+        "n": 367,
+        "no_competition": 5.5,
+        "contracts": 473,
+        "name": "Lot",
+        "code": "46"
+      },
+      {
+        "single_bid": 10.47,
+        "fill_rate": 85.48,
+        "n": 1213,
+        "no_competition": 3.86,
+        "contracts": 1476,
+        "name": "Lot-et-Garonne",
+        "code": "47"
+      },
+      {
+        "single_bid": 23.81,
+        "fill_rate": 77.78,
+        "n": 378,
+        "no_competition": 4.33,
+        "contracts": 508,
+        "name": "Lozère",
+        "code": "48"
+      },
+      {
+        "single_bid": 18.73,
+        "fill_rate": 88.44,
+        "n": 2915,
+        "no_competition": 4.05,
+        "contracts": 3435,
+        "name": "Maine-et-Loire",
+        "code": "49"
+      },
+      {
+        "single_bid": 24.14,
+        "fill_rate": 93.4,
+        "n": 1827,
+        "no_competition": 5.32,
+        "contracts": 2066,
+        "name": "Manche",
+        "code": "50"
+      },
+      {
+        "single_bid": 16.63,
+        "fill_rate": 70.38,
+        "n": 1509,
+        "no_competition": 2.99,
+        "contracts": 2210,
+        "name": "Marne",
+        "code": "51"
+      },
+      {
+        "single_bid": 18.27,
+        "fill_rate": 86.31,
+        "n": 416,
+        "no_competition": 0.82,
+        "contracts": 486,
+        "name": "Haute-Marne",
+        "code": "52"
+      },
+      {
+        "single_bid": 22.08,
+        "fill_rate": 95.93,
+        "n": 1345,
+        "no_competition": 2.03,
+        "contracts": 1431,
+        "name": "Mayenne",
+        "code": "53"
+      },
+      {
+        "single_bid": 16.98,
+        "fill_rate": 84.91,
+        "n": 1761,
+        "no_competition": 4.64,
+        "contracts": 2175,
+        "name": "Meurthe-et-Moselle",
+        "code": "54"
+      },
+      {
+        "single_bid": 18.6,
+        "fill_rate": 88.13,
+        "n": 527,
+        "no_competition": 6.56,
+        "contracts": 640,
+        "name": "Meuse",
+        "code": "55"
+      },
+      {
+        "single_bid": 15.8,
+        "fill_rate": 87.03,
+        "n": 2886,
+        "no_competition": 1.98,
+        "contracts": 3383,
+        "name": "Morbihan",
+        "code": "56"
+      },
+      {
+        "single_bid": 21.99,
+        "fill_rate": 83.81,
+        "n": 2774,
+        "no_competition": 6.05,
+        "contracts": 3523,
+        "name": "Moselle",
+        "code": "57"
+      },
+      {
+        "single_bid": 10.51,
+        "fill_rate": 95.04,
+        "n": 1437,
+        "no_competition": 4.12,
+        "contracts": 1577,
+        "name": "Nièvre",
+        "code": "58"
+      },
+      {
+        "single_bid": 21.62,
+        "fill_rate": 85.78,
+        "n": 7234,
+        "no_competition": 5.92,
+        "contracts": 8964,
+        "name": "Nord",
+        "code": "59"
+      },
+      {
+        "single_bid": 18.11,
+        "fill_rate": 82.74,
+        "n": 2071,
+        "no_competition": 5.23,
+        "contracts": 2641,
+        "name": "Oise",
+        "code": "60"
+      },
+      {
+        "single_bid": 27.55,
+        "fill_rate": 85.22,
+        "n": 646,
+        "no_competition": 4.29,
+        "contracts": 792,
+        "name": "Orne",
+        "code": "61"
+      },
+      {
+        "single_bid": 20.83,
+        "fill_rate": 89.05,
+        "n": 3043,
+        "no_competition": 5.27,
+        "contracts": 3607,
+        "name": "Pas-de-Calais",
+        "code": "62"
+      },
+      {
+        "single_bid": 23.1,
+        "fill_rate": 83.73,
+        "n": 1667,
+        "no_competition": 5.33,
+        "contracts": 2103,
+        "name": "Puy-de-Dôme",
+        "code": "63"
+      },
+      {
+        "single_bid": 22.14,
+        "fill_rate": 70.85,
+        "n": 2168,
+        "no_competition": 3.5,
+        "contracts": 3171,
+        "name": "Pyrénées-Atlantiques",
+        "code": "64"
+      },
+      {
+        "single_bid": 20.57,
+        "fill_rate": 73.59,
+        "n": 875,
+        "no_competition": 5.41,
+        "contracts": 1257,
+        "name": "Hautes-Pyrénées",
+        "code": "65"
+      },
+      {
+        "single_bid": 18.34,
+        "fill_rate": 80.84,
+        "n": 1974,
+        "no_competition": 2.79,
+        "contracts": 2512,
+        "name": "Pyrénées-Orientales",
+        "code": "66"
+      },
+      {
+        "single_bid": 11.28,
+        "fill_rate": 93.09,
+        "n": 6319,
+        "no_competition": 6.49,
+        "contracts": 7259,
+        "name": "Bas-Rhin",
+        "code": "67"
+      },
+      {
+        "single_bid": 15.06,
+        "fill_rate": 84.25,
+        "n": 2310,
+        "no_competition": 2.39,
+        "contracts": 2809,
+        "name": "Haut-Rhin",
+        "code": "68"
+      },
+      {
+        "single_bid": 18.95,
+        "fill_rate": 78.4,
+        "n": 5647,
+        "no_competition": 8.38,
+        "contracts": 7862,
+        "name": "Rhône",
+        "code": "69"
+      },
+      {
+        "single_bid": 15.49,
+        "fill_rate": 97.93,
+        "n": 568,
+        "no_competition": 3.49,
+        "contracts": 601,
+        "name": "Haute-Saône",
+        "code": "70"
+      },
+      {
+        "single_bid": 15.16,
+        "fill_rate": 92.69,
+        "n": 1636,
+        "no_competition": 3.92,
+        "contracts": 1837,
+        "name": "Saône-et-Loire",
+        "code": "71"
+      },
+      {
+        "single_bid": 20.95,
+        "fill_rate": 94.03,
+        "n": 2095,
+        "no_competition": 6.86,
+        "contracts": 2392,
+        "name": "Sarthe",
+        "code": "72"
+      },
+      {
+        "single_bid": 26.55,
+        "fill_rate": 84.1,
+        "n": 2776,
+        "no_competition": 3.59,
+        "contracts": 3424,
+        "name": "Savoie",
+        "code": "73"
+      },
+      {
+        "single_bid": 24.01,
+        "fill_rate": 92.65,
+        "n": 4364,
+        "no_competition": 6.53,
+        "contracts": 5039,
+        "name": "Haute-Savoie",
+        "code": "74"
+      },
+      {
+        "single_bid": 26.75,
+        "fill_rate": 78.61,
+        "n": 14062,
+        "no_competition": 11.52,
+        "contracts": 20218,
+        "name": "Paris",
+        "code": "75"
+      },
+      {
+        "single_bid": 19.56,
+        "fill_rate": 90.24,
+        "n": 4039,
+        "no_competition": 6.36,
+        "contracts": 4780,
+        "name": "Seine-Maritime",
+        "code": "76"
+      },
+      {
+        "single_bid": 14.5,
+        "fill_rate": 80.84,
+        "n": 3020,
+        "no_competition": 3.96,
+        "contracts": 3890,
+        "name": "Seine-et-Marne",
+        "code": "77"
+      },
+      {
+        "single_bid": 19.69,
+        "fill_rate": 78.33,
+        "n": 1554,
+        "no_competition": 6.9,
+        "contracts": 2131,
+        "name": "Yvelines",
+        "code": "78"
+      },
+      {
+        "single_bid": 23.2,
+        "fill_rate": 69.79,
+        "n": 737,
+        "no_competition": 4.86,
+        "contracts": 1110,
+        "name": "Deux-Sèvres",
+        "code": "79"
+      },
+      {
+        "single_bid": 21.27,
+        "fill_rate": 90.71,
+        "n": 1514,
+        "no_competition": 4.3,
+        "contracts": 1744,
+        "name": "Somme",
+        "code": "80"
+      },
+      {
+        "single_bid": 18.1,
+        "fill_rate": 83.27,
+        "n": 851,
+        "no_competition": 2.2,
+        "contracts": 1045,
+        "name": "Tarn",
+        "code": "81"
+      },
+      {
+        "single_bid": 22.7,
+        "fill_rate": 88.85,
+        "n": 837,
+        "no_competition": 13.82,
+        "contracts": 1093,
+        "name": "Tarn-et-Garonne",
+        "code": "82"
+      },
+      {
+        "single_bid": 24.58,
+        "fill_rate": 86.35,
+        "n": 3942,
+        "no_competition": 4.74,
+        "contracts": 4792,
+        "name": "Var",
+        "code": "83"
+      },
+      {
+        "single_bid": 20.37,
+        "fill_rate": 79.68,
+        "n": 1478,
+        "no_competition": 3.34,
+        "contracts": 1919,
+        "name": "Vaucluse",
+        "code": "84"
+      },
+      {
+        "single_bid": 14.73,
+        "fill_rate": 90.49,
+        "n": 3027,
+        "no_competition": 6.3,
+        "contracts": 3570,
+        "name": "Vendée",
+        "code": "85"
+      },
+      {
+        "single_bid": 21.14,
+        "fill_rate": 89.73,
+        "n": 1320,
+        "no_competition": 7.13,
+        "contracts": 1584,
+        "name": "Vienne",
+        "code": "86"
+      },
+      {
+        "single_bid": 13.45,
+        "fill_rate": 73.06,
+        "n": 1866,
+        "no_competition": 6.86,
+        "contracts": 2742,
+        "name": "Haute-Vienne",
+        "code": "87"
+      },
+      {
+        "single_bid": 17.44,
+        "fill_rate": 91.17,
+        "n": 1342,
+        "no_competition": 2.26,
+        "contracts": 1506,
+        "name": "Vosges",
+        "code": "88"
+      },
+      {
+        "single_bid": 19.21,
+        "fill_rate": 74.6,
+        "n": 661,
+        "no_competition": 1.88,
+        "contracts": 903,
+        "name": "Yonne",
+        "code": "89"
+      },
+      {
+        "single_bid": 15.82,
+        "fill_rate": 99.73,
+        "n": 373,
+        "no_competition": 9.22,
+        "contracts": 412,
+        "name": "Territoire de Belfort",
+        "code": "90"
+      },
+      {
+        "single_bid": 17.54,
+        "fill_rate": 79.54,
+        "n": 2212,
+        "no_competition": 6.46,
+        "contracts": 2973,
+        "name": "Essonne",
+        "code": "91"
+      },
+      {
+        "single_bid": 18.53,
+        "fill_rate": 86.34,
+        "n": 3243,
+        "no_competition": 8.03,
+        "contracts": 4084,
+        "name": "Hauts-de-Seine",
+        "code": "92"
+      },
+      {
+        "single_bid": 22.59,
+        "fill_rate": 83.8,
+        "n": 3621,
+        "no_competition": 7.39,
+        "contracts": 4666,
+        "name": "Seine-Saint-Denis",
+        "code": "93"
+      },
+      {
+        "single_bid": 16.45,
+        "fill_rate": 91.94,
+        "n": 2511,
+        "no_competition": 7.71,
+        "contracts": 2959,
+        "name": "Val-de-Marne",
+        "code": "94"
+      },
+      {
+        "single_bid": 18.14,
+        "fill_rate": 75.84,
+        "n": 1940,
+        "no_competition": 5.08,
+        "contracts": 2695,
+        "name": "Val-d'Oise",
+        "code": "95"
+      },
+      {
+        "single_bid": 32.24,
+        "fill_rate": 74.97,
+        "n": 1123,
+        "no_competition": 8.1,
+        "contracts": 1630,
+        "name": "Guadeloupe",
+        "code": "971"
+      },
+      {
+        "single_bid": 30.62,
+        "fill_rate": 87.62,
+        "n": 970,
+        "no_competition": 10.0,
+        "contracts": 1230,
+        "name": "Martinique",
+        "code": "972"
+      },
+      {
+        "single_bid": 24.79,
+        "fill_rate": 78.13,
+        "n": 843,
+        "no_competition": 5.02,
+        "contracts": 1136,
+        "name": "Guyane",
+        "code": "973"
+      },
+      {
+        "single_bid": 22.12,
+        "fill_rate": 74.72,
+        "n": 3219,
+        "no_competition": 3.43,
+        "contracts": 4461,
+        "name": "La Réunion",
+        "code": "974"
+      },
+      {
+        "single_bid": null,
+        "fill_rate": 34.48,
+        "n": 20,
+        "no_competition": 3.33,
+        "contracts": 60,
+        "name": "Saint-Pierre-et-Miquelon",
+        "code": "975",
+        "reason": "moins de 300 marchés dont le nombre d'offres est connu"
+      },
+      {
+        "single_bid": 23.85,
+        "fill_rate": 86.64,
+        "n": 960,
+        "no_competition": 11.0,
+        "contracts": 1245,
+        "name": "Mayotte",
+        "code": "976"
+      },
+      {
+        "single_bid": null,
+        "fill_rate": 85.05,
+        "n": 165,
+        "no_competition": 5.37,
+        "contracts": 205,
+        "name": "Saint-Barthélemy",
+        "code": "977",
+        "reason": "moins de 300 marchés dont le nombre d'offres est connu"
+      },
+      {
+        "single_bid": null,
+        "fill_rate": 99.14,
+        "n": 115,
+        "no_competition": 14.71,
+        "contracts": 136,
+        "name": "Saint-Martin",
+        "code": "978",
+        "reason": "moins de 300 marchés dont le nombre d'offres est connu"
+      },
+      {
+        "single_bid": null,
+        "fill_rate": 100.0,
+        "n": 1,
+        "no_competition": 0.0,
+        "contracts": 1,
+        "name": "Wallis-et-Futuna",
+        "code": "986",
+        "reason": "moins de 300 marchés dont le nombre d'offres est connu"
+      },
+      {
+        "single_bid": null,
+        "fill_rate": 100.0,
+        "n": 28,
+        "no_competition": 3.45,
+        "contracts": 29,
+        "name": "Polynésie française",
+        "code": "987",
+        "reason": "moins de 300 marchés dont le nombre d'offres est connu"
+      },
+      {
+        "single_bid": null,
+        "fill_rate": 100.0,
+        "n": 26,
+        "no_competition": 0.0,
+        "contracts": 26,
+        "name": "Nouvelle-Calédonie",
+        "code": "988",
+        "reason": "moins de 300 marchés dont le nombre d'offres est connu"
+      },
+      {
+        "single_bid": 15.78,
+        "fill_rate": 97.4,
+        "n": 1610,
+        "no_competition": 16.77,
+        "contracts": 1986,
+        "name": "Département non renseigné",
+        "code": null
+      }
+    ]
+  },
+  "coverage": {
+    "rows": 3400907,
+    "uids": 1900596
+  }
+}

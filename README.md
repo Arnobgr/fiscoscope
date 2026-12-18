@@ -37,6 +37,7 @@ No institutional backing. The code and the methodology are in this repo.
 | Deficit by Sub-sector | Balance of central government, local government and social security, in % of GDP and € bn |
 | Tax Burden | Taxes and social contributions as % of GDP since 1965 (OECD definition), vs. peers and the OECD average |
 | Planned vs. Actual Deficit | The deficit the government planned for a year in its EDP notification to Eurostat (April, else October) against the first outturn, in points of GDP, since 2008 |
+| Competition in Public Procurement | Share of public contracts that drew a single bid (excluding contracts awarded without competition) and share awarded without advertising or competition, since 2024, by buyer category and département, with the bid-count fill rate (DECP, consolidated by an independent project) |
 | Debt Service Burden | Interest paid on public debt as % of government revenue |
 | Social Protection / Investment Ratio | Total social protection spending (COFOG GF10 — pensions, unemployment, family, etc.) vs. gross fixed capital formation, as a multiple |
 | Economic Affairs, Environment & Housing Share | Share of expenditure on COFOG GF04–GF06 (economic affairs, environmental protection, housing & community amenities) |
@@ -121,7 +122,7 @@ Requirements: Python 3.11+. No secrets needed because all data sources are publi
 
 | Mode | What it runs | Cadence |
 |---|---|---|
-| `--mode monthly` | Budget execution, Urssaf, France Travail | 1st of each month |
+| `--mode monthly` | Budget execution, Urssaf, France Travail, DECP public contracts | 1st of each month |
 | `--mode annual` | INSEE, Eurostat (incl. EDP notification tables), OECD, GTED, PLRG, State performance indicators, OFGL local finances, structural KPIs | 1st February, June and November (June and November follow Eurostat's April and October updates) |
 | `--mode full` | Both | Initial setup or manual refresh |
 

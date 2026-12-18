@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { adaptStandard, adaptSustainability, perCapitaView, withPerCapita } from "./adapters";
+import { adaptProcurement, adaptStandard, adaptSustainability, perCapitaView, withPerCapita } from "./adapters";
+import procurement from "../fixtures/kpi_procurement_competition.json";
+import type { ProcurementKpi } from "./types";
 import overhead from "../fixtures/kpi_overhead_rate.json";
 import sustainability from "../fixtures/kpi_sustainability.json";
 import debtService from "../fixtures/kpi_debt_service.json";
@@ -188,5 +190,26 @@ describe("localBlocks", () => {
     expect(debt.title).toBe("Encours de dette, en euros 2025 par habitant");
     expect(debt.unit).toBe("eur_hab");
     expect(debt.series[0]).toMatchObject({ label: "Gironde", points: [{ x: 2022, y: 700 }, { x: 2023, y: 720 }] });
+  });
+});
+
+describe("adaptProcurement (roadmap 5.1)", () => {
+  const v = adaptProcurement(procurement as unknown as ProcurementKpi, { ...base, slug: "procurement_competition", polarity: "neutral" });
+  it("keeps the current year off the main line, the card and the headline", () => {
+    const provisional = procurement.france.filter((p) => (p as { provisional?: boolean }).provisional).map((p) => p.year);
+    expect(provisional.length).toBe(1);
+    expect(v.series[0].points.map((p) => p.x)).not.toContain(provisional[0]);
+    expect(v.series[1]).toMatchObject({ id: "provisional", label: expect.stringMatching(/données incomplètes/) });
+    expect(v.series[1].points.filter((p) => p.y != null).map((p) => p.x)).toEqual(provisional);
+    expect(v.latest?.year).toBeLessThan(provisional[0]);
+  });
+  it("shows the fill rate next to the headline and in the tooltip", () => {
+    expect(v.context).toMatch(/^Nombre d’offres connu pour .+ des marchés en \d{4}\.$/);
+    expect(v.series[0].points[0].note).toMatch(/nombre d’offres connu pour/);
+  });
+  it("marks the April 2026 threshold change and heads each table with France", () => {
+    expect(v.secondary?.breaks?.[0]).toEqual({ x: 2026, label: "avril 2026 : seuil relevé" });
+    expect(v.tables?.map((t) => t.rows[0][0])).toEqual(["France entière", "France entière"]);
+    expect(v.tables?.[1].rows.some((r) => r[1] === "—")).toBe(true);
   });
 });

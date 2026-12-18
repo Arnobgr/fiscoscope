@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine,
 } from "recharts";
 import type { KpiView, ViewSeries } from "../data/types";
 import { fmtValue, fmtAxis } from "../data/format";
@@ -23,6 +23,7 @@ function merge(seriesList: ViewSeries[]): Record<string, number | string | null>
     for (const p of s.points) {
       const row = byX.get(p.x) ?? { x: p.x };
       row[s.id] = p.y;
+      if (p.note) row[`${s.id}__note`] = p.note;
       byX.set(p.x, row);
     }
   }
@@ -58,7 +59,14 @@ export function TimeSeriesChart({ view }: { view: KpiView }) {
           <CartesianGrid strokeDasharray="3 3" stroke="#E7E2D6" />
           <XAxis dataKey="x" />
           <YAxis width={64} tickFormatter={(v: number) => fmtAxis(v, view.unit)} />
-          <Tooltip formatter={(v) => fmtValue(Number(v), view.unit)} />
+          <Tooltip formatter={(v, _name, item) => {
+            const note = item.payload?.[`${String(item.dataKey)}__note`];
+            return note ? `${fmtValue(Number(v), view.unit)} (${note})` : fmtValue(Number(v), view.unit);
+          }} />
+          {view.breaks?.map((b) => (
+            <ReferenceLine key={b.x} x={b.x} stroke="#8A8576" strokeDasharray="4 4"
+              label={{ value: b.label, position: "insideTopRight", fill: "#4A4740", fontSize: 12 }} />
+          ))}
           <Legend />
           {active.map((s) => {
             // A series with gaps (null values) keeps them visible and shows its

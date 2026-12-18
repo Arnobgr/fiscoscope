@@ -26,6 +26,16 @@ export interface ForecastErrorsKpi extends StdSeriesKpi {
   outturn: RawPoint[];
   missing_plans: number[];
 }
+// Roadmap 5.1: single-bid share (excl. no-competition procedures) per year, its
+// fill rate and sample; the current year is `provisional` (never the headline).
+export interface ProcurementPoint extends RawPoint { fill_rate?: number | null; n: number; provisional?: boolean }
+export interface ProcurementRates { single_bid: number | null; fill_rate: number | null; n: number; no_competition: number | null; contracts: number }
+export interface ProcurementKpi extends StdSeriesKpi {
+  france: ProcurementPoint[];
+  secondary: { no_competition: ProcurementPoint[]; break: { year: number; month: number; note: string } };
+  by_category: { year: number; rows: (ProcurementRates & { label: string })[] };
+  by_departement: { year: number; min_known: number; rows: (ProcurementRates & { code: string | null; name: string; reason?: string })[] };
+}
 export interface SustainabilityKpi extends StdSeriesKpi {
   debt: { france: RawPoint[] };
   debt_holders?: { france: { non_residents: RawPoint[]; central_bank: RawPoint[]; other_residents: RawPoint[] } };
@@ -106,9 +116,12 @@ export interface LocalFinancesKpi {
 import type { Polarity } from "./format";
 export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";
 export type XKind = "year" | "month";
-export interface ViewPoint { x: number | string; y: number | null; projection?: boolean } // null: a gap in the line
+export interface ViewPoint { x: number | string; y: number | null; projection?: boolean; note?: string } // null: a gap in the line; note: shown in the tooltip
 export interface ViewSeries { id: string; label: string; role: "france" | "oecd" | "peer" | "secondary"; points: ViewPoint[] }
-export interface SecondaryBlock { title: string; unit: Unit; series: ViewSeries[]; comparison?: ViewSeries; peers?: ViewSeries[]; note?: string }
+export interface Break { x: number; label: string }  // a vertical marker on a chart (e.g. a legal threshold change)
+export interface SecondaryBlock { title: string; unit: Unit; series: ViewSeries[]; comparison?: ViewSeries; peers?: ViewSeries[]; note?: string; breaks?: Break[] }
+// A plain table of pre-formatted cells; each row's first cell is its header.
+export interface TableBlock { title: string; note?: string; columns: string[]; rows: string[][] }
 // Replaces the ratio charts when the reader picks "€ par habitant": France only.
 export interface PerCapitaView {
   label: string;        // toggle label, e.g. "€ par habitant (euros 2025)"
@@ -132,6 +145,8 @@ export interface KpiView {
   panels?: SecondaryBlock[];   // further detail charts below the secondary one (e.g. debt holders)
   drilldown?: { to: string; label: string }; // link to a dedicated detail page (e.g. performance indicators)
   perCapita?: PerCapitaView;   // alternative "€ par habitant" view of the page (roadmap 2.1)
+  tables?: TableBlock[];       // tables below the charts (e.g. procurement by buyer category, roadmap 5.1)
+  breaks?: Break[];            // markers on the chart drawing this view
   latest?: LatestStat;
   context?: string;            // one fact about the latest value, worded from ContextFacts (roadmap 2.4)
   source: string;              // from JSON (empty for monthly)

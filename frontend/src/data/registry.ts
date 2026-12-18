@@ -3,6 +3,7 @@ import type { Polarity } from "./format";
 import {
   type AdaptBase, adaptStandard, adaptSustainability, adaptOutcomes,
   adaptTaxExpenditure, adaptMonthly, adaptPensions, adaptDeficitSubsector, adaptPerformance, adaptForecastErrors,
+  adaptProcurement,
   withPerCapita,
 } from "./adapters";
 
@@ -35,6 +36,8 @@ export const REGISTRY: Entry[] = [
     "Part des personnes employées par les administrations publiques (État, collectivités locales, hôpitaux publics, sécurité sociale) dans l’emploi total, selon l’OCDE. Les niveaux se comparent avec prudence : un même service (santé, éducation, transports…) peut être assuré par des agents publics dans un pays et par des entreprises ou des associations financées sur fonds publics dans un autre.", adaptStandard),
   e("wage_ratio", "efficacite", "percent", "higher_bad", "Masse salariale public / privé",
     "Masse salariale publique rapportée à la masse salariale privée : mesure le poids relatif de l’emploi public dans la rémunération du pays.", adaptStandard),
+  e("procurement_competition", "efficacite", "percent", "neutral", "Concurrence dans la commande publique",
+    "Part des marchés publics pour lesquels l’acheteur n’a reçu qu’une seule offre. Les marchés passés sans publicité ni mise en concurrence, permis sous certains seuils et dans des cas prévus par la loi, sont comptés à part : ils n’ont souvent qu’une offre par construction. Une seule offre n’est pas une irrégularité : elle peut tenir à un marché étroit, à un petit lot ou à l’éloignement. Les données sont celles que les acheteurs publient (données essentielles de la commande publique), consolidées par un projet indépendant : elles ne couvrent pas tous les marchés, et le nombre d’offres n’est connu que pour une partie d’entre eux. La série commence en 2024 ; une année reste incomplète jusqu’au 30 juin suivant et n’apparaît d’ici là que sur le graphique.", adaptProcurement),
   e("tax_burden", "soutenabilite", "percent", "neutral", "Impôts et cotisations (% du PIB)",
     "Ensemble des impôts et cotisations sociales perçus par les administrations publiques, en % du PIB, selon la définition harmonisée de l’OCDE (Revenue Statistics), qui permet de comparer les pays sur la même base depuis 1965. Ce taux diffère légèrement du « taux de prélèvements obligatoires » publié par l’INSEE et de celui d’Eurostat, dont les périmètres ne sont pas tout à fait les mêmes.",
     withPerCapita(adaptStandard, "% du PIB", [{ title: "Impôts et cotisations par habitant", lines: [["france", "France"]] }])),

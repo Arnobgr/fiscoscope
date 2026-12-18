@@ -3,8 +3,8 @@ import { REGISTRY, THEMES, bySlug, buildView } from "./registry";
 import overhead from "../fixtures/kpi_overhead_rate.json";
 
 describe("registry", () => {
-  it("has all 17 KPIs across 3 themes", () => {
-    expect(REGISTRY.length).toBe(17);
+  it("has all 18 KPIs across 3 themes", () => {
+    expect(REGISTRY.length).toBe(18);
     expect(THEMES.length).toBe(3);
   });
   it("every entry maps slug → apiId with kpi_ prefix and has French copy", () => {

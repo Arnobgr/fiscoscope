@@ -18,6 +18,7 @@ export function Methodology() {
         <li><strong>GTED</strong> — Global Tax Expenditures Database (CC-BY-4.0), pour les dépenses fiscales.</li>
         <li><strong>Urssaf</strong> — masse salariale du secteur privé (open.urssaf.fr), pour le ratio masse salariale public / privé.</li>
         <li><strong>Ministère de l’Économie et des Finances</strong> — situation mensuelle du budget de l’État (data.economie.gouv.fr), pour l’exécution budgétaire mensuelle ; indicateurs de performance des programmes du budget de l’État (cibles et résultats publiés dans les rapports annuels de performance, et part des cibles atteintes depuis 2007), pour les cibles de performance.</li>
+        <li><strong>DECP consolidées</strong> — données essentielles de la commande publique, publiées par chaque acheteur et consolidées par un projet indépendant de Colin Maudry (data.gouv.fr, Licence Ouverte 2.0 ; code : github.com/ColinMaudry/decp-processing), pour la concurrence dans la commande publique. La consolidation, le dédoublonnage et les catégories d’acheteurs sont son œuvre, pas celle de l’administration.</li>
         <li><strong>OFGL</strong> — Observatoire des finances et de la gestion publique locales (data.ofgl.fr, Licence Ouverte), comptes consolidés des départements et des régions, pour les finances locales.</li>
       </ul>
       <h2>Limites</h2>

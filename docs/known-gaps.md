@@ -60,6 +60,15 @@ needed series for several, and three KPIs are France-only by construction.
 | Mayotte per-head values move in steps | OFGL's `ptot` for Mayotte stays flat for years (2013–2017, 2018 onward) | Upstream population update |
 | No comparison between territories | Owner decision 2026-11-29 | Roadmap L.1–L.3 |
 
+### F. Competition in public procurement (roadmap 5.1) — source limits
+
+| Limit | Why | Unblock path |
+|-------|-----|--------------|
+| Series starts in 2024 | `offresRecues` is filled for < 27 % of contracts before 2024 (roadmap 9.3) | None |
+| Past years move between downloads | Sources are added and backfilled in the consolidation | None: stated in the methodology |
+| Buyer category null for ~21 %; `État` likely undercounted | The consolidation's enrichment (roadmap 9.2) | Derive categories from SIRENE (later improvement, 9.5.10) |
+| No EU comparison | Would need TED / Single Market Scoreboard data, above EU thresholds only | Verify those sources |
+
 ### E. Planned vs actual deficit (roadmap 3.2) — source limits
 
 | Limit | Why | Unblock path |

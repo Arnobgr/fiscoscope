@@ -1051,3 +1051,43 @@ section below, then commit.
       and the fixture) → `/api/kpi/kpi_forecast_errors` checked; `main`
       had been pushed first, so the card was briefly unavailable. Single
       steps do not update `meta.json`; the 1 February annual run will.
+- **Session N (2026-12-18) — roadmap 5.1 (competition in public
+  procurement).** Brief and decisions: roadmap Part 9 (9.5).
+    - **Fetcher** (`fetchers/decp.py`): resolves `decp.parquet` from the
+      data.gouv.fr dataset API by title, streams it to a temp file
+      (deleted in a `finally`), aggregates with DuckDB
+      (`memory_limit='512MB'`, `threads=2`) and saves counts, not rates,
+      per year × scope (France, buyer category, département; null kept)
+      as `decp_aggregates`. One `GROUPING SETS` query over one row per
+      `uid` (initial award, `min()` of each column across holder rows).
+      **Filtering on `dateNotification` before the `GROUP BY uid`** cut
+      the peak from ~610 MB to ~425 MB RSS (whole step, incl. the
+      `count(DISTINCT uid)`), same counts; 0.7 s on the Mac, 7 s with the
+      download. The consolidation carries `acheteur_departement_nom`, so
+      no département name table is needed.
+    - **Definitions as built:** bid count unknown when null, 0, 99 or
+      > 200; no competition = `procedure ILIKE '%sans publicit%'`; a null
+      procedure counts as competitive (2024: 21.9 % single bid, the brief's
+      query gave 22.0 % because it dropped those rows). 2025: 20.48 %
+      (fill 84.9 %, n = 219,340); no competition 6.5 %; 101 of 108
+      département rows reach 300 known bid counts.
+    - **Provisional years:** year N is `provisional` while the fetch date
+      is ≤ 30 June N+1 (owner, 2026-12-18, on top of 9.5.3 C): the
+      5 January 2027 run keeps 2025 as the headline and draws 2026 and
+      2027 as hollow points. The date comes from the raw's `fetched_on`,
+      so the processor stays deterministic.
+    - **Frontend.** `adaptProcurement`: main line = complete years (also
+      the card's sparkline), a `provisional` series of lone hollow points;
+      fill rate in the context sentence and in the chart tooltip (new
+      `ViewPoint.note`); second chart = no-competition share with a
+      `ReferenceLine` break marker ("avril 2026 : seuil relevé", new
+      `breaks` field) and the decree in the note; category and
+      département tables (new `TableBlock`, `perf-table` styles) headed
+      by "France entière", `—` under the minimum sample. 18 KPI cards.
+      Tests: backend `test_procurement.py` (tiny parquet built with DuckDB
+      in the test); frontend adapter test and counts. Lint unchanged at
+      11 pre-existing errors.
+    - **Not deployed** (owner: commit only); steps in roadmap 9.9. Still
+      open from the brief: law n° 2026-403 (works threshold) not checked
+      on Légifrance; where State buyers sit among the categories not
+      checked.

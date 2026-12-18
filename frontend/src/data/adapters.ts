@@ -1,10 +1,11 @@
 import type {
   KpiView, ViewSeries, Unit, RawPoint, StdSeriesKpi, SustainabilityKpi,
   OutcomesKpi, TaxExpenditureKpi, MonthlyKpi, PensionsKpi, DeficitSubsectorKpi, ForecastErrorsKpi,
+  ProcurementKpi, ProcurementPoint, ProcurementRates,
   PerformanceKpi, PerfStatus, PerCapitaRaw, PerCapitaView, SecondaryBlock,
   LocalFinancesKpi, LocalEntity,
 } from "./types";
-import { type Polarity, fmtContext } from "./format";
+import { type Polarity, fmtContext, fmtNumber, fmtPercent } from "./format";
 
 export interface AdaptBase { slug: string; title: string; explainer: string; unit: Unit; polarity: Polarity }
 
@@ -183,6 +184,64 @@ export function adaptForecastErrors(raw: ForecastErrorsKpi, b: AdaptBase): KpiVi
       series: [line(years, "planned", "Prévu", "france", raw.planned), line(years, "outturn", "Constaté", "secondary", raw.outturn)],
     },
     latest: latestFrom(raw.france, "pp", raw.latest ?? undefined),
+    ...meta(raw),
+  };
+}
+
+// Roadmap 5.1. Complete years form the main line (and the card's sparkline);
+// provisional years (until 30 June N+1) are hollow points, never the headline (9.5.3 C).
+function withProvisional(rows: ProcurementPoint[], id: string, label: string, note?: (r: ProcurementPoint) => string | undefined): ViewSeries[] {
+  const point = (r: ProcurementPoint) => ({ x: r.year, y: r.value, note: note?.(r) });
+  const current = rows.filter((r) => r.provisional);
+  return [
+    { id, label, role: "france", points: rows.filter((r) => !r.provisional).map(point) },
+    ...(current.length ? [{
+      id: "provisional", label: `${current.map((r) => r.year).join(" et ")} : données incomplètes, marchés en cours de publication`,
+      role: "france" as const, points: rows.map((r) => (r.provisional ? point(r) : { x: r.year, y: null })),
+    }] : []),
+  ];
+}
+export function adaptProcurement(raw: ProcurementKpi, b: AdaptBase): KpiView {
+  const filled = (fill?: number | null) => (fill != null ? `nombre d’offres connu pour ${fmtPercent(fill)} des marchés` : undefined);
+  const pct = (v: number | null) => (v != null ? fmtPercent(v) : "—");
+  const headline = raw.france.find((p) => p.year === raw.latest?.year);
+  const fill = filled(headline?.fill_rate);
+  const brk = raw.secondary.break;
+  const columns = ["Une seule offre", "Nombre d’offres connu", "Marchés avec nombre d’offres connu", "Sans publicité ni mise en concurrence"];
+  const cells = (r: ProcurementRates) => [pct(r.single_bid), pct(r.fill_rate), fmtNumber(r.n), pct(r.no_competition)];
+  // The national value of the tables' year heads both tables, as reference (9.5.5).
+  const ref = raw.france.find((p) => p.year === raw.by_category.year);
+  const refNoComp = raw.secondary.no_competition.find((p) => p.year === raw.by_category.year);
+  const reference = ref && refNoComp
+    ? [["France entière", pct(ref.value), pct(ref.fill_rate ?? null), fmtNumber(ref.n), pct(refNoComp.value)]] : [];
+  const dep = raw.by_departement;
+  return {
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    unit: "percent", xKind: "year",
+    series: withProvisional(raw.france, "france", "Une seule offre reçue", (r) => filled(r.fill_rate)),
+    secondary: {
+      title: "Marchés passés sans publicité ni mise en concurrence (% des marchés)", unit: "percent",
+      note: brk.note,
+      breaks: [{ x: brk.year, label: `${new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(new Date(brk.year, brk.month - 1))} ${brk.year} : seuil relevé` }],
+      series: withProvisional(raw.secondary.no_competition, "no_competition", "Sans publicité ni mise en concurrence"),
+    },
+    tables: [
+      {
+        title: `Par catégorie d’acheteur, ${raw.by_category.year}`,
+        note: "Catégories établies par la consolidation ; « Catégorie non renseignée » regroupe les acheteurs qu’elle n’a pas classés.",
+        columns: ["Catégorie", ...columns],
+        rows: [...reference, ...raw.by_category.rows.map((r) => [r.label, ...cells(r)])],
+      },
+      {
+        title: `Par département de l’acheteur, ${dep.year}`,
+        note: `— : moins de ${fmtNumber(dep.min_known)} marchés dont le nombre d’offres est connu. Lieu de l’acheteur, pas du marché.`,
+        columns: ["Département", ...columns],
+        rows: [...reference, ...dep.rows.map((r) => [r.code ? `${r.code} ${r.name}` : r.name, ...cells(r)])],
+      },
+    ],
+    latest: latestFrom(raw.france, "percent", raw.latest),
+    context: [fmtContext(raw.context, "percent"), fill && `${fill[0].toUpperCase()}${fill.slice(1)} en ${headline!.year}.`]
+      .filter(Boolean).join(" ") || undefined,
     ...meta(raw),
   };
 }

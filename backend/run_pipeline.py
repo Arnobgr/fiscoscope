@@ -1,7 +1,8 @@
 """Fiscoscope pipeline entry point — see PRD §6.
 
 Modes:
-  monthly  — budget execution + Urssaf + France Travail, then the monthly KPI.
+  monthly  — budget execution + Urssaf + France Travail, then the monthly KPI;
+             DECP public contracts, then the procurement competition KPI.
   annual   — INSEE idBank resolver, all INSEE/OECD/PLRG fetches, then every
              annual KPI processor.
   full     — annual then monthly. Used for initial setup.
@@ -35,6 +36,7 @@ from fetchers.eurostat import (
     fetch_eurostat_expenditure,
     fetch_eurostat_main,
 )
+from fetchers.decp import fetch_decp
 from fetchers.edp import fetch_edp
 from fetchers.ofgl import fetch_ofgl
 from fetchers.performance import fetch_performance
@@ -61,6 +63,7 @@ from processors.kpi_overhead import compute_admin_overhead, compute_overhead_rat
 from processors.kpi_debt_service import compute_debt_service
 from processors.kpi_forecasts import compute_forecast_errors
 from processors.kpi_performance import compute_performance
+from processors.kpi_procurement import compute_procurement_competition
 from processors.kpi_public_employment import compute_public_employment
 from processors.kpi_sustainability import (
     compute_deficit_subsector,
@@ -143,6 +146,8 @@ def run_monthly(sources: dict) -> None:
     _run_step("kpi_wage_ratio", compute_wage_ratio, sources)
     _run_step("france_travail", fetch_france_travail_allocataires, sources)
     _run_step("kpi_monthly_execution", compute_monthly_execution, sources)
+    _run_step("decp", fetch_decp, sources)
+    _run_step("kpi_procurement_competition", compute_procurement_competition, sources)
 
 
 def run_annual(sources: dict) -> None:
