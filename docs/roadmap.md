@@ -13,8 +13,10 @@ départements and régions, page "Finances locales", Session L) are done
 and live since 2026-11-29. Communes (4.4–4.5, Part 7.8) are postponed
 (owner, 2026-11-29). 3.2 (forecasts vs outturn, Part 8, Session M) is
 built (2026-12-15): 17 KPIs. 5.1 (competition in public procurement,
-Part 9, Session N) is done and live since 2026-12-18: 18 KPIs. **The next
-item is communes** (4.4–4.5, Part 7.8).
+Part 9, Session N) is done and live since 2026-12-18: 18 KPIs. Communes
+are postponed again (owner, 2026-12-18: too hard data-wise for now). **The
+next items, easiest first, are 2.2, 5.2, 2.5 and 2.3** (Part 3); 6.1 (CSV
+download) is a nice-to-have, kept for the very end.
 
 **Start here (new session).**
 1. Read this file top to bottom, then `known-gaps.md`. No other context is
@@ -23,8 +25,8 @@ item is communes** (4.4–4.5, Part 7.8).
    performance datasets), Part 6 the decisions behind 2.4 (context
    sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
    the postponed communes).
-2. Take the next unchecked item from Part 3 (today: communes, brief:
-   Part 7.8; re-run 7.9 first).
+2. Take the next unchecked item from Part 3 (today: 2.2, "Où vont
+   1 000 €"; no brief yet: write one in the format of Parts 8–9 first).
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
    Part 5.8 for the performance datasets; Part 8.8 for EDP; Part 9.8
    for 5.1): dataset
@@ -418,9 +420,31 @@ reason and the data needed are kept here so it can be picked up later.
 6. ~~**3.2** (forecasts vs outturn, brief: Part 8)~~ ✅ 2026-12-15, Session M.
    ~~**5.1** (competition in public procurement, brief: Part 9)~~ ✅
    2026-12-18, Session N.
-7. ▶ **NEXT — Communes** (4.4 → 4.5, brief: Part 7.8) — postponed by the owner on
-   2026-11-29 until after 3.2 and 5.1.
-8. The rest of Phases 2, 5 and 6.
+7. The owner's priorities (2026-12-18), easiest first. Each needs a brief
+   (format of Parts 8–9) and the owner's decisions before building.
+   1. ▶ **NEXT — 2.2** ("Où vont 1 000 € de dépense publique", S–M). Eurostat S1 is
+      already fetched, but only at COFOG level 1 (`GF01`–`GF10`) plus
+      `GF1002`: level 2 means extending `fetchers/eurostat.py`. New page.
+   2. **5.2** (procurement buyer drill-down, S–M). DECP is already fetched
+      (5.1); the aggregate gains a per-buyer count. The work is in the
+      decisions: naming buyers sits against principle 2 (no rankings, no
+      named buyers in 5.1), so the minimum sample, ordering and wording
+      come first.
+   3. **2.5** (debt interest vs the largest missions' credits, M). Needs
+      S15, whose latest vintage was PLF 2025 on 2026-10-26 (re-check
+      whether 2026 credits are out), and the planned interest from S8.
+   4. **2.3** ("Mes impôts", L). OpenFisca pinned in the pipeline,
+      archetype households; reuses 2.2's breakdown of spending by
+      function, so it comes after 2.2.
+8. **Communes** (4.4 → 4.5, brief: Part 7.8) — postponed by the owner on
+   2026-11-29, and again on 2026-12-18 (hard data problem); re-run 7.9
+   before starting.
+9. The rest of Phases 2, 5 and 6.
+10. **6.1** (CSV download for every chart, S) — a nice-to-have, kept for
+    the very end (owner, 2026-12-18). Frontend only: every chart already
+    has its data in the page. Permalinks mostly exist (`/kpi/<slug>`,
+    `?vue=habitant`, the territory picker on "Finances locales"): check
+    what is missing.
 
 Phases group work by theme; this list sets the order. Phase 2 cannot be done in
 one block yet: 2.5 needs S8 (the source of 3.2) and S15 (latest vintage PLF
