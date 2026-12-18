@@ -234,7 +234,7 @@ export function adaptProcurement(raw: ProcurementKpi, b: AdaptBase): KpiView {
       },
       {
         title: `Par département de l’acheteur, ${dep.year}`,
-        note: `— : moins de ${fmtNumber(dep.min_known)} marchés dont le nombre d’offres est connu. Lieu de l’acheteur, pas du marché.`,
+        note: `— : moins de ${fmtNumber(dep.min_known)} marchés dont le nombre d’offres est connu, trop peu pour une part. Lieu de l’acheteur, pas du marché.`,
         columns: ["Département", ...columns],
         rows: [...reference, ...dep.rows.map((r) => [r.code ? `${r.code} ${r.name}` : r.name, ...cells(r)])],
       },

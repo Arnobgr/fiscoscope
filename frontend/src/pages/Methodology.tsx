@@ -67,7 +67,8 @@ export function Methodology() {
         comparés, l’année la plus récente où tous ont une valeur (les moyennes ne comptent pas comme
         un pays) ; sinon, l’évolution sur dix ans. Les prévisions sont exclues. Les révisions des
         années passées par l’INSEE ou Eurostat peuvent changer la phrase. Les cibles de performance
-        (liste d’indicateurs différente chaque année) et l’exécution mensuelle n’en ont pas.
+        (liste d’indicateurs différente chaque année) et l’exécution mensuelle n’en ont pas. Pour la
+        commande publique, la phrase donne la part des marchés dont le nombre d’offres est connu.
       </p>
     </article>
   );

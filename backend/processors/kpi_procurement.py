@@ -13,6 +13,7 @@ framework ceilings).
 
 import json
 import logging
+import unicodedata
 
 from processors import build_context, build_latest, latest_raw, now_iso, write_output
 
@@ -70,7 +71,8 @@ def compute_procurement_competition() -> dict:
         return [{"key": c["key"], **_rates(c), **({"name": c["name"]} if "name" in c else {})}
                 for c in counts if c["scope"] == scope and c["year"] == year]
 
-    categories = sorted(rows("category"), key=lambda r: (r["key"] is None, r["key"] or ""))
+    categories = sorted(rows("category"), key=lambda r: (  # accents ignored: "État" after "EPIC"
+        r["key"] is None, unicodedata.normalize("NFD", r["key"] or "")))
     for r in categories:
         r["label"] = r.pop("key") or NO_CATEGORY
     departements = sorted(rows("departement"), key=lambda r: (r["key"] is None, r["key"] or ""))
@@ -78,7 +80,7 @@ def compute_procurement_competition() -> dict:
         r["code"] = r.pop("key")
         r["name"] = r["name"] or NO_DEPARTEMENT
         if r["n"] < MIN_KNOWN:
-            r["single_bid"] = None
+            r["single_bid"] = r["fill_rate"] = r["no_competition"] = None
             r["reason"] = f"moins de {MIN_KNOWN} marchés dont le nombre d'offres est connu"
 
     payload = {
@@ -129,7 +131,6 @@ def compute_procurement_competition() -> dict:
         "secondary": {"no_competition": no_comp, "break": THRESHOLD_BREAK},
         "by_category": {"year": year, "rows": categories},
         "by_departement": {"year": year, "min_known": MIN_KNOWN, "rows": departements},
-        "coverage": {"rows": raw["rows"], "uids": raw["uids"]},
     }
     write_output("kpi_procurement_competition.json", payload)
     return payload

@@ -5,7 +5,7 @@
   "unit": "percent",
   "source": "Données essentielles de la commande publique (DECP), publiées par chaque acheteur et consolidées par un projet indépendant de Colin Maudry (github.com/ColinMaudry/decp-processing), data.gouv.fr, Licence Ouverte 2.0 — fichier du 2026-12-18",
   "methodology": "Chaque acheteur public doit publier les données essentielles des marchés qu'il attribue, dont la procédure suivie et le nombre d'offres reçues. Un marché = un identifiant (uid), lu dans son attribution initiale : les modifications ultérieures ne changent ni la procédure ni le nombre d'offres. Année = année de notification. Le nombre d'offres est tenu pour inconnu lorsqu'il est absent, égal à 0, à 99 (valeur de remplissage) ou supérieur à 200. Part « une seule offre » = marchés ayant reçu une offre ÷ marchés dont le nombre d'offres est connu, hors marchés passés sans publicité ni mise en concurrence (qui n'ont souvent qu'une offre par construction) ; le taux de renseignement du nombre d'offres est donné à côté de chaque part. Les accords-cadres sont inclus. La série commence en 2024 : avant, le nombre d'offres est trop rarement renseigné. Les marchés sont publiés avec plusieurs mois de retard : une année reste provisoire jusqu'au 30 juin de l'année suivante. Elle figure sur le graphique à titre indicatif, mais la valeur mise en avant et les tableaux portent sur la dernière année complète. La consolidation, le dédoublonnage et les catégories d'acheteurs sont l'œuvre d'un projet indépendant ; les acheteurs qui ne publient pas manquent, et des sources sont ajoutées après coup, si bien que les parts des années passées changent d'un téléchargement à l'autre. Le taux de renseignement varie selon la source (environ 65 % pour le flux du ministère, le plus important) : une part ne reflète que les marchés dont le nombre d'offres est connu. Une seule offre ne signifie pas une irrégularité : elle peut tenir à un marché étroit, à un petit lot ou à l'éloignement. Le marché sans publicité ni mise en concurrence est une procédure permise sous certains seuils et dans des cas prévus par la loi. Aucun montant n'est additionné : le champ montant contient les plafonds des accords-cadres. Depuis le 1er avril 2026 (décret n° 2025-1386 du 29 décembre 2025), les fournitures et services peuvent être achetés sans publicité ni mise en concurrence jusqu'à 60 000 € HT, contre 40 000 € auparavant : la part de 2026 n'est pas comparable à celle de 2025.",
-  "last_updated": "2026-12-18T11:57:43Z",
+  "last_updated": "2026-12-18T12:03:53Z",
   "france": [
     {
       "year": 2024,
@@ -94,6 +94,22 @@
         "label": "EPIC"
       },
       {
+        "single_bid": 15.42,
+        "fill_rate": 72.82,
+        "n": 11354,
+        "no_competition": 11.16,
+        "contracts": 17550,
+        "label": "Établissement hospitalier"
+      },
+      {
+        "single_bid": 22.84,
+        "fill_rate": 99.75,
+        "n": 6406,
+        "no_competition": 8.14,
+        "contracts": 6991,
+        "label": "État"
+      },
+      {
         "single_bid": 20.48,
         "fill_rate": 84.6,
         "n": 37785,
@@ -116,22 +132,6 @@
         "no_competition": 3.55,
         "contracts": 11648,
         "label": "Syndicat mixte"
-      },
-      {
-        "single_bid": 15.42,
-        "fill_rate": 72.82,
-        "n": 11354,
-        "no_competition": 11.16,
-        "contracts": 17550,
-        "label": "Établissement hospitalier"
-      },
-      {
-        "single_bid": 22.84,
-        "fill_rate": 99.75,
-        "n": 6406,
-        "no_competition": 8.14,
-        "contracts": 6991,
-        "label": "État"
       },
       {
         "single_bid": 20.2,
@@ -338,9 +338,9 @@
       },
       {
         "single_bid": null,
-        "fill_rate": 67.16,
+        "fill_rate": null,
         "n": 180,
-        "no_competition": 4.29,
+        "no_competition": null,
         "contracts": 280,
         "name": "Creuse",
         "code": "23",
@@ -1050,9 +1050,9 @@
       },
       {
         "single_bid": null,
-        "fill_rate": 34.48,
+        "fill_rate": null,
         "n": 20,
-        "no_competition": 3.33,
+        "no_competition": null,
         "contracts": 60,
         "name": "Saint-Pierre-et-Miquelon",
         "code": "975",
@@ -1069,9 +1069,9 @@
       },
       {
         "single_bid": null,
-        "fill_rate": 85.05,
+        "fill_rate": null,
         "n": 165,
-        "no_competition": 5.37,
+        "no_competition": null,
         "contracts": 205,
         "name": "Saint-Barthélemy",
         "code": "977",
@@ -1079,9 +1079,9 @@
       },
       {
         "single_bid": null,
-        "fill_rate": 99.14,
+        "fill_rate": null,
         "n": 115,
-        "no_competition": 14.71,
+        "no_competition": null,
         "contracts": 136,
         "name": "Saint-Martin",
         "code": "978",
@@ -1089,9 +1089,9 @@
       },
       {
         "single_bid": null,
-        "fill_rate": 100.0,
+        "fill_rate": null,
         "n": 1,
-        "no_competition": 0.0,
+        "no_competition": null,
         "contracts": 1,
         "name": "Wallis-et-Futuna",
         "code": "986",
@@ -1099,9 +1099,9 @@
       },
       {
         "single_bid": null,
-        "fill_rate": 100.0,
+        "fill_rate": null,
         "n": 28,
-        "no_competition": 3.45,
+        "no_competition": null,
         "contracts": 29,
         "name": "Polynésie française",
         "code": "987",
@@ -1109,9 +1109,9 @@
       },
       {
         "single_bid": null,
-        "fill_rate": 100.0,
+        "fill_rate": null,
         "n": 26,
-        "no_competition": 0.0,
+        "no_competition": null,
         "contracts": 26,
         "name": "Nouvelle-Calédonie",
         "code": "988",
@@ -1127,9 +1127,5 @@
         "code": null
       }
     ]
-  },
-  "coverage": {
-    "rows": 3400907,
-    "uids": 1900596
   }
 }

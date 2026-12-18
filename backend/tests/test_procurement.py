@@ -83,6 +83,7 @@ def test_processor_keeps_the_current_year_off_the_headline(decp, tmp_path, monke
     deps = {d["code"]: d for d in p["by_departement"]["rows"]}
     assert deps["75"]["single_bid"] == 0.0
     assert deps["23"]["single_bid"] is None and "300" in deps["23"]["reason"]
+    assert deps["23"]["fill_rate"] is None and deps["23"]["no_competition"] is None
     assert NO_CATEGORY in [r["label"] for r in p["by_category"]["rows"]]
 
     # Until 30 June N+1, year N stays provisional too.
