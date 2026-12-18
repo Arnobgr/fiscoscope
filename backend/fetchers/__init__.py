@@ -5,6 +5,8 @@ from datetime import date
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from config import RAW_DATA_DIR
 
@@ -46,6 +48,13 @@ def prune_raw(source: str, keep: int = RAW_KEEP) -> None:
         log.info(f"Pruned old raw file {old}")
 
 
+# Public portals time out now and then (open.urssaf.fr, 2026-12-05): retry a GET 3 times,
+# 20 s then 40 s apart, before the step fails. Honours Retry-After on 429.
+_ods = requests.Session()
+_ods.mount("https://", HTTPAdapter(max_retries=Retry(
+    total=3, backoff_factor=10, status_forcelist=[429, 500, 502, 503, 504])))
+
+
 def fetch_ods_records(base: str, dataset_id: str, page_size: int = 100) -> list:
     """
     Fetch every record from an OpenDataSoft Explore API v2.1 dataset,
@@ -56,7 +65,7 @@ def fetch_ods_records(base: str, dataset_id: str, page_size: int = 100) -> list:
     offset = 0
     while True:
         params = {"limit": page_size, "offset": offset, "timezone": "UTC"}
-        response = requests.get(url, params=params, headers=DEFAULT_HEADERS, timeout=30)
+        response = _ods.get(url, params=params, headers=DEFAULT_HEADERS, timeout=30)
         response.raise_for_status()
         data = response.json()
         records = data.get("results", [])

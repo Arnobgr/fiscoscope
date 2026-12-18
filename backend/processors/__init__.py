@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -150,7 +151,10 @@ def write_output(filename: str, payload: dict, compact: bool = False) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / filename
     layout = {"separators": (",", ":")} if compact else {"indent": 2}
-    path.write_text(json.dumps(payload, ensure_ascii=False, **layout))
+    # Write then rename: the API never reads a half-written file, and a crash keeps the old one.
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, **layout))
+    os.replace(tmp, path)
     if "france" in payload:
         log.info(f"Wrote {filename} ({len(payload['france'])} France data points)")
     else:

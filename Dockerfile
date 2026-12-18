@@ -12,9 +12,10 @@ COPY backend/ .
 EXPOSE 8000
 
 # Default command = the API. The pipeline service overrides the entrypoint.
-# --proxy-headers + --forwarded-allow-ips=127.0.0.1 let uvicorn trust nginx's
-# X-Forwarded-For so slowapi rate-limits on the real client IP. We restrict
-# to 127.0.0.1 (not "*") because the container is bound to 127.0.0.1:8077
-# on the host, so the only legitimate upstream is host nginx.
+# --proxy-headers + --forwarded-allow-ips let uvicorn trust nginx's
+# X-Forwarded-For so slowapi rate-limits on the real client IP. Host nginx
+# reaches the container through docker-proxy, so requests arrive from the
+# Docker bridge gateway (172.16.0.0/12), not 127.0.0.1. Not "*": with "*"
+# uvicorn takes the leftmost, client-supplied address.
 CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000", \
-     "--proxy-headers", "--forwarded-allow-ips=127.0.0.1"]
+     "--proxy-headers", "--forwarded-allow-ips=172.16.0.0/12"]

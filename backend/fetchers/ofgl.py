@@ -14,20 +14,13 @@ import logging
 import requests
 
 from fetchers import DEFAULT_HEADERS, save_raw
+from processors.local_finances import AGGREGATES as _PROCESSOR_AGGREGATES
 
 log = logging.getLogger(__name__)
 
 BASE = "https://data.ofgl.fr/api/explore/v2.1/catalog/datasets"
-AGGREGATES = [
-    "Encours de dette",
-    "Frais de personnel",
-    "Dépenses d'équipement",
-    "Epargne brute",
-    "Impôts et taxes",
-    "Recettes de fonctionnement",
-    "Dépenses totales",
-    "Annuité de la dette",
-]
+# OFGL aggregate names, defined once with their ids and labels in the processor.
+AGGREGATES = [name for _, name, _ in _PROCESSOR_AGGREGATES]
 # source name → (dataset id, code field, name field)
 BASES = {
     "ofgl_departements": ("ofgl-base-departements-consolidee", "dep_code", "dep_name"),

@@ -44,6 +44,8 @@ def _matches(label, keys: list[str]) -> bool:
 def _monthly_series(frame: pd.DataFrame, months: list[str], keys: list[str]) -> list[float]:
     """Cumulative value per month for rows whose label matches `keys`."""
     sel = frame[frame["label"].apply(lambda l: _matches(l, keys))]
+    if sel.empty:  # a renamed label would otherwise publish zeros
+        raise ValueError(f"Monthly execution: no row label matches {keys}")
     by_month = sel.groupby("month")["value"].sum()
     return [round(float(by_month.get(m, 0.0)), 2) for m in months]
 

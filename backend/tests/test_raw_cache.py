@@ -26,7 +26,7 @@ def test_save_raw_keeps_the_three_newest_copies(raw):
 
 def test_save_raw_leaves_other_sources_and_undated_files_alone(raw):
     others = [f"oecd_debt_holders_2026-0{m}-01.json" for m in range(1, 6)]
-    undated = ["insee_idbanks.json", "insee_idbank_mapping.csv", "insee_idbank_mapping.zip"]
+    undated = ["insee_idbanks.json", "insee_idbank_mapping.csv"]
     touch(raw, *others, *undated, *(f"oecd_debt_2026-0{m}-01.json" for m in range(1, 6)))
     save_raw("oecd_debt", [])
     for name in others + undated:

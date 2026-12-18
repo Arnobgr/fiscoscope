@@ -144,11 +144,10 @@ def latest_mapping_zip_url(html: str) -> str:
 def download_mapping(force_refresh: bool = False) -> pd.DataFrame:
     """
     Resolve the latest mapping ZIP from INSEE's metadata page, download it,
-    and extract the CSV. Cached at data/raw/insee_idbank_mapping.{zip,csv}.
+    and extract the CSV. Cached at data/raw/insee_idbank_mapping.csv (the ZIP is not kept).
     Re-downloads if cache is older than 30 days or force_refresh=True.
     """
     cache_csv = Path(RAW_DATA_DIR) / "insee_idbank_mapping.csv"
-    cache_zip = Path(RAW_DATA_DIR) / "insee_idbank_mapping.zip"
 
     if not force_refresh and cache_csv.exists():
         age_days = (pd.Timestamp.now() - pd.Timestamp(cache_csv.stat().st_mtime, unit="s")).days
@@ -163,10 +162,9 @@ def download_mapping(force_refresh: bool = False) -> pd.DataFrame:
     zip_path_url = latest_mapping_zip_url(meta.text)
     log.info(f"Downloading {zip_path_url}")
 
-    cache_zip.parent.mkdir(parents=True, exist_ok=True)
+    cache_csv.parent.mkdir(parents=True, exist_ok=True)
     resp = requests.get(zip_path_url, headers=headers, timeout=180)
     resp.raise_for_status()
-    cache_zip.write_bytes(resp.content)
 
     with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
         csv_name = next(n for n in zf.namelist() if n.endswith(".csv"))

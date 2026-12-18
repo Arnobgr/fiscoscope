@@ -1,3 +1,10 @@
+"""
+UNUSED — not called by run_pipeline.py; kept for later. It gives a count of
+indemnisés, not benefit spend, so no KPI uses it (docs/known-gaps.md §A).
+To reactivate: add `_run_step("france_travail", fetch_france_travail_allocataires,
+sources)` back to run_monthly() in run_pipeline.py.
+"""
+
 import io
 import logging
 

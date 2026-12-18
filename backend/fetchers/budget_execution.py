@@ -22,6 +22,10 @@ def fetch_monthly_execution() -> pd.DataFrame:
 
 def fetch_plrg_execution(year: int) -> pd.DataFrame:
     """
+    UNUSED — not called by run_pipeline.py; kept for later (docs/known-gaps.md §A).
+    To reactivate: add `_run_step("budget_plrg", fetch_plrg_execution, sources,
+    datetime.now().year - 1)` back to run_annual() in run_pipeline.py.
+
     Fetch the annual final budget execution (PLRG) for a given year.
 
     As of Session 7d the ODS publishes only a PDF "notice explicative" under each

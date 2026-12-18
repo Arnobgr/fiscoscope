@@ -294,7 +294,7 @@ def compute_performance() -> dict:
     }
     write_output("kpi_performance.json", payload)
     for year in detail_years:
-        # Compact: ~560 KB instead of ~1.1 MB indented, and the API does not gzip.
+        # Compact: ~560 KB on disk instead of ~1.1 MB indented.
         write_output(f"performance_detail_{year}.json", build_detail(year, by_year[year], sources[year]), compact=True)
     return payload
 

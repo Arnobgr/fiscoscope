@@ -1,34 +1,29 @@
 """Fiscoscope pipeline entry point — see PRD §6.
 
 Modes:
-  monthly  — budget execution + Urssaf + France Travail, then the monthly KPI;
+  monthly  — budget execution + Urssaf, then the monthly KPIs;
              DECP public contracts, then the procurement competition KPI.
-  annual   — INSEE idBank resolver, all INSEE/OECD/PLRG fetches, then every
+  annual   — INSEE idBank resolver, all INSEE/OECD/Eurostat fetches, then every
              annual KPI processor.
   full     — annual then monthly. Used for initial setup.
 
 Each fetcher and processor runs inside _run_step, which records its outcome
 in the meta.json sources block but never aborts the pipeline — one source
-outage should not block the others. Known gaps documented in CLAUDE.md
-(e.g. compute_tax_expenditure raising NotImplementedError) surface as
-status: skipped.
+outage should not block the others. A step that raises NotImplementedError
+(a known gap, see docs/known-gaps.md) is recorded as status: skipped.
+
+Unused fetchers, kept for later (docs/known-gaps.md §A): France Travail
+(fetchers.france_travail) and PLRG (fetchers.budget_execution.fetch_plrg_execution).
 """
-
-from pathlib import Path
-
-from dotenv import load_dotenv
-
-# Load .env (if present) before importing config, so any env-driven settings
-# (e.g. API ALLOWED_ORIGINS / RATE_LIMIT) are available during local runs.
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 import argparse
 import json
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 
 from config import OUTPUT_DATA_DIR
-from fetchers.budget_execution import fetch_monthly_execution, fetch_plrg_execution
+from fetchers.budget_execution import fetch_monthly_execution
 from fetchers.insee_bdm import fetch_all_insee_series
 from fetchers.insee_idbank_resolver import run_idbank_resolver
 from fetchers.eurostat import (
@@ -48,7 +43,6 @@ from fetchers.oecd import (
     fetch_oecd_public_employment,
     fetch_oecd_tax_revenue,
 )
-from fetchers.france_travail import fetch_france_travail_allocataires
 from fetchers.tax_expenditure import fetch_tax_expenditure
 from fetchers.urssaf import fetch_urssaf_wage_bill
 from processors.kpi_allocation import (
@@ -71,6 +65,7 @@ from processors.kpi_sustainability import (
 )
 from processors.kpi_tax_burden import compute_tax_burden
 from processors.kpi_wage_ratio import compute_wage_ratio
+from processors import write_output
 from processors.local_finances import compute_local_finances
 
 PIPELINE_VERSION = "1.0.0"
@@ -122,20 +117,24 @@ def _run_step(name: str, fn, sources: dict, *args, **kwargs) -> None:
 
 
 def write_meta(mode: str, sources: dict) -> Path:
-    """Write data/output/meta.json — see PRD §9."""
+    """Write data/output/meta.json — see PRD §9.
+
+    Steps this run did not execute keep their status from the previous meta.json,
+    so a monthly run does not erase the last annual run's statuses.
+    """
     out_dir = Path(OUTPUT_DATA_DIR)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "meta.json"
+    previous = json.loads(path.read_text()).get("sources", {}) if path.is_file() else {}
     files = sorted(p.name for p in out_dir.glob("*.json") if p.name != "meta.json")
     meta = {
         "last_run": _now(),
         "pipeline_version": PIPELINE_VERSION,
         "mode": mode,
-        "sources": sources,
+        "sources": {**previous, **sources},
         "output_files": ["meta.json", *files],
     }
-    path = out_dir / "meta.json"
-    path.write_text(json.dumps(meta, indent=2, ensure_ascii=False))
-    log.info(f"Wrote meta.json ({len(files) + 1} output files)")
+    write_output("meta.json", meta)
+    log.info(f"meta.json lists {len(files) + 1} output files")
     return path
 
 
@@ -144,7 +143,6 @@ def run_monthly(sources: dict) -> None:
     _run_step("budget_execution", fetch_monthly_execution, sources)
     _run_step("urssaf", fetch_urssaf_wage_bill, sources)
     _run_step("kpi_wage_ratio", compute_wage_ratio, sources)
-    _run_step("france_travail", fetch_france_travail_allocataires, sources)
     _run_step("kpi_monthly_execution", compute_monthly_execution, sources)
     _run_step("decp", fetch_decp, sources)
     _run_step("kpi_procurement_competition", compute_procurement_competition, sources)
@@ -164,9 +162,6 @@ def run_annual(sources: dict) -> None:
     _run_step("eurostat_exp", fetch_eurostat_expenditure, sources)
     _run_step("eurostat_main", fetch_eurostat_main, sources)
     _run_step("eurostat_debt", fetch_eurostat_debt, sources)
-    _run_step(
-        "budget_plrg", fetch_plrg_execution, sources, datetime.now().year - 1
-    )
     _run_step("tax_expenditure", fetch_tax_expenditure, sources)
     _run_step("performance", fetch_performance, sources)
     _run_step("ofgl", fetch_ofgl, sources)

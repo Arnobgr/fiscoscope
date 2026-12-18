@@ -58,3 +58,12 @@ def test_get_kpi_meta_blocked(client):
     # meta is served at /api/meta only, not via the generic KPI route.
     r = client.get("/api/kpi/meta")
     assert r.status_code == 404
+
+
+def test_large_responses_are_gzipped(client, tmp_path):
+    (tmp_path / "kpi_big.json").write_text(
+        json.dumps({"france": [{"year": y, "value": 1.5} for y in range(1900, 2000)]})
+    )
+    r = client.get("/api/kpi/kpi_big", headers={"Accept-Encoding": "gzip"})
+    assert r.headers["content-encoding"] == "gzip"
+    assert len(r.json()["france"]) == 100
