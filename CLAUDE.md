@@ -72,8 +72,8 @@ KPIs, roadmap 2.4 (2026-11-14) an automatic context sentence on 14 KPI cards —
 roadmap 4.0–4.3 (2026-11-29) a "Finances locales" page for départements and régions (OFGL) and raw-cache pruning (last 3 files per source) —
 roadmap 3.2 (2026-12-15) a planned vs actual deficit KPI from Eurostat's EDP notifications —
 roadmap 5.1 (2026-12-18) a public procurement competition KPI from the DECP consolidation —
-see `docs/roadmap.md` (next items, easiest first: 2.2, 5.2, 2.5, 2.3; communes 4.4–4.5 postponed; CSV download 6.1 last); `budget_plrg` is the only by-design
-`skipped` step. Output is served by `backend/api.py` (FastAPI; the old R2 upload
+see `docs/roadmap.md` (next items, easiest first: 2.2, 5.2, 2.5, 2.3; communes 4.4–4.5 postponed; CSV download 6.1 last); the France Travail and PLRG fetchers are kept but
+not run (`docs/known-gaps.md` §A). Output is served by `backend/api.py` (FastAPI; the old R2 upload
 was retired in Session E).
 
 **Both tiers are LIVE in production.** Claude Code sessions run on the owner's
@@ -122,7 +122,7 @@ french-efficiency-dashboard/
 │   │   ├── edp.py                     # Eurostat EDP notification PDFs (+ edp_backfill.py, one-time)
 │   │   ├── decp.py                    # data.gouv.fr DECP consolidated contracts (DuckDB counts)
 │   │   ├── urssaf.py                  # open.urssaf.fr private wage bill
-│   │   └── france_travail.py          # data.gouv.fr France Travail unemployment
+│   │   └── france_travail.py          # data.gouv.fr France Travail unemployment (unused, not run)
 │   ├── processors/
 │   │   ├── kpi_overhead.py            # Public wage bill share + general public services wage share
 │   │   ├── kpi_friction.py            # Friction Ratio

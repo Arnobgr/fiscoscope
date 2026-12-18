@@ -74,7 +74,7 @@ The original KPI specifications are in [`docs/PRD.md`](docs/PRD.md) §5; the ind
 └────────────────────────────────────────────────────┘
 ```
 
-Two cron jobs drive the pipeline: a monthly one for budget execution, Urssaf, and France Travail, and an annual one for INSEE, Eurostat, the OECD, and the GTED tax-expenditure data.
+Two cron jobs drive the pipeline: a monthly one for budget execution, Urssaf, and DECP public contracts, and an annual one for INSEE, Eurostat, the OECD, and the GTED tax-expenditure data.
 
 The FastAPI app serves `data/output/*.json` over read-only HTTP. No auth, because the data is public anyway. Abuse is bounded by `slowapi` rate limiting and a CORS allowlist, which is enough for a small read-only API.
 
@@ -88,10 +88,10 @@ All sources are public. None require an API key.
 
 - **INSEE BDM** for France's quarterly national accounts (wage bill, expenditure, balance, interest), GDP and Maastricht debt, via the SDMX API. idBanks are resolved at runtime from INSEE's official mapping file.
 - **Eurostat** for government accounts on one basis from 1995, for France and its EU peers: spending by COFOG function and transaction, balances by sub-sector, interest and revenue, and who holds the debt. Eurostat no longer covers the UK, so the UK appears only on OECD-sourced charts.
-- **data.economie.gouv.fr** for monthly budget execution (`situations mensuelles budgétaires`) and annual final execution (PLRG).
+- **data.economie.gouv.fr** for monthly budget execution (`situations mensuelles budgétaires`). The annual final execution (PLRG) fetcher is kept but not run: only a PDF is published now.
 - **OECD Data Explorer**: Government at a Glance (peer deficit, debt and wage bill; public employment), Revenue Statistics (tax-to-GDP since 1965), and Health Statistics (life expectancy).
 - **open.urssaf.fr** for the private sector wage bill, used in the public/private ratio.
-- **data.gouv.fr / France Travail** for monthly unemployment-insurance allocataires.
+- **data.gouv.fr / France Travail**: unemployment-insurance allocataires. The fetcher is kept but not run, because no KPI uses it yet (see `docs/known-gaps.md`).
 - **GTED (Global Tax Expenditures Database)** for the annual cost of tax expenditures — a CC-BY academic compilation of France's PLF *Voies et Moyens* tome II (not the official annex directly, and narrower in scope than it).
 
 ---
@@ -122,8 +122,8 @@ Requirements: Python 3.11+. No secrets needed because all data sources are publi
 
 | Mode | What it runs | Cadence |
 |---|---|---|
-| `--mode monthly` | Budget execution, Urssaf, France Travail, DECP public contracts | 1st of each month |
-| `--mode annual` | INSEE, Eurostat (incl. EDP notification tables), OECD, GTED, PLRG, State performance indicators, OFGL local finances, structural KPIs | 1st February, June and November (June and November follow Eurostat's April and October updates) |
+| `--mode monthly` | Budget execution, Urssaf, DECP public contracts | 5th of each month |
+| `--mode annual` | INSEE, Eurostat (incl. EDP notification tables), OECD, GTED, State performance indicators, OFGL local finances, structural KPIs | 1st February, June and November (June and November follow Eurostat's April and October updates) |
 | `--mode full` | Both | Initial setup or manual refresh |
 
 ### API endpoints
