@@ -27,10 +27,10 @@ download) is a nice-to-have, kept for the very end.
    sentences), Part 7 the Phase 4 brief (4.0–4.3 done; its 7.8 prepares
    the postponed communes).
 2. Take the next unchecked item from Part 3 (today: 5.2, procurement
-   buyer drill-down; it needs a brief and the owner's decisions first).
+   buyer lookup, brief: Part 11, decisions settled).
 3. Before writing code, re-run that source's queries (Part 7.9 for OFGL;
    Part 5.8 for the performance datasets; Part 8.8 for EDP; Part 9.8
-   for 5.1): dataset
+   for 5.1; Part 11.8 for 5.2): dataset
    IDs, URLs and columns drift (Part 4.1).
 4. Settle the open decisions with the owner before building (Part 5.5 shows
    the format used for 3.1, Part 6.4 the one used for 2.4; Phase 4's are
@@ -377,7 +377,7 @@ territories in either (moved to "Later" below).
 | # | Item | Data | Done when |
 |---|------|------|-----------|
 | 5.1 | **Concurrence dans la commande publique**: single-bid share and "sans publicité ni mise en concurrence" share by year (2024+ only, where `offresRecues` ≥ ~80 % filled), by buyer category and by département | S10 (DuckDB over the parquet, weekly) | Counts only; fill rate displayed next to every rate; no euro totals ✅ 2026-12-18 |
-| 5.2 | Buyer drill-down: top buyers by single-bid share (min. contract threshold to avoid noise) | S10 | Methodology explains thresholds and the third-party consolidation |
+| 5.2 | Buyer lookup: a named buyer's single-bid share next to similar buyers (min. contract threshold to avoid noise; no ranking, owner 2026-12-29). Brief: Part 11 | S10 | Methodology explains thresholds and the third-party consolidation |
 | 5.3 | **Lobbying on finance bills**: declared actions targeting PLF/PLFSS per year, by organisation category | S12 | Aggregate only; licence confirmed first |
 | 5.4 | Searchable table of State subsidies to associations | S13 | Per-recipient, per-programme |
 | 5.5 | Probity context panel (offences by département, 2021–2025) | S14 | Clearly labelled as context, not performance |
@@ -425,11 +425,9 @@ reason and the data needed are kept here so it can be picked up later.
    (format of Parts 8–9) and the owner's decisions before building.
    1. ~~**2.2** ("Où vont 1 000 € de dépense publique", brief: Part 10)~~ ✅
       2026-12-29, Session O.
-   2. ▶ **NEXT — 5.2** (procurement buyer drill-down, S–M). DECP is already fetched
-      (5.1); the aggregate gains a per-buyer count. The work is in the
-      decisions: naming buyers sits against principle 2 (no rankings, no
-      named buyers in 5.1), so the minimum sample, ordering and wording
-      come first.
+   2. ▶ **NEXT — 5.2** (procurement buyer lookup, S–M, brief: Part 11). DECP
+      is already fetched (5.1); the aggregate gains a per-buyer count.
+      Every decision is settled (11.5); one of them also changes 5.1.
    3. **2.5** (debt interest vs the largest missions' credits, M). Needs
       S15, whose latest vintage was PLF 2025 on 2026-10-26 (re-check
       whether 2026 credits are out), and the planned interest from S8.
@@ -2066,6 +2064,206 @@ GET https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_
 
 # 3. Borrowed share (if 10.5.3 A)
 GET …/gov_10a_main?format=JSON&geo=FR&sector=S13&unit=MIO_EUR&na_item=B9&na_item=TE&time=2024
+```
+
+---
+
+## Part 11 — Brief: 5.2 Marchés publics, acheteur par acheteur
+
+**Status:** brief written 2026-12-29 from the DECP file published that day
+(everything below is as of 2026-12-29). The owner settled every decision
+in 11.5 the same day; 11.5.4 also changes the live 5.1 figures. The queries behind 11.2–11.3 ran in a
+scratch directory with the repo's DuckDB; nothing was added to the repo.
+
+### 11.1 Goal
+Let anyone look up a public buyer (their city, hospital, région) and see how
+often its contracts drew a single bid, next to similar buyers. It is a
+**lookup, not a ranking**: the original row said "top buyers by single-bid
+share", and 11.2 shows why that list would not survive a hostile fact-check
+(principle 1). Principle 2: a named institution, a count and a share, no
+adjective. Principle 3: same third-party consolidation as 5.1, named on
+screen.
+
+### 11.2 Data — DECP consolidées (S10), per buyer
+Same file, contract definition and unknown bid counts as 5.1 (9.2, 9.3).
+Buyer = `acheteur_id` (14-digit SIRET), with `acheteur_nom`,
+`acheteur_categorie` and `acheteur_departement_code`. In 2025: 15,236
+buyers, 12,757 of them with at least one known bid count (excl. no
+competition).
+
+Problems that only show at buyer level:
+- **Some buyers have "1 bid" on every contract in one source.** In the
+  ministry's PES feed (`pes_marche_2024`), 12 buyers in 2025 (584
+  contracts) and 12 in 2024 (395) have ≥ 20 known bid counts, all equal
+  to 1. No other source has a single such case. Probably a default value,
+  not verified with the source. Toulon: 104 contracts at 100 % in PES,
+  against 26–28 % in its two other sources; that alone moves it from 26.5 %
+  (2024) to 57.4 % (2025). La Hague (73.9 %, 35.4 % without the PES
+  contracts) and Ugine (46.8 %, 13.2 %) are the two others above the
+  minimum sample. Rule in 11.5.4.
+- **A software vendor appears as a buyer.** Atexo (SIREN 440909562), which
+  runs purchasing platforms, has 216 known bid counts in 2025 and a 71.8 %
+  share. Many titles are software tests or training exercises ("test -
+  LOT1", "Travaux de restructuration de l’école (stagiaire 3)", "Formation
+  Maximilien"). Effect on the 5.1 national share: 0.05 point.
+- **Names are SIRET labels.** Nearly all of the city of Marseille's
+  contracts sit under "Commune de Marseille (Direction Ressources
+  Humaines)" (2,268 of them), although their subjects cover the whole city.
+  Of the 357 buyers in 11.3, 128 have a bracketed suffix, often "(Mairie)";
+  3 have no name (SIRET 13000190200373, 13000190200274, 64552016400000);
+  two fire services share the name "SCE Départemental Incendie et Secours".
+- **Category is null for 68 of the 357** (social landlords, universities,
+  purchasing bodies…), as in 5.1.
+- **High shares can be real and ordinary.** Val de Seine Aménagement
+  (95.2 %, 105 contracts) and Vierzon (63.0 %) list many contracts whose
+  titles start with "MS", probably follow-on contracts under a framework
+  (not verified). The Resah, a hospital purchasing body, went from 47.5 %
+  to 67.6 %, all from one platform. The page cannot explain each case; the
+  caveats must (11.6).
+
+### 11.3 What the data says (2025, excl. no competition)
+
+| Minimum known bid counts | Buyers | Share of known-bid contracts covered | Median change 2024 → 2025¹ |
+|---|---|---|---|
+| 50 | 1,010 | 57 % | 5.8 pts |
+| **100** | **394** | **38 %** | **5.0 pts** |
+| 200 | 113 | 20 % | 3.0 pts |
+| 300 | 53 | 14 % | not measured |
+
+¹ Among buyers above the minimum in both years.
+
+- **With the fill rule (≥ 80 %, 11.5.2): 357 buyers**, 35 % of the
+  known-bid contracts. 37 buyers are left out by the fill rule alone (e.g.
+  Valenciennes hospital, 37 % filled).
+- **With 11.5.4 and 11.5.5 as well: 353 buyers.** Atexo is excluded;
+  Toulon, La Hague and Ugine drop out because their fill rate or sample
+  becomes too low. Median 18.1 %, 10th–90th percentile 6.8–32.8 %.
+  213 of the 353 also pass the same rules in 2024.
+- **Margin of error:** at 100 contracts and a 20 % share, about ±8 points
+  (95 %). Show the count next to every share.
+- **Median by category (the 353):** communes 21.0 % (75 buyers),
+  groupements de communes 16.1 % (58), départements 20.7 % (56), EPIC
+  15.4 % (41), hospitals 10.4 % (24), État 19.0 % (11), syndicats mixtes
+  18.9 % (11), régions 23.0 % (9), overseas département 29.7 % (1); no
+  category 16.7 % (67).
+
+### 11.4 Deliverables
+**Backend**
+- `fetchers/decp.py`: add a per-buyer block to the raw
+  `decp_aggregates` file: year × `acheteur_id` with name, category,
+  département and the same four counts as today, after 11.5.4. Keep buyers with ≥ 50 known bid counts in the year
+  (~1,000 a year) so the file stays small; the real thresholds stay in the
+  processor. No new download, step or dependency. Re-measure the peak
+  memory (9.4: ~425 MB on the VPS).
+- 5.1 (11.5.4): the all-"1" rule goes in the fetcher's shared `known` /
+  `single` flags, so the national, category and département counts follow
+  it too. Add the rule to `kpi_procurement.py`'s methodology text and
+  refresh the 5.1 fixture.
+- `processors/procurement_buyers.py` → `procurement_buyers.json` (a page
+  file, not a `kpi_*`). Year = the last complete year, by 5.1's 30 June
+  rule: reuse it, don't copy it. Per buyer: SIRET, display name,
+  département, category, and for that year and the one before: share,
+  known bid count, fill rate. A previous year that fails 11.5.2 is `null`
+  with its reason. Plus the category medians, the national share, the
+  thresholds, the exclusions, `source`, `methodology` (French),
+  `last_updated`. Buyers sorted by name, accents ignored.
+- Register the step after `kpi_procurement_competition` in the monthly run.
+- Tests (extend `test_procurement.py`, which builds its parquet with
+  DuckDB): a buyer at 99 and one at 100 known bid counts; a fill rate just
+  under and at 80 %; an all-"1" source treated as unknown at 20 contracts
+  and kept at 19; an excluded SIREN; a category with too few buyers getting
+  no median; alphabetical order.
+
+**Frontend**
+- New page (11.5.7): a search field over the alphabetical list of names
+  (with département), then the chosen buyer: share, number of contracts,
+  fill rate, previous year, category median, national share. The list
+  shows names only, no shares, so it cannot be read as a ranking. The buyer
+  is in the URL (`?acheteur=<siret>`), like `?code=` on "Finances locales".
+- No match: say that buyers with fewer than 100 known bid counts, or under
+  80 % filled, are not shown, and that some buyers do not publish.
+- No sorting by share, no red/green, no "best / worst", no map.
+- Link from the 5.1 detail page; `Methodology.tsx` section; fixture from
+  real output. KPI counts in the tests do not change (no new KPI).
+
+### 11.5 Decisions (owner, 2026-12-29)
+1. **Name buyers: yes, as a lookup, decided.** Official data about
+   institutions. No top list (11.2).
+2. **Minimum sample: 100 contracts with a known bid count and a fill rate
+   ≥ 80 %, on the last complete year, decided.** Pooling 2024 and 2025
+   would give ~1,000 buyers at 100 (before the fill rule), but the figures
+   would not match 5.1's 2025 tables.
+3. **Order and wording: decided.** Alphabetical. "Part des marchés ayant
+   reçu une seule offre", with 5.1's caveat that one bid is not an
+   irregularity. Compared with the median of the same category; buyers
+   without a category get the national share.
+4. **All-"1" sources: treat the bid count as unknown, decided,** when a
+   buyer has ≥ 20 known bid counts in one source and year and all are 1.
+   **Apply it to 5.1 too**, so both pages agree: the national share would
+   go from 20.5 to 20.3 % in 2025 and from 21.9 to 21.8 % in 2024.
+   Alternative: 5.2 only, 5.1 untouched, with the difference stated.
+5. **Exclusions: a short list in the code, by SIREN, published in the
+   methodology, decided.** Atexo to start with. Review the ~353 names once
+   before launch, and log any buyer that is new to the list at each run.
+   Alternative: no exclusions, which would show Atexo as a buyer.
+6. **Names: drop "(Mairie)" by rule and correct a few names by hand,
+   decided** (Marseille, the 3 unnamed) in a small SIRET → name table. A buyer
+   still without a name is not shown. Other suffixes stay: some tell State
+   services apart.
+7. **Route and entry point: `/marches-publics`, linked from the 5.1 detail
+   page only, decided.** Alternative: also a header link (the header
+   already has four).
+8. **Category median: only with ≥ 5 buyers shown in the category,
+   decided;** otherwise the national share. Today this affects only the
+   overseas département.
+
+### 11.6 Caveats for the explainer and methodology
+- All of 9.6 applies (third-party consolidation, coverage, drift between
+  downloads, one bid is not misconduct, no euro totals).
+- **A share describes published contracts with a known bid count**, not
+  everything the buyer purchased.
+- **Small samples move:** half of the buyers shown in both years changed by
+  about 5 points or more. Don't read a one-year change as a trend.
+- **What a buyer purchases matters:** supplies draw a single bid more often
+  than works (25.2 % against 15.1 % in 2025, 9.3), and follow-on contracts
+  under a framework may count one by one.
+- **Absent does not mean good or bad:** most buyers are too small to show,
+  and Toulon would be absent because of its data.
+- **Purchasing bodies** (Resah…) buy for others: their share is not that of
+  their members.
+
+### 11.7 Done when
+A named buyer can be found and read on mobile; the methodology explains the
+thresholds, the exclusions, the all-"1" rule and the third-party
+consolidation; the name review (11.5.5) is done; the step is `ok` in
+`meta.json` on the VPS; the page is live; tests and lint clean (no new lint
+errors); docs updated per "After each item" (Part 3; session entry =
+Session P).
+
+### 11.8 Re-verification queries (run before coding)
+```text
+# 0. Download decp.parquet as in 9.8, then in DuckDB:
+CREATE TABLE c AS
+WITH m AS (SELECT uid, min(offresRecues) o, min(procedure) p, min(dateNotification) dn,
+                  min(acheteur_id) id, min(acheteur_nom) nom, min(acheteur_categorie) cat,
+                  min(sourceDataset) src
+           FROM 'decp.parquet' WHERE modification_id = 0 GROUP BY uid)
+SELECT *, year(dn) y, coalesce(p ILIKE '%sans publicit%', false) nc,
+       coalesce(o BETWEEN 1 AND 200 AND o <> 99, false) known
+FROM m WHERE dn >= DATE '2024-01-01' AND dn <= current_date;
+
+# 1. Buyers that pass 11.5.2 (357 on 2026-12-29, before 11.5.4–5)
+SELECT id, min(nom), count(*) FILTER (WHERE NOT nc AND known) k,
+       count(*) FILTER (WHERE NOT nc AND o = 1) / k AS single
+FROM c WHERE y = 2025 GROUP BY id
+HAVING k >= 100 AND k >= 0.8 * count(*) FILTER (WHERE NOT nc);
+
+# 2. All-"1" sources (12 buyers in 2025, all in pes_marche_2024)
+SELECT src, id, min(nom), count(*) k FROM c WHERE y = 2025 AND NOT nc AND known
+GROUP BY src, id HAVING k >= 20 AND count(*) FILTER (WHERE o = 1) = k;
+
+# 3. Atexo still listed as a buyer
+SELECT y, count(*) FROM c WHERE id LIKE '440909562%' GROUP BY y;
 ```
 
 ---
