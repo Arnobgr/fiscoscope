@@ -2,9 +2,10 @@
 Eurostat dissemination API (JSON-stat 2.0, no key) — roadmap sources S1, S2, S4.
 
   - gov_10a_exp   (S1): general-government expenditure by COFOG function ×
-                        transaction (TE total, D1 compensation, P51G investment).
+                        transaction (TE total, D1 compensation, P51G investment);
+                        and TE alone for every level-2 function (eurostat_cofog2).
   - gov_10a_main  (S2): main aggregates by sub-sector (balance B9, revenue TR,
-                        interest payable D41PAY).
+                        expenditure TE, interest payable D41PAY).
   - gov_10dd_ggd  (S4): Maastricht debt by holder sector (France only — the
                         holder split starts in 2020 for France).
 
@@ -82,15 +83,31 @@ def fetch_eurostat_expenditure() -> dict:
     return data
 
 
+def fetch_eurostat_cofog2() -> dict:
+    """S1 — total expenditure for all 80 COFOG codes (levels 1 and 2), French labels."""
+    data = _fetch(
+        "gov_10a_exp",
+        {
+            "lang": ["fr"],
+            "geo": EUROSTAT_GEOS,
+            "sector": ["S13"],
+            "unit": ["MIO_EUR"],
+            "na_item": ["TE"],
+        },
+    )
+    save_raw("eurostat_cofog2", data)
+    return data
+
+
 def fetch_eurostat_main() -> dict:
-    """S2 — balance, revenue and interest payable, general government and sub-sectors."""
+    """S2 — balance, revenue, expenditure and interest payable, general government and sub-sectors."""
     data = _fetch(
         "gov_10a_main",
         {
             "geo": EUROSTAT_GEOS,
             "sector": ["S13", "S1311", "S1313", "S1314"],
             "unit": ["MIO_EUR", "PC_GDP"],
-            "na_item": ["B9", "TR", "D41PAY"],
+            "na_item": ["B9", "TR", "TE", "D41PAY"],
         },
     )
     save_raw("eurostat_main", data)
@@ -116,5 +133,7 @@ def fetch_eurostat_debt() -> dict:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    for fn in (fetch_eurostat_expenditure, fetch_eurostat_main, fetch_eurostat_debt):
+    for fn in (
+        fetch_eurostat_expenditure, fetch_eurostat_cofog2, fetch_eurostat_main, fetch_eurostat_debt,
+    ):
         print(f"{fn.__name__}: {len(fn()['value'])} values")

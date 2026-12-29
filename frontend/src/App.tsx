@@ -6,6 +6,7 @@ import { KpiDetail } from "./pages/KpiDetail";
 import { Methodology } from "./pages/Methodology";
 import { PerformanceDetail } from "./pages/PerformanceDetail";
 import { LocalFinances } from "./pages/LocalFinances";
+import { SpendingBreakdown } from "./pages/SpendingBreakdown";
 
 export default function App() {
   const meta = useMeta();
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/methodologie" element={<Methodology />} />
         <Route path="/performance" element={<PerformanceDetail />} />
         <Route path="/finances-locales" element={<LocalFinances />} />
+        <Route path="/depenses" element={<SpendingBreakdown />} />
       </Routes>
     </AppShell>
   );

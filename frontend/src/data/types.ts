@@ -112,6 +112,21 @@ export interface LocalFinancesKpi {
   entities: LocalEntity[];
 }
 
+// "Où vont 1 000 €" (roadmap 2.2): spending per 1,000 € by COFOG code
+// ("GF01" function, "GF0107" sub-function); codes with a zero amount are absent.
+export interface SpendingYear {
+  total_eur_bn: number;
+  pct_gdp: number | null;
+  borrowed: number | null;                   // € per 1,000 €; 0 = balanced or surplus
+  provisional: boolean;
+  values: Record<string, [number, number]>;  // [Md€, whole euros per 1,000 €]
+}
+export interface SpendingBreakdownData {
+  source: string; methodology: string; last_updated: string;
+  labels: Record<string, string>;
+  years: Record<string, Record<string, SpendingYear> & { FRA: SpendingYear }>;
+}
+
 // ---- Normalized view model (what components consume) --------------------
 import type { Polarity } from "./format";
 export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";

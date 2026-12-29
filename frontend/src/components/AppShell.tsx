@@ -10,6 +10,7 @@ export function AppShell({ lastUpdated, children }: { lastUpdated?: string; chil
         <p className="tagline">L’efficacité de l’administration publique française, en chiffres</p>
         <nav className="header-nav" aria-label="Navigation principale">
           <Link to="/">Indicateurs nationaux</Link>
+          <Link to="/depenses">Où vont 1 000 €</Link>
           <Link to="/finances-locales">Finances locales</Link>
         </nav>
         {lastUpdated && (

@@ -15,7 +15,7 @@ export interface AdaptBase { slug: string; title: string; explainer: string; uni
 export const AVERAGES: [string, string][] = [
   ["OECD_AVG", "Moyenne des 6 pays"], ["EU27_AVG", "Moyenne UE à 27"], ["OECD_REP", "Moyenne OCDE"],
 ];
-const PEERS: [string, string][] = [
+export const PEERS: [string, string][] = [
   ["DEU", "Allemagne"], ["ESP", "Espagne"], ["ITA", "Italie"],
   ["NLD", "Pays-Bas"], ["GBR", "Royaume-Uni"], ["SWE", "Suède"],
 ];

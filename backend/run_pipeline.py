@@ -27,6 +27,7 @@ from fetchers.budget_execution import fetch_monthly_execution
 from fetchers.insee_bdm import fetch_all_insee_series
 from fetchers.insee_idbank_resolver import run_idbank_resolver
 from fetchers.eurostat import (
+    fetch_eurostat_cofog2,
     fetch_eurostat_debt,
     fetch_eurostat_expenditure,
     fetch_eurostat_main,
@@ -67,6 +68,7 @@ from processors.kpi_tax_burden import compute_tax_burden
 from processors.kpi_wage_ratio import compute_wage_ratio
 from processors import write_output
 from processors.local_finances import compute_local_finances
+from processors.spending_breakdown import compute_spending_breakdown
 
 PIPELINE_VERSION = "1.0.0"
 
@@ -160,6 +162,7 @@ def run_annual(sources: dict) -> None:
     _run_step("oecd_tax_revenue", fetch_oecd_tax_revenue, sources)
     _run_step("oecd_public_employment", fetch_oecd_public_employment, sources)
     _run_step("eurostat_exp", fetch_eurostat_expenditure, sources)
+    _run_step("eurostat_cofog2", fetch_eurostat_cofog2, sources)
     _run_step("eurostat_main", fetch_eurostat_main, sources)
     _run_step("eurostat_debt", fetch_eurostat_debt, sources)
     _run_step("tax_expenditure", fetch_tax_expenditure, sources)
@@ -181,6 +184,7 @@ def run_annual(sources: dict) -> None:
     _run_step("kpi_tax_expenditure", compute_tax_expenditure, sources)
     _run_step("kpi_performance", compute_performance, sources)
     _run_step("local_finances", compute_local_finances, sources)
+    _run_step("spending_breakdown", compute_spending_breakdown, sources)
     _run_step("kpi_forecast_errors", compute_forecast_errors, sources)
 
 

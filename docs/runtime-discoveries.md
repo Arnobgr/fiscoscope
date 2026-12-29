@@ -1101,3 +1101,25 @@ section below, then commit.
       1 January monthly run will. Still open from the brief: law n° 2026-403 (works threshold) not checked
       on Légifrance; where State buyers sit among the categories not
       checked.
+- **Session O (2026-12-29) — roadmap 2.2 ("Où vont 1 000 €").** Brief and
+  decisions: roadmap Part 10 (10.5.5–8 confirmed as proposed).
+    - **Fetch.** `fetch_eurostat_cofog2` (`gov_10a_exp`, TE, M€, all 80
+      codes by leaving `cofog99` unfiltered, `lang=fr`). **The brief was
+      wrong on one point:** `eurostat_main` did not hold `TE`, needed for
+      the borrowed share; it was added to `fetch_eurostat_main` (its three
+      processors all filter on `na_item`). A raw file older than this
+      change gives `borrowed: null` and the page drops the sentence.
+    - **Processor** (`processors/spending_breakdown.py`): cells are
+      `[Md€, whole euros]`, zero amounts omitted (277 KB, 66 KB gzipped).
+      Largest remainder over the 10 functions, then within each function:
+      defence 2024 is 32.4 and shows 33 €. A gap over 1 M€ or 0.01 % of the
+      total (the larger) fails the step and keeps the previous file.
+      1995–2024 all reconcile; the largest gaps are 1.0 M€ (DE health
+      2012–2014, EU27 health 2013), not the 0.2 M€ of the brief. Eleven long
+      labels are shortened; the methodology lists the official names.
+    - **Frontend.** `/depenses` (`?annee=2010&comparaison=DEU`), bars on
+      one scale for functions and sub-functions, a sub-function shown
+      when either side spends on it. Nav link and Overview teaser. Tests:
+      `test_spending_breakdown.py`, `SpendingBreakdown.test.tsx`.
+    - **Deploy (pending):** on the VPS run `-m fetchers.eurostat`, then
+      `-m processors.spending_breakdown`, before `main` is pushed.

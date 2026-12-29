@@ -49,6 +49,8 @@ No institutional backing. The code and the methodology are in this repo.
 
 A **Finances locales** page shows each département's and région's accounts (OFGL) in euros per inhabitant, with the debt-repayment period, one territory at a time.
 
+A **Où vont 1 000 €** page splits every €1,000 of public spending by COFOG function and sub-function (Eurostat), for any year since 1995, next to a peer country or the EU27.
+
 The original KPI specifications are in [`docs/PRD.md`](docs/PRD.md) §5; the indicators added since are specified in [`docs/roadmap.md`](docs/roadmap.md).
 
 ---

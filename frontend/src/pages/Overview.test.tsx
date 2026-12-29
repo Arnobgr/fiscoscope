@@ -11,8 +11,11 @@ describe("Overview", () => {
     });
     expect(screen.getByText("Soutenabilité des finances publiques")).toBeInTheDocument();
     expect(screen.getByText("Dépenses & résultats")).toBeInTheDocument();
-    const cards = await screen.findAllByRole("link");
-    // 10 KPI cards (theme headings are not links)
-    expect(cards.filter((c) => c.getAttribute("href")?.startsWith("/kpi/")).length).toBe(18);
+    // KPI cards only (the teaser links to /depenses, theme headings are not links)
+    await waitFor(() => {
+      const cards = screen.getAllByRole("link").filter((c) => c.getAttribute("href")?.startsWith("/kpi/"));
+      expect(cards).toHaveLength(18);
+    });
+    expect(screen.getByRole("link", { name: /Où vont 1 000 €/ })).toHaveAttribute("href", "/depenses");
   });
 });
