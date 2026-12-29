@@ -1121,5 +1121,8 @@ section below, then commit.
       one scale for functions and sub-functions, a sub-function shown
       when either side spends on it. Nav link and Overview teaser. Tests:
       `test_spending_breakdown.py`, `SpendingBreakdown.test.tsx`.
-    - **Deploy (pending):** on the VPS run `-m fetchers.eurostat`, then
-      `-m processors.spending_breakdown`, before `main` is pushed.
+    - **Deploy** (done 2026-12-29, commit `fd86a84`): `main` pushed, VPS
+      pull → `docker compose up -d --build api` → `-m fetchers.eurostat`
+      then `-m processors.spending_breakdown`: API file identical to the
+      fixture (bar `last_updated`), live page checked in a browser. Single
+      steps do not update `meta.json`; the 1 February annual run will.
