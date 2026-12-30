@@ -54,9 +54,9 @@ export function Neighbours({ year, data, selected }: { year: string; data: Recor
         </ul>
       </div>
       <p className="trajet__note">
-        En bleu : {selected.label}. Données {year}{provisional.length > 0 && ` (provisoires : ${provisional.join(", ")})`}.
+        En bleu&nbsp;: {selected.label}. Données {year}{provisional.length > 0 && ` (provisoires\u00a0: ${provisional.join(", ")})`}.
         {real && " Parts du PIB calculées sur les montants arrondis."}
-        {missing.length > 0 && ` Pas de données ${year} : ${missing.join(", ")}.`}
+        {missing.length > 0 && ` Pas de données ${year}\u00a0: ${missing.join(", ")}.`}
       </p>
     </>
   );

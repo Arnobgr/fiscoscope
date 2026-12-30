@@ -8,7 +8,6 @@
   --paper: #fbfaf6; /* card / surface */
   --ink: #28261f; /* primary text */
   --ink-soft: #514c40; /* secondary text */
-  --ink-faint: #8a8576; /* captions / muted (= OECD taupe) */
   --rule: #e2dccd; /* hairline borders */
   --rule-strong: #d3cab4;
   --sand: #dcd4c1; /* alternates with --rule-strong in unselected shapes */

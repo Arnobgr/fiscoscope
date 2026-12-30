@@ -4,7 +4,6 @@ description: An honest civic instrument for reading French public-finance effici
 colors:
   ink: "#28261f"
   ink-soft: "#514c40"
-  ink-faint: "#8a8576"
   cream: "#f4f1ea"
   cream-deep: "#ece7db"
   paper: "#fbfaf6"
@@ -12,12 +11,10 @@ colors:
   rule-strong: "#d3cab4"
   bleu: "#0055a4"
   rouge: "#ef4135"
-  rouge-ink: "#b3261e"
   taupe: "#8a8576"
   coral: "#cc785c"
   coral-ink: "#a8553a"
   coral-soft: "#f0e4dc"
-  positive-ink: "#2c6e49"
 typography:
   display:
     fontFamily: "Lora, Georgia, 'Times New Roman', serif"
@@ -80,11 +77,6 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "1.5rem 2rem"
-  last-updated-pill:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink-faint}"
-    rounded: "{rounded.pill}"
-    padding: "0.35em 0.85em"
 ---
 
 # Design System: Fiscoscope
@@ -134,14 +126,12 @@ A warm, low-chroma editorial neutral base, with a tightly rationed set of meanin
 - **Editorial Coral** (#cc785c): The interaction accent (the Anthropic note in the pairing). Links, hover borders, focus rings, the 3px masthead rule, section-title ticks, control accents. Use **Coral Ink** (#a8553a) for coral-colored text to hold AA contrast. **Coral Soft** (#f0e4dc) is a tint wash for rare emphasis surfaces.
 
 ### Tertiary
-- **Signal Rouge** (#ef4135): Meaningful negatives as *marks only* (a deficit threshold, a break note's rule). For negative text use **Rouge Ink** (#b3261e). Never used as chrome or for emphasis-by-default.
-- **Positive Ink** (#2c6e49): AA-safe green for favourable year-over-year text only. Never a fill.
+- **Signal Rouge** (#ef4135): Reserved for meaningful negatives, as *marks only*; no page uses it today. Never text: a year-over-year change is shown by its arrow, in ink, never by a good/bad colour. Never used as chrome or for emphasis-by-default.
 - **OECD Taupe** (#8a8576): The peer-average reference line, always rendered dashed so it reads without relying on hue.
 
 ### Neutral
 - **Ink** (#28261f): Primary text and figures on the cream canvas.
-- **Ink Soft** (#514c40): Secondary text, explainers, intros.
-- **Ink Faint** (#8a8576): Captions, "as of" labels, footer, muted metadata.
+- **Ink Soft** (#514c40): Secondary text, explainers, intros, captions, footer. The lightest text colour allowed: taupe is too light for text on cream.
 - **Cream** (#f4f1ea): The page canvas.
 - **Cream Deep** (#ece7db): Recessed bands and the footer.
 - **Paper** (#fbfaf6): Card and surface fill, one step brighter than canvas.
@@ -150,7 +140,7 @@ A warm, low-chroma editorial neutral base, with a tightly rationed set of meanin
 ### Named Rules
 **The Tricolore-Is-Data Rule.** Bleu and rouge belong to the data layer and nowhere else. Coral owns interaction *and* the interface's structural accents — the slim masthead rule and the tick before each section heading — where it is the brand's quiet chrome signature, not a data mark. If you are reaching for blue or red to style a button, a header, or a card, you are wrong — use coral or ink. The flag is never decoration, and it never appears as an emoji or banner in the chrome.
 
-**The Color-Earns-Its-Place Rule.** On any given screen, meaningful color (bleu/rouge/green/coral) covers a small fraction of the surface. The default state of everything is ink-on-cream. Rarity is what makes a colored mark legible.
+**The Color-Earns-Its-Place Rule.** On any given screen, meaningful color (bleu/rouge/coral) covers a small fraction of the surface. The default state of everything is ink-on-cream. Rarity is what makes a colored mark legible.
 
 ## 3. Typography
 
@@ -167,7 +157,7 @@ is on the serif × sans axis, deliberately, so the two never compete.
 - **Headline** (Lora 600, clamp(1.35rem, 2.4vw, 1.9rem), 1.12): Theme-section and detail-page section titles, each led by a small coral tick.
 - **Figure** (Lora 600, clamp(2.6rem, 6vw, 3.6rem), 1, tabular-nums): The headline statistic in a stat callout — the single largest element on a KPI detail page. Letter-spacing -0.03em.
 - **Body** (Inter 400, 17px, 1.6): All prose. Hold prose to the 64ch measure (`--measure`). Font features ss01 + cv05 are on globally.
-- **Label** (Inter 600, 0.7rem, +0.05em, uppercase): Badges, pills, the peer-comparison tag, "last updated" chip. Sparingly.
+- **Label** (Inter 600, 0.7rem, +0.05em, uppercase): Badges, the peer-comparison tag. Sparingly.
 
 ### Named Rules
 **The Serif-For-Numbers Rule.** Every figure the reader is meant to weigh — KPI values, the stat callout, card values — is set in Lora with tabular numerals. Numbers carry the editorial authority; sans is for the words around them.
@@ -198,8 +188,7 @@ This is a read-only dashboard; it has almost no buttons. Interaction is carried 
 - **Focus (all interactive elements):** 2px coral outline, 2px offset, 3px radius. Never removed.
 
 ### Chips / Badges
-- **Style:** Uppercase Inter label (0.7rem, +0.05em) in Ink Faint.
-- **Last-updated pill:** Paper fill, 1px rule border, fully rounded (999px), Ink Faint text.
+- **Style:** Uppercase Inter label (0.7rem, +0.05em) in Ink Soft.
 - **Peer badge ("vs 6 pays"):** Inline label preceded by a 2px dashed taupe rule (a legend swatch), signalling the dashed peer-average line.
 
 ### Cards / Containers
@@ -213,10 +202,10 @@ This is a read-only dashboard; it has almost no buttons. Interaction is carried 
 The single hero figure on a KPI detail page. Paper surface, 12px radius, 1px rule — no colored edge or legend swatch (the chart below already establishes bleu = France; a marker here is redundant clutter). Lora figure type at clamp up to 3.6rem, tabular nums, with year and year-over-year change beside it.
 
 ### Charts (signature)
-Recharts, themed to the system: Inter axis labels in Ink Faint, Rule-Strong axis lines, France series in bleu, the 6-country peer average ("Moyenne des 6 pays" — never labelled as an OECD average) as a **dashed taupe** line, peer countries as thin solid lines in muted, mutually distinct hues (never bleu) drawn beneath France, tooltips on Paper with a Rule-Strong border and the lift shadow. Tooltips and Y-axis ticks are unit-formatted in fr-FR (%, Md€, ×, ans). Per-comparison toggles sit above, all off by default. Break/caveat notes sit below the chart, set small in Ink Soft and led by a small **rouge dot with a rouge-ink label** (e.g. "Rupture de série 2020.") — reserved for genuine data caveats (structural breaks), a marker rather than a colored side-rule.
+Recharts, themed to the system: Inter axis labels in the library's grey (#666), legend and tooltip text in Ink Soft (never in the series colour), Rule-Strong axis lines, France series in bleu, the 6-country peer average ("Moyenne des 6 pays" — never labelled as an OECD average) as a **dashed taupe** line, peer countries as thin solid lines in muted, mutually distinct hues (never bleu) drawn beneath France, tooltips on Paper with a Rule-Strong border and the lift shadow. Tooltips and Y-axis ticks are unit-formatted in fr-FR (%, Md€, ×, ans). Per-comparison toggles sit above, all off by default. Break/caveat notes sit below the chart, set small in Ink Soft and with a dashed vertical line on the chart at a structural break.
 
 ### Navigation
-Minimal. A masthead with the typographic **Fiscoscope** wordmark (Lora, no emoji) as the home link, an italic Lora tagline, and a last-updated pill. No top nav bar; the KPI grid is the navigation. Footer carries sources and a Méthodologie link, with a quiet "Réalisé par" author credit and personal links set small in Ink Faint below.
+Minimal. A masthead with the typographic **Fiscoscope** wordmark (Lora, no emoji) as the home link and four text links (Le trajet, Les questions, Tous les indicateurs, Finances locales), wrapping on phones; the current one is Ink, underlined. Footer carries sources, a Méthodologie link and the last-updated date, with a quiet "Réalisé par" author credit and personal links in Ink Soft below.
 
 ## 6. Do's and Don'ts
 
@@ -226,13 +215,13 @@ Minimal. A masthead with the typographic **Fiscoscope** wordmark (Lora, no emoji
 - **Do** keep surfaces flat at rest and let depth appear only on hover (`0 12px 30px -12px rgba(40,38,31,0.22)` + coral border).
 - **Do** pair color encodings with a second cue — the peer-average line is **dashed**, not just taupe — so charts survive color-vision deficiency.
 - **Do** hold prose to the 64ch measure and use the cream canvas (#f4f1ea), never stark white.
-- **Do** disclose breaks and caveats in a rouge-ruled note below the chart, not hidden.
+- **Do** disclose breaks and caveats in a plain note below the chart, not hidden.
 
 ### Don't:
 - **Don't** look like a **government portal**: no dense, undifferentiated tables, no full-width prose, no low-trust clutter.
 - **Don't** read as **partisan or activist**: no flag-waving chrome, no outrage callouts, no editorializing color. The tricolore is data, not a banner.
 - **Don't** fall into the **generic SaaS dashboard**: no hero-metric template (gradient accent + tiny label), no endless identical icon-card grids, no gradient text.
 - **Don't** add **crypto/fintech flash**: no dark-neon theme, no animated tickers, no hype motion.
-- **Don't** use a `border-left`/`border-right` colored stripe anywhere — no exceptions. The structural-break caveat that once leaned on a colored edge is carried by a **labelled marker** (a rouge dot + rouge-ink label) instead.
+- **Don't** use a `border-left`/`border-right` colored stripe anywhere — no exceptions. The structural-break caveat that once leaned on a colored edge is carried by a plain note below the chart instead.
 - **Don't** apply shadow to a resting surface, and **don't** put a heavy shadow anywhere — it reads as a 2014 app.
 - **Don't** introduce a third type family or pair two similar sans; the system is Lora × Inter, full stop.

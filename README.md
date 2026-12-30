@@ -47,9 +47,11 @@ No institutional backing. The code and the methodology are in this repo.
 | Tax Expenditure Cost | Cost of *niches fiscales* (GTED estimate; lower than the official PLF figure) as % of revenue |
 | Monthly Budget Execution | Live cumulative revenues, spending, and balance for the current year |
 
+The homepage, **Le trajet**, follows €1,000 of public spending through nine streams: how the split has changed since 1995, and how it compares with the EU and five other countries. **Les questions** answers 18 plain-language questions, one per indicator, each with a sentence, a picture, and a link to its data and method.
+
 A **Finances locales** page shows each département's and région's accounts (OFGL) in euros per inhabitant, with the debt-repayment period, one territory at a time.
 
-A **Où vont 1 000 €** page splits every €1,000 of public spending by COFOG function and sub-function (Eurostat), for any year since 1995, next to a peer country or the EU27.
+The detailed page behind Le trajet (`/depenses`) splits every €1,000 of public spending by COFOG function and sub-function (Eurostat), for any year since 1995, next to a peer country or the EU27.
 
 The original KPI specifications are in [`docs/PRD.md`](docs/PRD.md) §5; the indicators added since are specified in [`docs/roadmap.md`](docs/roadmap.md).
 

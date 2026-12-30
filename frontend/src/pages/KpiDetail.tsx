@@ -66,7 +66,7 @@ export function KpiDetail() {
       <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
       <h1>{view.title}</h1>
       <p className="kpi-detail__explainer">{view.explainer}</p>
-      {question && <p className="kpi-detail__note">La question : <Link to={`/questions/${question.slug}`}>{question.question}</Link></p>}
+      {question && <p className="kpi-detail__note">La question&nbsp;: <Link to={`/questions/${question.slug}`}>{question.question}</Link></p>}
       {view.perCapita && (
         <fieldset className="chart__compare kpi-detail__view">
           <legend className="chart__compare-label">Afficher</legend>

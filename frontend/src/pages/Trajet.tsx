@@ -77,7 +77,7 @@ function Sections({ data }: { data: SpendingBreakdownData }) {
             {borrowed > 0 && <div className="trajet-bar__borrowed" style={{ flexGrow: borrowed }} />}
           </div>
           <div className="trajet-bar__key">
-            <p><strong>Environ {fmtEurHab(1000 - borrowed)}</strong> viennent des recettes : impôts, cotisations et autres.</p>
+            <p><strong>Environ {fmtEurHab(1000 - borrowed)}</strong> viennent des recettes&nbsp;: impôts, cotisations et autres.</p>
             {borrowed > 0 && <p><strong>Environ {fmtEurHab(borrowed)}</strong> sont empruntés.</p>}
           </div>
         </>
@@ -111,11 +111,11 @@ function Sections({ data }: { data: SpendingBreakdownData }) {
       <Closing stream={stream} />
 
       <p className="trajet__note">
-        Source : {data.source}. Aucun impôt n’est affecté à une dépense précise : ce trajet montre une répartition, pas un circuit.{" "}
+        Source&nbsp;: {data.source}. Aucun impôt n’est affecté à une dépense précise&nbsp;: ce trajet montre une répartition, pas un circuit.{" "}
         <Link to="/depenses">Données et méthode</Link>
       </p>
       <p className="sr-only" aria-live="polite">
-        {stream.label} : {fmtEurHab(streamValues(years[year].FRA)[stream.id])} sur 1&nbsp;000&nbsp;€ en {year}.
+        {stream.label}&nbsp;: {fmtEurHab(streamValues(years[year].FRA)[stream.id])} sur 1&nbsp;000&nbsp;€ en {year}.
       </p>
     </>
   );

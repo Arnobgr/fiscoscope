@@ -1142,3 +1142,35 @@ section below, then commit.
       fails the step and keeps the previous file, instead of counting as 0.
     - The payload also gains `source` and `methodology`, missing until then.
     - **Deploy:** VPS first (rebuild, `--mode monthly`), then `main`.
+- **Session Q (2026-12-30) — front-end redesign.** From the owner's brief
+  (kept out of the repo).
+    - **Pages.** `/` is "Le trajet" (follow 1 000 € through nine streams,
+      `?flux=sante`), `/questions` lists 18 questions by theme, one per KPI,
+      `/questions/:slug` answers one, `/indicateurs` is the former homepage.
+      KPI URLs are unchanged. `/depenses` stays, linked from Le trajet as
+      "Données et méthode", out of the header. Unknown routes show a 404 page.
+    - **Nine streams, not the 10 COFOG functions** (owner). Each is a sum of
+      published whole-euro cells (`data/streams.ts`): pensions (GF1002) and
+      debt interest (GF0107) are taken out of their functions, and the small
+      functions are grouped. They total 1 000 € in every year. Survivors'
+      pensions (GF1003) are in "Autres aides sociales".
+    - **No judgement.** Good/bad colours and "évolution favorable" are gone,
+      with the `polarity` field; "Ratio de friction" is now "Poids du socle
+      de l'État"; every card and headline says what its figure is a share of.
+      The API `description` (English, some judgements) is not displayed.
+    - **Sentences** (`data/questions.ts`, `data/sentences.ts`) are computed.
+      Two values are compared after rounding, as displayed, so a sentence
+      never says "plus" between two equal figures. Only the retirement
+      answer uses fixed years (1995 and 2015).
+    - **Tax expenditure:** the comparison with the official total was removed
+      from the explainer (outdated, owner's decision).
+    - **Dropped as overengineering** (owner): per-question social images,
+      prerendering, a Cloudflare deploy hook.
+    - **Accessibility pass** on all 48 addresses at 1280, 768 and 360 px:
+      `--ink-faint` (3.3:1 on cream) was removed in favour of `--ink-soft`;
+      the `/finances-locales` select no longer widens the page on phones.
+    - **CSS trap:** `global.css` loads after the page styles and wins ties in
+      specificity; a page rule that must beat it needs a more specific
+      selector.
+    - **Deploy: VPS first.** Until the Session P fix runs there, the budget
+      question would state 219 Md€ received instead of 270, without a note.

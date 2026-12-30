@@ -8,7 +8,7 @@ export function Closing({ stream }: { stream: Stream }) {
   const local = stream.id === "cadre-de-vie";
   return (
     <section className="closing">
-      <p>Vous avez suivi : {stream.label}</p>
+      <p>Vous avez suivi&nbsp;: {stream.label}</p>
       <h2>{question ? <QuestionTitle text={question.question} /> : (local ? "Et près de chez moi\u00a0?" : "Continuez avec une autre question")}</h2>
       <div className="closing__links">
         {question && <Link className="closing__button" to={`/questions/${question.slug}`}>Voir la réponse</Link>}

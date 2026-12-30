@@ -81,8 +81,8 @@ it is never decoration.
 
 ## Accessibility & Inclusion
 
-Target **WCAG 2.1 AA**, already reflected in the codebase: the ink ramp and accent
-inks (`--coral-ink`, `--rouge-ink`, `--positive-ink`) are tuned for AA contrast on
+Target **WCAG 2.1 AA**, already reflected in the codebase: the text colours
+(`--ink`, `--ink-soft`, `--coral-ink`) are tuned for AA contrast on
 the cream canvas, focus-visible outlines are present, and all motion has a
 `prefers-reduced-motion` path. Because color carries data meaning, encodings must
 not rely on hue alone — pair color with line style (the OECD average is dashed),
