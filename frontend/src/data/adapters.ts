@@ -5,9 +5,9 @@ import type {
   PerformanceKpi, PerfStatus, PerCapitaRaw, PerCapitaView, SecondaryBlock,
   LocalFinancesKpi, LocalEntity,
 } from "./types";
-import { type Polarity, fmtContext, fmtNumber, fmtPercent, fmtValue } from "./format";
+import { fmtAxis, fmtContext, fmtNumber, fmtPercent, fmtValue } from "./format";
 
-export interface AdaptBase { slug: string; title: string; explainer: string; unit: Unit; polarity: Polarity }
+export interface AdaptBase { slug: string; title: string; explainer: string; unit: Unit }
 
 // Averages a payload may carry, with their on-screen labels. OECD_AVG is the
 // unweighted mean of the 6 peers (never an OECD average); EU27_AVG and OECD_REP
@@ -74,7 +74,7 @@ export const withPerCapita = <R extends { per_capita?: PerCapitaRaw }>(
 
 export function adaptStandard(raw: StdSeriesKpi, b: AdaptBase): KpiView {
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: b.unit, xKind: "year",
     series: [franceSeries(raw.france)],
     comparison: averageSeries(raw.peers),
@@ -89,7 +89,7 @@ export function adaptSustainability(raw: SustainabilityKpi, b: AdaptBase): KpiVi
   const deficitPeers = (raw.peers as any)?.deficit as Record<string, RawPoint[]> | undefined;
   const debtPeers = (raw.peers as any)?.debt as Record<string, RawPoint[]> | undefined;
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "percent", xKind: "year",
     series: [franceSeries(raw.france)],
     comparison: averageSeries(deficitPeers),
@@ -143,7 +143,7 @@ export function adaptDeficitSubsector(raw: DeficitSubsectorKpi, b: AdaptBase): K
     id: key, label, role: i === 0 ? "france" : "secondary", points: yearPoints(raw.subsectors[key][field]),
   }));
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "percent", xKind: "year",
     series: lines("pct_gdp"),
     secondary: { title: "En milliards d’euros courants", unit: "eur_bn", series: lines("eur_bn") },
@@ -173,7 +173,7 @@ export function adaptForecastErrors(raw: ForecastErrorsKpi, b: AdaptBase): KpiVi
     ...pending.map((p) => `${p.year} : prévision du gouvernement (notification d’${p.plan} ${p.year}), constat attendu au printemps ${p.year + 1}.`),
   ].filter(Boolean).join(" ");
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "pp", xKind: "year",
     series: [
       line(errorYears, "france", "Écart constaté − prévu", "france", raw.france),
@@ -184,6 +184,8 @@ export function adaptForecastErrors(raw: ForecastErrorsKpi, b: AdaptBase): KpiVi
       series: [line(years, "planned", "Prévu", "france", raw.planned), line(years, "outturn", "Constaté", "secondary", raw.outturn)],
     },
     latest: latestFrom(raw.france, "pp", raw.latest ?? undefined),
+    // A count, not a rank: "highest since…" on a forecast error would read as a verdict.
+    context: `Déficit plus élevé que prévu ${raw.france.filter((r) => r.value < 0).length} années sur ${raw.france.length}.`,
     ...meta(raw),
   };
 }
@@ -216,7 +218,7 @@ export function adaptProcurement(raw: ProcurementKpi, b: AdaptBase): KpiView {
     ? [["France entière", pct(ref.value), pct(ref.fill_rate ?? null), fmtNumber(ref.n), pct(refNoComp.value)]] : [];
   const dep = raw.by_departement;
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "percent", xKind: "year",
     series: withProvisional(raw.france, "france", "Une seule offre reçue", (r) => filled(r.fill_rate)),
     secondary: {
@@ -259,8 +261,10 @@ export const PERFORMANCE_STATUS: Record<PerfStatus | "unassessed", string> = {
 const PERFORMANCE_LINES = ["met", "improved", "not_improved", "not_reported"] as const;
 export function adaptPerformance(raw: PerformanceKpi, b: AdaptBase): KpiView {
   const years = raw.detail_years;
+  const unreported = raw.categories.not_reported.find((r) => r.year === raw.latest?.year);
   return {
     ...adaptStandard(raw, b),
+    context: unreported && `Résultat non renseigné pour ${fmtAxis(unreported.value, "percent")} des indicateurs.`,
     series: [{ id: "france", label: PERFORMANCE_STATUS.met, role: "france", points: yearPoints(raw.france) }],
     secondary: {
       title: "Répartition des indicateurs (% du total)", unit: "percent",
@@ -287,7 +291,7 @@ export function adaptOutcomes(raw: OutcomesKpi, b: AdaptBase): KpiView {
     { title: "Dépenses publiques de santé par habitant", lines: [["france", "France"]] },
   ]);
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "percent", xKind: "year",
     series: [{ id: "health_spend", label: "Dépenses de santé (% du PIB)", role: "france", points: yearPoints(spend) }],
     secondary: lifeBlock,
@@ -317,7 +321,7 @@ export function adaptTaxExpenditure(raw: TaxExpenditureKpi, b: AdaptBase): KpiVi
     perCapita.latest = latestFrom(raw.per_capita!.series.france.filter((p) => !projected.has(p.year)), "eur_hab");
   }
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "eur_bn", xKind: "year",
     series: [{ id: "tax_cost", label: "Coût des dépenses fiscales", role: "france", points }],
     perCapita,
@@ -340,7 +344,7 @@ export function adaptMonthly(raw: MonthlyKpi, b: AdaptBase): KpiView {
   const toPoints = (vals: number[]) => months.map((m, i) => ({ x: m, y: vals[i] }));
   const lastIdx = months.length - 1;
   return {
-    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer, polarity: b.polarity,
+    slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "eur", xKind: "month",
     series: [
       { id: "revenues", label: "Recettes (cumul, €)", role: "france", points: toPoints(raw.revenues.total as number[]) },
@@ -349,6 +353,7 @@ export function adaptMonthly(raw: MonthlyKpi, b: AdaptBase): KpiView {
     // No year-on-year figure: the payload has the change in revenue and in spending, not in
     // the balance shown here, and a revenue change beside a deficit reads as the deficit's.
     latest: { year: monthFr(raw.last_month), value: (raw.balance.cumulative as number[])[lastIdx], unit: "eur" },
+    context: `${fmtValue((raw.revenues.total as number[])[lastIdx], "eur")} de recettes et ${fmtValue((raw.spending.total as number[])[lastIdx], "eur")} de dépenses depuis janvier.`,
     notice: raw.discrepancies?.map((d) =>
       `Pour ${monthFr(d.month)}, le total des recettes publié par le ministère (${fmtValue(d.published, "eur")}) ne correspond pas à la somme de ses propres lignes (${fmtValue(d.computed, "eur")}). Nous affichons cette somme.`,
     ).join(" ") || undefined,

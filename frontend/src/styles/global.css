@@ -72,19 +72,18 @@ ul {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-5) var(--space-5);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: var(--space-3) var(--space-5);
+  padding: 22px var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) 40px;
   border-bottom: 1px solid var(--rule);
 }
 .brand {
-  grid-column: 1;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2rem, 4.2vw, 3.1rem);
-  letter-spacing: -0.025em;
+  font-size: 30px;
   color: var(--ink);
   text-decoration: none;
   line-height: 1;
@@ -92,20 +91,11 @@ ul {
 .brand:hover {
   color: var(--coral-ink);
 }
-.tagline {
-  grid-column: 1;
-  font-size: 1.05rem;
-  color: var(--ink-soft);
-  font-style: italic;
-  font-family: var(--font-display);
-  max-width: 42ch;
-}
 .header-nav {
-  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  font-size: 0.95rem;
+  gap: var(--space-2) 28px;
+  font-size: 16px;
   font-weight: 500;
 }
 .header-nav a {
@@ -114,20 +104,10 @@ ul {
 .header-nav a:hover {
   text-decoration: underline;
 }
-.last-updated {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: start;
-  justify-self: end;
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  padding: 0.35em 0.85em;
-  white-space: nowrap;
+.header-nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
 .app-footer {
@@ -139,8 +119,11 @@ ul {
   max-width: var(--container);
   margin: 0 auto;
   padding: var(--space-5);
-  font-size: 0.86rem;
-  color: var(--ink-faint);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.app-footer p + p {
+  padding-top: 0;
 }
 .footer-links {
   width: 100%;
@@ -270,15 +253,12 @@ ul {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  color: var(--ink-soft);
 }
-.yoy--good {
-  color: var(--positive-ink);
-}
-.yoy--bad {
-  color: var(--rouge-ink);
-}
-.yoy--neutral {
-  color: var(--ink-faint);
+.kpi-card__unit {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-soft);
 }
 .kpi-card .recharts-wrapper {
   margin-top: auto;
@@ -661,7 +641,7 @@ ul {
 }
 .stat-callout__year {
   font-size: 0.95rem;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   letter-spacing: 0.02em;
 }
 .stat-callout__yoy {
@@ -944,14 +924,6 @@ ul {
 @media (max-width: 620px) {
   body {
     font-size: 16px;
-  }
-  .app-header {
-    grid-template-columns: 1fr;
-  }
-  .last-updated {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
   }
   .app-shell > main {
     padding: var(--space-6) var(--space-4) var(--space-7);

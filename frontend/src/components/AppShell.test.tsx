@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AppShell } from "./AppShell";
 
@@ -15,7 +15,12 @@ describe("AppShell", () => {
     expect(screen.getByRole("banner")).toHaveTextContent(/Fiscoscope/i);
     expect(screen.getByText(/Dernière mise à jour/i)).toHaveTextContent(/21 mai 2026/);
     expect(screen.getByText("contenu")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Finances locales" })).toHaveAttribute("href", "/finances-locales");
-    expect(screen.getByRole("link", { name: "Où vont 1 000 €" })).toHaveAttribute("href", "/depenses");
+    expect(screen.getByRole("contentinfo")).toContainElement(screen.getByText(/Dernière mise à jour/i));
+    const nav = within(screen.getByRole("navigation", { name: "Navigation principale" }));
+    expect(nav.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Le trajet", "/"], ["Les questions", "/questions"],
+      ["Tous les indicateurs", "/indicateurs"], ["Finances locales", "/finances-locales"],
+    ]);
+    expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Le trajet");
   });
 });

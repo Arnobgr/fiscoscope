@@ -131,7 +131,6 @@ export interface SpendingBreakdownData {
 }
 
 // ---- Normalized view model (what components consume) --------------------
-import type { Polarity } from "./format";
 export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";
 export type XKind = "year" | "month";
 export interface ViewPoint { x: number | string; y: number | null; note?: string } // null: a gap in the line; note: shown in the tooltip
@@ -154,7 +153,7 @@ export interface KpiView {
   title: string;           // French label (from registry)
   explainer: string;       // French explainer (from registry)
   unit: Unit;
-  polarity: Polarity;      // whether a rise is good/bad/neutral (drives YoY color)
+  unitLabel?: string;      // what the figure is a share of, e.g. "% des recettes publiques" (from registry)
   xKind: XKind;
   series: ViewSeries[];        // primary chart series (france first)
   comparison?: ViewSeries;     // an average (6-country mean, EU27 or OECD — label says which); undefined when unavailable

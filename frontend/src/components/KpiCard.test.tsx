@@ -17,8 +17,13 @@ describe("KpiCard", () => {
     // latest overhead value 2025 formatted as fr percent
     expect(screen.getByTestId("kpi-latest").textContent).toMatch(/%/);
   });
-  it("renders a YoY direction indicator", () => {
+  it("says what the figure is a share of", () => {
+    renderCard(overhead, "overhead_rate");
+    expect(screen.getByText("% de la dépense publique")).toBeInTheDocument();
+  });
+  it("renders a YoY direction indicator, without a verdict", () => {
     renderCard(overhead, "overhead_rate");
     expect(screen.getByTestId("kpi-yoy")).toHaveAttribute("data-dir");
+    expect(screen.getByRole("link").innerHTML).not.toMatch(/favorable|yoy--(good|bad)/);
   });
 });

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { KpiView } from "../data/types";
 import { Sparkline } from "./Sparkline";
-import { fmtHeadline, fmtYoy, yoySentiment } from "../data/format";
+import { fmtHeadline, fmtYoy } from "../data/format";
 
 const BADGES: Record<string, string> = {
   OECD_AVG: "vs 6 pays", EU27_AVG: "vs UE à 27", OECD_REP: "vs OCDE",
@@ -10,7 +10,6 @@ const BADGES: Record<string, string> = {
 
 export function KpiCard({ view, index = 0 }: { view: KpiView; index?: number }) {
   const yoy = view.latest?.yoy != null ? fmtYoy(view.latest.yoy, view.latest.unit) : null;
-  const sentiment = yoy ? yoySentiment(yoy.dir, view.polarity) : "neutral";
   const badge = view.comparison ? BADGES[view.comparison.id] : undefined;
   const spark = view.series[0];
   return (
@@ -23,19 +22,15 @@ export function KpiCard({ view, index = 0 }: { view: KpiView; index?: number }) 
           </span>
         )}
         {yoy && (
-          <span data-testid="kpi-yoy" data-dir={yoy.dir} data-sentiment={sentiment} className={`kpi-card__yoy yoy--${sentiment}`}>
+          <span data-testid="kpi-yoy" data-dir={yoy.dir} className="kpi-card__yoy">
             <span className="kpi-card__yoy-glyph" aria-hidden="true">
               {yoy.dir === "up" ? "▲" : yoy.dir === "down" ? "▼" : "▬"}
             </span>
             {yoy.text}
-            {sentiment !== "neutral" && (
-              <span className="sr-only">
-                {sentiment === "good" ? " (évolution favorable)" : " (évolution défavorable)"}
-              </span>
-            )}
           </span>
         )}
       </div>
+      {view.unitLabel && <span className="kpi-card__unit">{view.unitLabel}</span>}
       {view.context && <span data-testid="kpi-context" className="kpi-card__context">{view.context}</span>}
       {spark?.points.length ? <Sparkline series={spark} /> : null}
       {view.latest && (

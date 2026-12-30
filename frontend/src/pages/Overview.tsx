@@ -4,10 +4,12 @@ import { REGISTRY, THEMES, buildView } from "../data/registry";
 import { getKpi } from "../data/api";
 import type { KpiView } from "../data/types";
 import { KpiCard, KpiCardSkeleton, KpiCardError } from "../components/KpiCard";
+import { usePageTitle } from "../components/usePageTitle";
 
 type Card = { slug: string; ok: true; view: KpiView } | { slug: string; ok: false };
 
 export function Overview() {
+  usePageTitle("Tous les indicateurs");
   const [cards, setCards] = useState<Card[] | null>(null); // null = loading
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -45,7 +47,7 @@ export function Overview() {
         et, lorsque c’est possible, comparaison avec d’autres pays.
       </p>
       <p className="overview__teaser">
-        <Link to="/depenses">Où vont 1 000 € de dépense publique ?</Link> Retraites, hôpitaux,
+        <Link to="/">Où vont 1 000 € de dépense publique ?</Link> Retraites, hôpitaux,
         écoles, intérêts de la dette : la répartition, année par année.
       </p>
 

@@ -6,7 +6,7 @@ import overhead from "../fixtures/kpi_overhead_rate.json";
 import sustainability from "../fixtures/kpi_sustainability.json";
 import debtService from "../fixtures/kpi_debt_service.json";
 
-const base = { slug: "overhead_rate", title: "T", explainer: "E", unit: "percent" as const, polarity: "higher_bad" as const };
+const base = { slug: "overhead_rate", title: "T", explainer: "E", unit: "percent" as const };
 
 describe("adaptStandard", () => {
   const v = adaptStandard(overhead as any, base);
@@ -32,7 +32,7 @@ describe("adaptStandard", () => {
 
 describe("adaptSustainability", () => {
   const v = adaptSustainability(sustainability as any,
-    { slug: "sustainability", title: "T", explainer: "E", unit: "percent", polarity: "higher_good" });
+    { slug: "sustainability", title: "T", explainer: "E", unit: "percent" });
   it("primary = deficit, comparison = OECD_AVG deficit", () => {
     expect(v.series[0].points.find((p) => p.x === 2024)?.y).toBe(-5.76);
     expect(v.comparison?.role).toBe("oecd");
@@ -55,7 +55,7 @@ import monthly from "../fixtures/kpi_monthly_execution.json";
 
 describe("adaptOutcomes", () => {
   const v = adaptOutcomes(outcomes as any,
-    { slug: "outcomes", title: "T", explainer: "E", unit: "mixed", polarity: "neutral" });
+    { slug: "outcomes", title: "T", explainer: "E", unit: "mixed" });
   it("primary = health spend %GDP, secondary = life expectancy", () => {
     expect(v.series[0].points[0]).toEqual({ x: 1995, y: 6.9 });
     expect(v.secondary?.unit).toBe("years");
@@ -67,7 +67,7 @@ describe("adaptOutcomes", () => {
 
 describe("adaptTaxExpenditure", () => {
   const v = adaptTaxExpenditure(taxexp as any,
-    { slug: "tax_expenditure", title: "T", explainer: "E", unit: "eur_bn", polarity: "higher_bad" });
+    { slug: "tax_expenditure", title: "T", explainer: "E", unit: "eur_bn" });
   it("plots total_cost_eur_bn and labels projections in the tooltip", () => {
     expect(v.series[0].points[0]).toEqual({ x: 1999, y: 52.95 });
     expect(v.series[0].points.slice(-3)).toEqual([
@@ -85,7 +85,7 @@ describe("adaptTaxExpenditure", () => {
 
 describe("adaptMonthly", () => {
   const v = adaptMonthly(monthly as any,
-    { slug: "monthly_execution", title: "T", explainer: "E", unit: "eur", polarity: "neutral" });
+    { slug: "monthly_execution", title: "T", explainer: "E", unit: "eur" });
   it("uses a month x-axis with revenue/spending series", () => {
     expect(v.xKind).toBe("month");
     const ids = v.series.map((s) => s.id);
@@ -99,7 +99,7 @@ describe("adaptMonthly", () => {
   });
   it("says when the published total is not the sum of its lines, and only then", () => {
     expect(v.notice?.replace(/\s/g, " ")).toBe("Pour septembre 2026, le total des recettes publié par le ministère (219,1 Md€) ne correspond pas à la somme de ses propres lignes (270,0 Md€). Nous affichons cette somme.");
-    const base = { slug: "monthly_execution", title: "T", explainer: "E", unit: "eur" as const, polarity: "neutral" as const };
+    const base = { slug: "monthly_execution", title: "T", explainer: "E", unit: "eur" as const };
     // [] once the ministry corrects its file; undefined from an API without the correction.
     for (const discrepancies of [[], undefined]) {
       expect(adaptMonthly({ ...monthly, discrepancies }, base).notice).toBeUndefined();
@@ -127,7 +127,7 @@ describe("Eurostat-based KPIs", () => {
   });
   it("pensions: share of spending first, % of GDP as secondary with its own peers", () => {
     const v = adaptPensions(pensions as unknown as PensionsKpi,
-      { slug: "pensions", title: "T", explainer: "E", unit: "percent", polarity: "neutral" });
+      { slug: "pensions", title: "T", explainer: "E", unit: "percent" });
     expect(v.series[0].role).toBe("france");
     expect(v.secondary?.title).toMatch(/PIB/);
     expect(v.secondary?.comparison?.id).toBe("EU27_AVG");
@@ -135,7 +135,7 @@ describe("Eurostat-based KPIs", () => {
   });
   it("deficit by sub-sector: State first, then local, social security and total, in % and Md€", () => {
     const v = adaptDeficitSubsector(deficitRaw,
-      { slug: "deficit_subsector", title: "T", explainer: "E", unit: "percent", polarity: "higher_good" });
+      { slug: "deficit_subsector", title: "T", explainer: "E", unit: "percent" });
     expect(v.series.map((s) => s.id)).toEqual(["central", "local", "social_security", "total"]);
     expect(v.series[0].role).toBe("france");
     expect(v.latest?.value).toBe(deficitRaw.latest?.value);
@@ -145,7 +145,7 @@ describe("Eurostat-based KPIs", () => {
   });
   it("sustainability: debt-holders panel with three series", () => {
     const v = adaptSustainability(sustainability as unknown as SustainabilityKpi,
-      { slug: "sustainability", title: "T", explainer: "E", unit: "percent", polarity: "higher_good" });
+      { slug: "sustainability", title: "T", explainer: "E", unit: "percent" });
     expect(v.panels?.[0].series.map((s) => s.id)).toEqual(["non_residents", "central_bank", "other_residents"]);
     expect(v.panels?.[0].note).toMatch(/2020/);
   });
@@ -219,7 +219,7 @@ describe("localBlocks", () => {
 });
 
 describe("adaptProcurement (roadmap 5.1)", () => {
-  const v = adaptProcurement(procurement as unknown as ProcurementKpi, { ...base, slug: "procurement_competition", polarity: "neutral" });
+  const v = adaptProcurement(procurement as unknown as ProcurementKpi, { ...base, slug: "procurement_competition" });
   it("keeps the current year off the main line, the card and the headline", () => {
     const provisional = procurement.france.filter((p) => (p as { provisional?: boolean }).provisional).map((p) => p.year);
     expect(provisional.length).toBe(1);

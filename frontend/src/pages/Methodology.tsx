@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
+import { usePageTitle } from "../components/usePageTitle";
 
 export function Methodology() {
+  usePageTitle("Méthodologie");
   return (
     <article className="methodology-page">
-      <nav className="breadcrumb"><Link to="/">← Tous les indicateurs</Link></nav>
+      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
       <h1>Méthodologie</h1>
       <p>
         Fiscoscope mesure la productivité et l’efficacité de l’administration publique française
@@ -79,8 +81,9 @@ export function Methodology() {
         pour une série d’au moins dix ans) ; la France au plus haut ou au plus bas des pays
         comparés, l’année la plus récente où tous ont une valeur (les moyennes ne comptent pas comme
         un pays) ; sinon, l’évolution sur dix ans. Les prévisions sont exclues. Les révisions des
-        années passées par l’INSEE ou Eurostat peuvent changer la phrase. Les cibles de performance
-        (liste d’indicateurs différente chaque année) et l’exécution mensuelle n’en ont pas. Pour la
+        années passées par l’INSEE ou Eurostat peuvent changer la phrase. Trois
+        indicateurs ont un simple décompte ou montant, sans rang : les cibles de performance (liste
+        d’indicateurs différente chaque année), les prévisions de déficit et l’exécution mensuelle. Pour la
         commande publique, la phrase donne la part des marchés dont le nombre d’offres est connu.
       </p>
     </article>

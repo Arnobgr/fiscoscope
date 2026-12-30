@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { usePageTitle } from "../components/usePageTitle";
 import { getKpi } from "../data/api";
 import { PERFORMANCE_STATUS } from "../data/adapters";
 import type {
@@ -121,6 +122,7 @@ function Mission({ mission, index }: { mission: PerfMission; index: number }) {
 }
 
 export function PerformanceDetail() {
+  usePageTitle("Cibles et résultats de l’État");
   const [params, setParams] = useSearchParams();
   const [years, setYears] = useState<number[] | null>(null);
   const [loaded, setLoaded] = useState<Detail | null>(null);

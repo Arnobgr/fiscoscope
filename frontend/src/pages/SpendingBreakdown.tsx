@@ -5,6 +5,7 @@ import { PEERS } from "../data/adapters";
 import { fmtEurBn, fmtEurHab } from "../data/format";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
 import type { SpendingBreakdownData, SpendingYear } from "../data/types";
+import { usePageTitle } from "../components/usePageTitle";
 
 // ?annee=2010&comparaison=DEU, so a view can be linked. No UK in Eurostat.
 const COMPARATORS: [string, string][] = [
@@ -33,6 +34,7 @@ function borrowedText(borrowed: number): string {
 }
 
 export function SpendingBreakdown() {
+  usePageTitle("Où vont 1\u00a0000\u00a0€ de dépense publique");
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState<SpendingBreakdownData | null>(null);
   const [error, setError] = useState(false);
@@ -45,7 +47,7 @@ export function SpendingBreakdown() {
     return () => { live = false; };
   }, []);
 
-  if (error) return <p className="state">La répartition des dépenses n’a pas pu être chargée. <Link to="/">Tous les indicateurs</Link></p>;
+  if (error) return <p className="state">La répartition des dépenses n’a pas pu être chargée. <Link to="/">Le trajet</Link></p>;
   if (!data) return <p className="state">Chargement…</p>;
 
   const years = Object.keys(data.years).sort().reverse();
@@ -76,7 +78,7 @@ export function SpendingBreakdown() {
 
   return (
     <article className="perf-page">
-      <nav className="breadcrumb"><Link to="/">← Tous les indicateurs</Link></nav>
+      <nav className="breadcrumb"><Link to="/">← Le trajet</Link></nav>
       <h1>Où vont 1 000 € de dépense publique</h1>
       <p className="perf-page__intro">
         Sur 1 000 € dépensés par l’État, les collectivités locales et la sécurité sociale réunis,

@@ -6,6 +6,8 @@ import { KpiDetail } from "./pages/KpiDetail";
 import { Methodology } from "./pages/Methodology";
 import { PerformanceDetail } from "./pages/PerformanceDetail";
 import { LocalFinances } from "./pages/LocalFinances";
+import { NotFound } from "./pages/NotFound";
+import { Trajet } from "./pages/Trajet";
 import { SpendingBreakdown } from "./pages/SpendingBreakdown";
 
 export default function App() {
@@ -13,12 +15,14 @@ export default function App() {
   return (
     <AppShell lastUpdated={meta?.last_run}>
       <Routes>
-        <Route path="/" element={<Overview />} />
+        <Route path="/" element={<Trajet />} />
+        <Route path="/indicateurs" element={<Overview />} />
         <Route path="/kpi/:slug" element={<KpiDetail />} />
         <Route path="/methodologie" element={<Methodology />} />
         <Route path="/performance" element={<PerformanceDetail />} />
         <Route path="/finances-locales" element={<LocalFinances />} />
         <Route path="/depenses" element={<SpendingBreakdown />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
   );

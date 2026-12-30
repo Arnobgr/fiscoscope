@@ -6,6 +6,7 @@ import { fmtYears } from "../data/format";
 import { TimeSeriesChart } from "../components/TimeSeriesChart";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
 import type { KpiView, LocalEntity, LocalFinancesKpi } from "../data/types";
+import { usePageTitle } from "../components/usePageTitle";
 
 // ?niveau=departement|region&code=33 (roadmap 4.3), so a territory can be linked.
 type Level = "departement" | "region";
@@ -37,6 +38,7 @@ function Headline({ entity }: { entity: LocalEntity }) {
 }
 
 export function LocalFinances() {
+  usePageTitle("Finances locales");
   const [params, setParams] = useSearchParams();
   const level = LEVELS.find((l) => l.id === params.get("niveau")) ?? LEVELS[0];
   const [loaded, setLoaded] = useState<{ file: string; data: LocalFinancesKpi } | null>(null);
@@ -57,13 +59,13 @@ export function LocalFinances() {
   const entity = entities.find((e) => e.code === params.get("code"));
   const base: KpiView | null = data && entity ? {
     slug: "finances_locales", apiId: level.file, title: entity.name, explainer: "", unit: "eur_hab",
-    polarity: "neutral", xKind: "year", series: [], source: data.source, methodology: data.methodology,
+    xKind: "year", series: [], source: data.source, methodology: data.methodology,
   } : null;
 
-  if (error) return <p className="state">Les finances locales n’ont pas pu être chargées. <Link to="/">Tous les indicateurs</Link></p>;
+  if (error) return <p className="state">Les finances locales n’ont pas pu être chargées. <Link to="/indicateurs">Tous les indicateurs</Link></p>;
   return (
     <article className="kpi-detail local-page">
-      <nav className="breadcrumb"><Link to="/">← Tous les indicateurs</Link></nav>
+      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
       <h1>Finances locales</h1>
       <p className="kpi-detail__explainer">
         Les comptes de chaque département et de chaque région, en euros par habitant, publiés par

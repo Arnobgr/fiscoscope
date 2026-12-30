@@ -12,6 +12,10 @@ describe("registry", () => {
       expect(e.apiId).toBe(`kpi_${e.slug}`);
       expect(e.title.length).toBeGreaterThan(0);
       expect(e.explainer.length).toBeGreaterThan(10);
+      expect(e.unitLabel.length, e.slug).toBeGreaterThan(0);
+      // The figure already carries its unit (Md€, ×, pt): the label must not repeat it.
+      if (e.unit !== "percent" && e.unit !== "mixed") expect(e.unitLabel, e.slug).not.toMatch(/€|euros|points/);
+      expect(e.title + e.explainer).not.toMatch(/friction/i);
     }
   });
   it("bySlug finds an entry", () => {
@@ -28,14 +32,18 @@ describe("registry", () => {
     expect(title).toBe("Affaires économiques, environnement et logement");
     expect(title).not.toMatch(/productiv/i);
   });
-  it("every KPI with a yearly history gets a context sentence (roadmap 2.4)", async () => {
-    // performance: the indicator set changes every year; monthly_execution: no yearly history;
-    // forecast_errors: a rank ("highest since…") of forecast errors would read as a verdict.
-    const without = new Set(["performance", "monthly_execution", "forecast_errors"]);
+  it("every KPI gets a context sentence (roadmap 2.4)", async () => {
+    // These three get a plain count or amount, never a rank. performance: the indicator set changes
+    // every year; monthly_execution: no yearly history; forecast_errors: a rank would read as a verdict.
+    const plain: Record<string, string> = {
+      performance: "Résultat non renseigné pour 20 % des indicateurs.",
+      monthly_execution: "311,5 Md€ de recettes et 383,9 Md€ de dépenses depuis janvier.",
+      forecast_errors: "Déficit plus élevé que prévu 8 années sur 16.",
+    };
     for (const e of REGISTRY) {
       const raw = (await import(`../fixtures/${e.apiId}.json`)).default;
       const view = buildView(e.slug, raw);
-      if (without.has(e.slug)) expect(view.context).toBeUndefined();
+      if (plain[e.slug]) expect(view.context?.replace(/\s/g, " ")).toBe(plain[e.slug]);
       else expect(view.context, e.slug).toMatch(/\.$/);
     }
   });

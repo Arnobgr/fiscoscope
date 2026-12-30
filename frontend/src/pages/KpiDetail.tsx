@@ -1,9 +1,11 @@
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useKpiView } from "../data/useData";
+import { bySlug } from "../data/registry";
 import { TimeSeriesChart } from "../components/TimeSeriesChart";
 import { StatCallout } from "../components/StatCallout";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
 import type { KpiView, SecondaryBlock, TableBlock } from "../data/types";
+import { usePageTitle } from "../components/usePageTitle";
 
 // ?vue=habitant switches to the "€ par habitant" view (roadmap 2.1), so the view can be linked.
 const PER_CAPITA_PARAM = "habitant";
@@ -49,16 +51,17 @@ function Table({ table, index }: { table: TableBlock; index: number }) {
 
 export function KpiDetail() {
   const { slug = "" } = useParams();
+  usePageTitle(bySlug(slug)?.title);
   const [params, setParams] = useSearchParams();
   const { view, error } = useKpiView(slug);
-  if (error) return <p className="state">Cet indicateur n’a pas pu être chargé. <Link to="/">Tous les indicateurs</Link></p>;
+  if (error) return <p className="state">Cet indicateur n’a pas pu être chargé. <Link to="/indicateurs">Tous les indicateurs</Link></p>;
   if (!view) return <p className="state">Chargement…</p>;
   const perCapita = params.get("vue") === PER_CAPITA_PARAM ? view.perCapita : undefined;
   const blocks = perCapita ? perCapita.blocks
     : [view.secondary, ...(view.panels ?? [])].filter((block): block is SecondaryBlock => !!block);
   return (
     <article className="kpi-detail">
-      <nav className="breadcrumb"><Link to="/">← Tous les indicateurs</Link></nav>
+      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
       <h1>{view.title}</h1>
       <p className="kpi-detail__explainer">{view.explainer}</p>
       {view.perCapita && (
