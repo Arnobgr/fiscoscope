@@ -18,9 +18,9 @@ describe("AppShell", () => {
     expect(screen.getByRole("contentinfo")).toContainElement(screen.getByText(/Dernière mise à jour/i));
     const nav = within(screen.getByRole("navigation", { name: "Navigation principale" }));
     expect(nav.getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Le trajet", "/"], ["Les questions", "/questions"],
-      ["Tous les indicateurs", "/indicateurs"], ["Finances locales", "/finances-locales"],
+      ["Explorer", "/"], ["Toutes les questions", "/questions"],
+      ["Tous les indicateurs", "/indicateurs"], ["Près de chez vous", "/finances-locales"],
     ]);
-    expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Le trajet");
+    expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Explorer");
   });
 });

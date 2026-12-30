@@ -6,9 +6,9 @@ import type { KpiView, ViewSeries } from "../data/types";
 import { fmtValue, fmtAxis } from "../data/format";
 
 const COLORS: Record<ViewSeries["role"], string> = {
-  france: "#0055A4", oecd: "#8A8576", peer: "#A39E90", secondary: "#CC785C",
+  france: "#0b1f4b", oecd: "#6d6a60", peer: "#A39E90", secondary: "#CC785C",
 };
-// Fixed per-series hues, none near France's bleu: muted peer countries, then the
+// Fixed per-series hues, none near France's navy: muted peer countries, then the
 // lines of multi-series charts (deficit by sub-sector, debt holders).
 const SERIES_COLORS: Record<string, string> = {
   DEU: "#5F8A78", ESP: "#B8894A", ITA: "#A06A5E", NLD: "#C08A9A", GBR: "#8A6C93", SWE: "#7D8A45",
@@ -65,7 +65,7 @@ export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: st
           }} />
           {view.breaks?.map((b) => (
             <ReferenceLine key={b.x} x={b.x} stroke="#8A8576" strokeDasharray="4 4"
-              label={{ value: b.label, position: "insideTopRight", fill: "#4A4740", fontSize: 12 }} />
+              label={{ value: b.label, position: "insideTopRight", fill: "#4A4740", fontSize: 14 }} />
           ))}
           <Legend />
           {active.map((s) => {

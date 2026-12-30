@@ -8,10 +8,10 @@ export function AppShell({ lastUpdated, children }: { lastUpdated?: string; chil
       <header role="banner" className="app-header">
         <Link to="/" className="brand">Fiscoscope</Link>
         <nav className="header-nav" aria-label="Navigation principale">
-          <NavLink to="/" end>Le trajet</NavLink>
-          <NavLink to="/questions">Les questions</NavLink>
+          <NavLink to="/" end>Explorer</NavLink>
+          <NavLink to="/questions">Toutes les questions</NavLink>
           <NavLink to="/indicateurs">Tous les indicateurs</NavLink>
-          <NavLink to="/finances-locales">Finances locales</NavLink>
+          <NavLink to="/finances-locales">Près de chez vous</NavLink>
         </nav>
       </header>
       <main>{children}</main>

@@ -9,7 +9,7 @@ function renderAt(path: string) {
 }
 
 describe("routes", () => {
-  it("opens on Le trajet", () => {
+  it("opens on the 1 000 €", () => {
     renderAt("/");
     expect(screen.getByRole("heading", { level: 1 }).textContent?.replace(/\s/g, " ")).toBe("Où vont 1 000 € d’argent public ?");
   });

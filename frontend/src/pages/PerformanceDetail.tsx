@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { usePageTitle } from "../components/usePageTitle";
 import { getKpi } from "../data/api";
 import { PERFORMANCE_STATUS } from "../data/adapters";
+import { fmtValue } from "../data/format";
 import type {
   PerformanceKpi, PerformanceDetail as Detail, PerfCounts, PerfMission, PerfRow, PerfStatus,
 } from "../data/types";
@@ -18,9 +19,8 @@ const keep = (filter: Filter, status: PerfStatus | null) =>
   || (filter === "missed" ? status === "improved" || status === "not_improved" : status === "not_reported");
 
 const COUNTED = ["met", "improved", "not_improved", "not_reported"] as const;
-const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 // Values are shown as published: numbers formatted fr-FR, text (e.g. "26 500 000", "-") untouched.
-const cell = (v: string | number | null) => (v == null ? "—" : typeof v === "number" ? nf.format(v) : v);
+const cell = (v: string | number | null) => (v == null ? "—" : typeof v === "number" ? fmtValue(v, "mixed") : v);
 
 // Keep only the rows matching the filter; drop the branches left empty.
 function filterMission(m: PerfMission, filter: Filter): PerfMission | null {

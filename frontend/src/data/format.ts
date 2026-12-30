@@ -5,8 +5,9 @@ const MINUS = "−"; // fr typographic minus sign (Intl emits ASCII "-" on some 
 const nf = (min: number, max: number) =>
   new Intl.NumberFormat("fr-FR", { minimumFractionDigits: min, maximumFractionDigits: max, signDisplay: "negative" });
 
-// Format a number in fr-FR, normalizing the leading sign to U+2212.
-const num = (v: number, min: number, max: number) => nf(min, max).format(v).replace("-", MINUS);
+// Format a number in fr-FR, normalizing the leading sign to U+2212 and the thousands
+// separator to a full space: the narrow one disappears after a "1" in Albert Sans.
+const num = (v: number, min: number, max: number) => nf(min, max).format(v).replace("-", MINUS).replace(/\u202f/g, "\u00a0");
 
 export function fmtPercent(v: number, decimals = 2): string {
   return `${num(v, decimals, decimals)}\u00a0%`;

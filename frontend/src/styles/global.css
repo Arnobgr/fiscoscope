@@ -14,42 +14,38 @@ html {
 }
 body {
   font-family: var(--font-body);
-  background-color: var(--cream);
-  color: var(--ink);
+  background-color: var(--bg);
+  color: var(--fg);
   line-height: 1.6;
   font-size: 17px;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "ss01", "cv05";
-  /* slim coral masthead rule — the Anthropic accent (chrome, not tricolore) */
-  border-top: 3px solid var(--coral);
 }
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400; /* Gloock has one weight */
   line-height: 1.12;
   letter-spacing: -0.01em;
-  color: var(--ink);
   text-wrap: balance;
 }
 p {
   text-wrap: pretty;
 }
 a {
-  color: var(--coral-ink);
+  color: inherit;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 a:hover {
-  color: var(--ink);
+  text-decoration-thickness: 2px;
 }
 ul {
   padding-left: 1.1em;
 }
 :focus-visible {
-  outline: 2px solid var(--coral);
+  outline: 2px solid var(--fg);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -82,21 +78,15 @@ ul {
 }
 .brand {
   font-family: var(--font-display);
-  font-weight: 600;
   font-size: 30px;
-  color: var(--ink);
   text-decoration: none;
   line-height: 1;
-}
-.brand:hover {
-  color: var(--coral-ink);
 }
 .header-nav {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) 28px;
   font-size: 16px;
-  font-weight: 500;
 }
 .header-nav a {
   text-decoration: none;
@@ -105,8 +95,8 @@ ul {
   text-decoration: underline;
 }
 .header-nav a[aria-current="page"] {
-  color: var(--ink);
   text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
 
@@ -121,9 +111,6 @@ ul {
   padding: var(--space-5);
   font-size: 15px;
   color: var(--ink-soft);
-}
-.app-footer p a {
-  color: var(--ink); /* --coral-ink is too light on this darker band */
 }
 .app-footer p + p {
   padding-top: 0;
@@ -148,10 +135,6 @@ ul {
 }
 .footer-links a {
   color: var(--ink-soft);
-  text-decoration: none;
-}
-.footer-links a:hover {
-  color: var(--ink);
 }
 
 /* ---- Overview -------------------------------------------------------- */
@@ -226,7 +209,6 @@ ul {
 }
 .kpi-card__title {
   font-size: 1.12rem;
-  font-weight: 600;
 }
 .kpi-card__figure {
   display: flex;
@@ -237,7 +219,6 @@ ul {
 .kpi-card__value {
   font-family: var(--font-display);
   font-size: 2.1rem;
-  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -247,7 +228,7 @@ ul {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -265,12 +246,12 @@ ul {
   overflow: visible;
 }
 .kpi-card__context {
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--ink-soft);
 }
 .kpi-card__asof {
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   letter-spacing: 0.02em;
   color: var(--ink-soft);
 }
@@ -278,7 +259,7 @@ ul {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -296,11 +277,7 @@ ul {
   font-size: 0.9rem;
 }
 .breadcrumb a {
-  text-decoration: none;
-  font-weight: 500;
-}
-.breadcrumb a:hover {
-  text-decoration: underline;
+  font-weight: 600;
 }
 .kpi-detail > h1 {
   font-size: clamp(2rem, 4.5vw, 3.1rem);
@@ -337,7 +314,7 @@ ul {
 
 .kpi-detail__drilldown {
   margin-top: var(--space-4);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* ---- Où vont 1 000 € -------------------------------------------------- */
@@ -364,7 +341,7 @@ ul {
   height: 0.8em;
   margin-right: 0.45em;
   border-radius: 2px;
-  background: var(--bleu);
+  background: var(--navy);
 }
 .spend-key .spend-key__other::before {
   background: var(--taupe);
@@ -402,7 +379,7 @@ ul {
   height: 0.7rem;
   min-width: 2px;
   border-radius: 0 3px 3px 0;
-  background: var(--bleu);
+  background: var(--navy);
 }
 .spend-bar__value {
   font-weight: 600;
@@ -414,8 +391,8 @@ ul {
   background: var(--taupe);
 }
 .spend-bar--other .spend-bar__value {
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 400;
   color: var(--ink-soft);
 }
 
@@ -462,7 +439,7 @@ ul {
 .perf-controls__year select {
   min-width: 0; /* long names shrink instead of widening the page */
   font: inherit;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--ink);
   padding: 0.3em 0.6em;
   border: 1px solid var(--rule-strong);
@@ -509,7 +486,6 @@ ul {
   margin: var(--space-1) 0 0;
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -548,13 +524,12 @@ ul {
 .perf-mission__name {
   font-family: var(--font-display);
   font-size: 1.15rem;
-  font-weight: 600;
 }
 .perf-counts {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-4);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--ink-soft);
 }
 .perf-counts strong {
@@ -587,7 +562,7 @@ ul {
   border-bottom: 1px solid var(--rule);
 }
 .perf-table thead th {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink-soft);
   border-bottom-color: var(--rule-strong);
@@ -603,7 +578,7 @@ ul {
 .perf-table__sub {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.85em;
+  font-size: 0.875rem;
   white-space: normal;
 }
 .perf-table__objective th {
@@ -633,7 +608,6 @@ ul {
 .stat-callout__value {
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 6vw, 3.6rem);
-  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -696,7 +670,7 @@ ul {
 .recharts-surface text,
 .recharts-legend-item-text {
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 .recharts-cartesian-axis-line,
 .recharts-cartesian-axis-tick-line {
@@ -726,7 +700,7 @@ ul {
   cursor: pointer;
   padding: var(--space-4) var(--space-5);
   font-weight: 600;
-  color: var(--coral-ink);
+  color: var(--navy);
   display: flex;
   align-items: center;
   gap: 0.6em;
@@ -810,14 +784,14 @@ ul {
   border: 0;
   font: inherit;
   font-weight: 600;
-  color: var(--coral-ink);
+  color: inherit;
   cursor: pointer;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 .link-button:hover {
-  color: var(--ink);
+  text-decoration-thickness: 2px;
 }
 
 /* ---- KPI card: loading & error states -------------------------------- */
@@ -979,7 +953,7 @@ ul {
   .perf-table__row > td::before {
     content: attr(data-label);
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--ink-soft);
   }

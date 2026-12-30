@@ -1,28 +1,29 @@
-/* Fiscoscope design tokens — Anthropic editorial × French tricolore.
-   Tricolore (bleu/rouge) is reserved for DATA, not chrome; coral is the
-   interaction accent. Text colors are tuned for WCAG AA on the cream canvas. */
+/* Fiscoscope design tokens. Navy is the text and "the whole budget"; the colour of an
+   area (data/streams.ts) identifies that area and nothing else; coral is the accent. */
 :root {
-  /* Canvas & ink */
-  --cream: #f4f1ea; /* page canvas */
+  --cream: #f4f1ea;
+  --navy: #0b1f4b;
+  --coral: #cc785c; /* accent: marks only, too light for text */
+  --sand: #d3cab4;
+
+  /* The page: its colour, its text, its area */
+  --bg: var(--cream);
+  --fg: var(--navy);
+  --area: var(--navy);
+
+  /* Surfaces & text on them */
   --cream-deep: #ece7db; /* recessed bands */
   --paper: #fbfaf6; /* card / surface */
-  --ink: #28261f; /* primary text */
-  --ink-soft: #514c40; /* secondary text */
+  --ink: var(--navy); /* primary text */
+  --ink-soft: #424d6e; /* secondary text */
   --rule: #e2dccd; /* hairline borders */
   --rule-strong: #d3cab4;
-  --sand: #dcd4c1; /* alternates with --rule-strong in unselected shapes */
-
-  /* Data & accents */
-  --bleu: #0055a4; /* France data series (the protagonist) */
-  --rouge: #ef4135; /* meaningful negatives — marks only */
-  --taupe: #8a8576; /* OECD-average line (dashed) */
-  --coral: #cc785c; /* interaction + structural accent (links, hover, focus, masthead rule, ticks) */
-  --coral-ink: #a8553a; /* AA-safe coral text */
+  --taupe: #6d6a60; /* the average (dashed) */
   --coral-soft: #f0e4dc; /* coral tint wash */
 
   /* Typography */
-  --font-display: "Lora", Georgia, "Times New Roman", serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Gloock", Georgia, "Times New Roman", serif;
+  --font-body: "Albert Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Spacing scale */
   --space-1: 0.25rem;
@@ -35,13 +36,14 @@
   --space-8: 4.5rem;
 
   /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
   /* Form */
   --radius: 6px;
   --radius-lg: 12px;
-  --shadow-card: 0 1px 2px rgba(40, 38, 31, 0.04);
-  --shadow-lift: 0 12px 30px -12px rgba(40, 38, 31, 0.22);
+  --shadow-card: 0 1px 2px rgba(11, 31, 75, 0.04);
+  --shadow-lift: 0 12px 30px -12px rgba(11, 31, 75, 0.22);
   --measure: 64ch; /* readable line length */
   --container: 1120px;
 }

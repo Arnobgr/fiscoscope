@@ -6,7 +6,7 @@ export function Sparkline({ series }: { series: ViewSeries }) {
   return (
     <LineChart width={120} height={36} data={data} aria-hidden="true">
       <YAxis hide domain={["dataMin", "dataMax"]} />
-      <Line type="monotone" dataKey="y" dot={false} strokeWidth={2} stroke="#0055A4" isAnimationActive={false} />
+      <Line type="monotone" dataKey="y" dot={false} strokeWidth={2} stroke="#0b1f4b" isAnimationActive={false} />
     </LineChart>
   );
 }

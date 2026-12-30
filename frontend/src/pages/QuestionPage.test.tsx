@@ -24,7 +24,7 @@ describe("QuestionPage", () => {
     expect(container).toHaveTextContent(/pas le remboursement du capital/);
     expect(container).toHaveTextContent(/Sources : INSEE pour la France/);
     expect(screen.getByRole("link", { name: "Données et méthode" })).toHaveAttribute("href", "/kpi/debt_service");
-    expect(screen.getByRole("link", { name: /Toutes les questions/ })).toHaveAttribute("href", "/questions");
+    expect(screen.getByRole("link", { name: "← Toutes les questions" })).toHaveAttribute("href", "/questions");
   });
   it("shows the average at first and describes the chart in words", async () => {
     renderAt(DEBT);

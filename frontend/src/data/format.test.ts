@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fmtPercent, fmtEurBn, fmtEurHab, fmtYears, fmtRatio, fmtNumber, fmtDateFr, fmtYoy, fmtValue, fmtAxis, fmtContext } from "./format";
 
-const NB = " "; // narrow no-break space — fr-FR thousands grouping
+const NB = "\u00a0"; // no-break space — thousands grouping, as in the written "1 000"
 const MIN = "−"; // U+2212 minus sign (not ASCII hyphen)
 
 describe("french formatters", () => {
