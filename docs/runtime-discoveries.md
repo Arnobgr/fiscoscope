@@ -1126,3 +1126,19 @@ section below, then commit.
       then `-m processors.spending_breakdown`: API file identical to the
       fixture (bar `last_updated`), live page checked in a browser. Single
       steps do not update `meta.json`; the 1 February annual run will.
+- **Session P (2026-12-30) — monthly State revenue corrected.**
+    - **Upstream error.** In `situations-mensuelles-budgetaires-series-longues`
+      (file of 2026-12-09), "Total recettes nettes du budget général" for
+      September 2026 is 219.137 Md€, but "Total recettes fiscales" (250.469)
+      and "Total recettes non fiscales" (19.529) sum to 269.998. The official
+      "Solde budgétaire" also implies 269.998. The other 33 months published
+      (January 2024 – October 2026) match. The site showed a cumulative gap of
+      −129.1 Md€ instead of −78.2.
+    - **Fix.** `kpi_monthly.py` sums the two lines and ignores the published
+      total, except to list the months where the two differ by more than 1 M€
+      (`discrepancies`), which the KPI page shows as a visible note (owner's
+      decision). The note goes away if the ministry corrects its file.
+    - **Fail-safe.** A renamed line or an empty cell in the current year now
+      fails the step and keeps the previous file, instead of counting as 0.
+    - The payload also gains `source` and `methodology`, missing until then.
+    - **Deploy:** VPS first (rebuild, `--mode monthly`), then `main`.

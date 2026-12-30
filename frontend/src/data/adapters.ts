@@ -5,7 +5,7 @@ import type {
   PerformanceKpi, PerfStatus, PerCapitaRaw, PerCapitaView, SecondaryBlock,
   LocalFinancesKpi, LocalEntity,
 } from "./types";
-import { type Polarity, fmtContext, fmtNumber, fmtPercent } from "./format";
+import { type Polarity, fmtContext, fmtNumber, fmtPercent, fmtValue } from "./format";
 
 export interface AdaptBase { slug: string; title: string; explainer: string; unit: Unit; polarity: Polarity }
 
@@ -349,7 +349,10 @@ export function adaptMonthly(raw: MonthlyKpi, b: AdaptBase): KpiView {
     // No year-on-year figure: the payload has the change in revenue and in spending, not in
     // the balance shown here, and a revenue change beside a deficit reads as the deficit's.
     latest: { year: monthFr(raw.last_month), value: (raw.balance.cumulative as number[])[lastIdx], unit: "eur" },
-    source: "", methodology: "",
+    notice: raw.discrepancies?.map((d) =>
+      `Pour ${monthFr(d.month)}, le total des recettes publié par le ministère (${fmtValue(d.published, "eur")}) ne correspond pas à la somme de ses propres lignes (${fmtValue(d.computed, "eur")}). Nous affichons cette somme.`,
+    ).join(" ") || undefined,
+    ...meta(raw),
   };
 }
 

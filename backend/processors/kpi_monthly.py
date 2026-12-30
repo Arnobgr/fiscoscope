@@ -32,8 +32,28 @@ REVENUE_CATEGORIES = {
     "IR": ["impot sur le revenu", "impôt sur le revenu"],
     "IS": ["impot sur les societes", "impôt sur les sociétés"],
 }
-REVENUE_TOTAL_KEYS = ["total recettes nettes du budget général"]
+# The revenue total is the sum of these two lines, not the published total: the
+# September 2026 one was 50.9 Md€ short of its own lines (docs/runtime-discoveries.md).
+REVENUE_TOTAL_KEYS = ["total recettes fiscales", "total recettes non fiscales"]
+PUBLISHED_REVENUE_KEYS = ["total recettes nettes du budget général"]
 SPENDING_TOTAL_KEYS = ["total dépenses nettes du budget général"]
+DISCREPANCY_MIN_EUR = 1_000_000  # smaller gaps are rounding
+
+SOURCE = (
+    "Ministère de l'Économie et des Finances, situations mensuelles budgétaires "
+    "de l'État (data.economie.gouv.fr)"
+)
+METHODOLOGY = (
+    "Budget général de l'État, montants cumulés depuis le 1er janvier. Les recettes "
+    "sont la somme des recettes fiscales, nettes des remboursements et dégrèvements, "
+    "et des recettes non fiscales. Cette somme est recalculée à partir des lignes "
+    "publiées ; si le total publié par le ministère s'en écarte, la page le signale. "
+    "Les prélèvements sur recettes au profit des collectivités territoriales et de "
+    "l'Union européenne, les fonds de concours et les comptes spéciaux ne sont pas "
+    "compris : l'écart entre recettes et dépenses n'est donc pas le solde budgétaire "
+    "officiel de l'État, ni le déficit public, qui couvre aussi les collectivités "
+    "locales et la sécurité sociale."
+)
 
 
 def _matches(label, keys: list[str]) -> bool:
@@ -47,7 +67,21 @@ def _monthly_series(frame: pd.DataFrame, months: list[str], keys: list[str]) -> 
     if sel.empty:  # a renamed label would otherwise publish zeros
         raise ValueError(f"Monthly execution: no row label matches {keys}")
     by_month = sel.groupby("month")["value"].sum()
-    return [round(float(by_month.get(m, 0.0)), 2) for m in months]
+    empty = [m for m in months if m not in by_month.index]
+    if empty:  # counted as 0, an empty cell would publish a wrong total
+        raise ValueError(f"Monthly execution: no value for {keys} in {empty}")
+    return [round(float(by_month[m]), 2) for m in months]
+
+
+def _discrepancies(frame: pd.DataFrame, months: list[str], computed: list[float]) -> list[dict]:
+    """Months whose published revenue total is not the sum of its own lines."""
+    sel = frame[frame["label"].apply(lambda l: _matches(l, PUBLISHED_REVENUE_KEYS))]
+    published = sel.groupby("month")["value"].sum()
+    return [
+        {"month": m, "published": round(float(published[m]), 2), "computed": c}
+        for m, c in zip(months, computed)
+        if m in published.index and abs(published[m] - c) > DISCREPANCY_MIN_EUR
+    ]
 
 
 def compute_monthly_execution() -> dict:
@@ -97,7 +131,9 @@ def compute_monthly_execution() -> dict:
     revenues = {"months": months}
     for key, terms in REVENUE_CATEGORIES.items():
         revenues[key] = _monthly_series(current, months, terms)
-    revenues["total"] = _monthly_series(current, months, REVENUE_TOTAL_KEYS)
+    # One call per line, so that each must be found.
+    lines = [_monthly_series(current, months, [key]) for key in REVENUE_TOTAL_KEYS]
+    revenues["total"] = [round(sum(values), 2) for values in zip(*lines)]
 
     spending_total = _monthly_series(current, months, SPENDING_TOTAL_KEYS)
     balance_cumulative = [
@@ -121,6 +157,8 @@ def compute_monthly_execution() -> dict:
         "kpi_id": "monthly_execution",
         "year": latest_year,
         "last_month": last_month,
+        "source": SOURCE,
+        "methodology": METHODOLOGY,
         "last_updated": now_iso(),
         "revenues": revenues,
         "spending": {"months": months, "total": spending_total},
@@ -129,6 +167,7 @@ def compute_monthly_execution() -> dict:
             "revenue_change_pct": _yoy(REVENUE_TOTAL_KEYS),
             "spending_change_pct": _yoy(SPENDING_TOTAL_KEYS),
         },
+        "discrepancies": _discrepancies(current, months, revenues["total"]),
     }
     write_output("kpi_monthly_execution.json", payload)
     return payload

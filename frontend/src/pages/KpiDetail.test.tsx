@@ -37,6 +37,11 @@ describe("KpiDetail", () => {
     renderAt("tax_burden", "?vue=habitant");
     expect(await screen.findByRole("heading", { name: /Impôts et cotisations par habitant/ })).toBeInTheDocument();
   });
+  it("shows the correction notice of the monthly budget", async () => {
+    renderAt("monthly_execution");
+    expect(await screen.findByText(/^Pour septembre 2026, le total des recettes publié/)).toBeInTheDocument();
+    expect(screen.getByText(/Méthodologie & sources/i)).toBeInTheDocument();
+  });
   it("shows no view switch on a KPI without euro amounts", async () => {
     renderAt("overhead_rate");
     await screen.findByRole("heading", { name: /Part de la masse salariale publique/ });

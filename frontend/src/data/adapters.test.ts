@@ -93,8 +93,20 @@ describe("adaptMonthly", () => {
     expect(ids).toContain("spending");
     expect(v.series[0].points[0].x).toBe("2026-01");
   });
+  it("carries its source and method", () => {
+    expect(v.source).toMatch(/situations mensuelles budgétaires/);
+    expect(v.methodology).toMatch(/prélèvements sur recettes/i);
+  });
+  it("says when the published total is not the sum of its lines, and only then", () => {
+    expect(v.notice?.replace(/\s/g, " ")).toBe("Pour septembre 2026, le total des recettes publié par le ministère (219,1 Md€) ne correspond pas à la somme de ses propres lignes (270,0 Md€). Nous affichons cette somme.");
+    const base = { slug: "monthly_execution", title: "T", explainer: "E", unit: "eur" as const, polarity: "neutral" as const };
+    // [] once the ministry corrects its file; undefined from an API without the correction.
+    for (const discrepancies of [[], undefined]) {
+      expect(adaptMonthly({ ...monthly, discrepancies }, base).notice).toBeUndefined();
+    }
+  });
   it("headlines the balance by month in words, without a revenue change beside it", () => {
-    expect(v.latest!.year).toBe("mars 2026");
+    expect(v.latest!.year).toBe("octobre 2026");
     expect(v.latest!.yoy).toBeUndefined();
   });
 });

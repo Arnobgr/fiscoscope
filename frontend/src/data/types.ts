@@ -91,6 +91,9 @@ export interface MonthlyKpi {
   kpi_id: string; year: number; last_month: string; last_updated: string;
   revenues: MonthlyBlock; spending: MonthlyBlock; balance: MonthlyBlock;
   yoy: { revenue_change_pct: number; spending_change_pct: number };
+  source: string; methodology: string;
+  // Months whose published revenue total is not the sum of its own lines (we show the sum).
+  discrepancies?: { month: string; published: number; computed: number }[];
 }
 export interface Meta {
   last_run: string; pipeline_version: string; mode: string;
@@ -164,6 +167,7 @@ export interface KpiView {
   breaks?: Break[];            // markers on the chart drawing this view
   latest?: LatestStat;
   context?: string;            // one fact about the latest value, worded from ContextFacts (roadmap 2.4)
-  source: string;              // from JSON (empty for monthly)
-  methodology: string;         // from JSON (empty for monthly)
+  notice?: string;             // a correction made to the published figures, always visible
+  source: string;              // from JSON
+  methodology: string;         // from JSON
 }

@@ -74,6 +74,7 @@ export function KpiDetail() {
         </fieldset>
       )}
       <StatCallout view={perCapita ? { ...view, latest: perCapita.latest, context: undefined } : view} />
+      {view.notice && <p className="kpi-detail__note">{view.notice}</p>}
       {!perCapita && <TimeSeriesChart view={view} />}
       {view.drilldown && (
         <p className="kpi-detail__drilldown"><Link to={view.drilldown.to}>{view.drilldown.label} →</Link></p>
