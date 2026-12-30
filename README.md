@@ -47,7 +47,7 @@ No institutional backing. The code and the methodology are in this repo.
 | Tax Expenditure Cost | Cost of *niches fiscales* (GTED estimate; lower than the official PLF figure) as % of revenue |
 | Monthly Budget Execution | Live cumulative revenues, spending, and balance for the current year |
 
-The homepage, **Le trajet**, follows €1,000 of public spending through nine streams: how the split has changed since 1995, and how it compares with the EU and five other countries. **Les questions** answers 18 plain-language questions, one per indicator, each with a sentence, a picture, and a link to its data and method.
+The homepage, **Le trajet**, follows €1,000 of public spending through ten streams: how the split has changed since 1995, and how it compares with the EU and five other countries. **Les questions** answers 18 plain-language questions, one per indicator, each with a sentence, a picture, and a link to its data and method.
 
 A **Finances locales** page shows each département's and région's accounts (OFGL) in euros per inhabitant, with the debt-repayment period, one territory at a time.
 

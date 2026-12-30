@@ -1146,16 +1146,21 @@ section below, then commit.
       September.
 - **Session Q (2026-12-30) — front-end redesign.** From the owner's brief
   (kept out of the repo).
-    - **Pages.** `/` is "Le trajet" (follow 1 000 € through nine streams,
+    - **Pages.** `/` is "Le trajet" (follow 1 000 € through ten streams,
       `?flux=sante`), `/questions` lists 18 questions by theme, one per KPI,
       `/questions/:slug` answers one, `/indicateurs` is the former homepage.
       KPI URLs are unchanged. `/depenses` stays, linked from Le trajet as
       "Données et méthode", out of the header. Unknown routes show a 404 page.
-    - **Nine streams, not the 10 COFOG functions** (owner). Each is a sum of
+    - **Ten streams, not the 10 COFOG functions** (owner). Each is a sum of
       published whole-euro cells (`data/streams.ts`): pensions (GF1002) and
       debt interest (GF0107) are taken out of their functions, and the small
       functions are grouped. They total 1 000 € in every year. Survivors'
-      pensions (GF1003) are in "Autres aides sociales".
+      pensions (GF1003) are in "Autres aides sociales". Defence (GF02) was
+      first grouped with police and justice (GF03); split the same day, because
+      the group (64 €) hid that debt interest (35 €) exceeds defence (33 €).
+      Bercy's infographic "Que financent 1 000 euros d'impôts ?" (2024 data)
+      has 35 € and 32 €: defence is 32.42 €, raised to 33 by the rounding to
+      1 000. Its health (202 €) adds GF1001 and leaves out health R&D.
     - **No judgement.** Good/bad colours and "évolution favorable" are gone,
       with the `polarity` field; "Ratio de friction" is now "Poids du socle
       de l'État"; every card and headline says what its figure is a share of.

@@ -8,7 +8,7 @@ const amounts = (year: string, country = "FRA") => Object.values(streamValues(ye
 
 describe("streams of the 1 000 €", () => {
   it("adds up the published amounts, France 2024", () => {
-    expect(STREAMS.map((s) => streamValues(years["2024"].FRA)[s.id])).toEqual([235, 156, 180, 89, 99, 73, 35, 64, 69]);
+    expect(STREAMS.map((s) => streamValues(years["2024"].FRA)[s.id])).toEqual([235, 156, 180, 89, 99, 73, 35, 33, 31, 69]);
   });
   it("totals 1 000 € for France every year, and for every country in the latest one", () => {
     const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);

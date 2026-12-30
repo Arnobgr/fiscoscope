@@ -50,7 +50,7 @@ describe("Trajet", () => {
     fireEvent.click(within(section(/Où ils vont/)).getByRole("button", { name: /Éducation/ }));
     expect(screen.getByTestId("search")).toHaveTextContent("?flux=education");
     fireEvent.click(within(section(/Ce qui a changé/)).getByRole("button", { name: /Défense/ }));
-    expect(screen.getByTestId("search")).toHaveTextContent("?flux=securite");
+    expect(screen.getByTestId("search")).toHaveTextContent("?flux=defense");
   });
 
   it("falls back to the debt on an unknown stream", async () => {

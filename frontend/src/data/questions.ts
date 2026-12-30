@@ -31,7 +31,7 @@ export interface Question {
   references: Reference[]; // shown only when the data has them
   limits: string;
   source: string;          // in plain words; the exact series are on the KPI page
-  stream?: StreamId;       // the stream of the 1 000 € that leads here
+  streams?: StreamId[];    // the streams of the 1 000 € that lead here
 }
 // A question the site cannot answer yet: shown nowhere until it has a KPI and the fields above.
 interface Pending { kpiId: null; theme: ThemeId; question: string }
@@ -170,7 +170,7 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["average", "perCapita"],
     limits: "Il comprend la prise en charge du grand âge, et ne dit pas combien de retraités se partagent cette somme.",
     source: "Sources\u00a0: Eurostat, et INSEE pour le montant par habitant.",
-    stream: "retraites",
+    streams: ["retraites"],
   },
   {
     kpiId: "outcomes",
@@ -202,7 +202,7 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "perCapita"],
     limits: "L’un ne prouve pas l’autre. L’espérance de vie dépend aussi du mode de vie, des revenus et de l’environnement.",
     source: "Sources\u00a0: Eurostat pour la dépense, OCDE pour l’espérance de vie, INSEE pour le montant par habitant.",
-    stream: "sante",
+    streams: ["sante"],
   },
   {
     kpiId: "productive_spend",
@@ -220,7 +220,7 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "seriesStart"],
     limits: "Il additionne trois politiques différentes, et ne compte pas toutes les aides accordées sous forme de baisses d’impôt.",
     source: "Source\u00a0: Eurostat.",
-    stream: "economie",
+    streams: ["economie"],
   },
   {
     kpiId: "pension_investment",
@@ -245,7 +245,7 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "seriesStart"],
     limits: "Les deux dépenses ne servent pas à la même chose, et il n’existe pas de «\u00a0bon\u00a0» rapport entre elles.",
     source: "Source\u00a0: Eurostat.",
-    stream: "social",
+    streams: ["social"],
   },
   {
     kpiId: "friction_ratio",
@@ -267,7 +267,7 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "average"],
     limits: "Ce n’est pas une mesure du gaspillage. Une hausse des dépenses de défense, par exemple, le fait monter.",
     source: "Source\u00a0: Eurostat.",
-    stream: "securite",
+    streams: ["defense", "securite"],
   },
   { kpiId: null, theme: "depenses", question: "Que dépense-t-on pour l’école\u00a0?" },
   { kpiId: null, theme: "depenses", question: "Combien coûtent la défense, la police et la justice\u00a0?" },
@@ -347,7 +347,7 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "average"],
     limits: "Les enseignants, les soignants, les policiers et les militaires n’y sont pas comptés.",
     source: "Source\u00a0: Eurostat.",
-    stream: "administration",
+    streams: ["administration"],
   },
   {
     kpiId: "wage_ratio",
@@ -468,7 +468,7 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "average", "perCapita"],
     limits: "Il compte les intérêts, pas le remboursement du capital. Il ne dit pas non plus à quoi l’argent emprunté a servi, ni si cet usage était utile.",
     source: "Sources\u00a0: INSEE pour la France, Eurostat pour les autres pays.",
-    stream: "dette",
+    streams: ["dette"],
   },
   {
     kpiId: "forecast_errors",
@@ -607,7 +607,7 @@ const ENTRIES: (Question | Pending)[] = [
 export const QUESTIONS = ENTRIES.filter((q): q is Question => q.kpiId !== null);
 export const FEATURED = "debt_service"; // at the top of the list
 
-export const questionForStream = (id: StreamId) => QUESTIONS.find((q) => q.stream === id);
+export const questionForStream = (id: StreamId) => QUESTIONS.find((q) => q.streams?.includes(id));
 export const questionForKpi = (kpiId: string) => QUESTIONS.find((q) => q.kpiId === kpiId);
 
 export interface ReferencePoint { label: string; value: string; of?: string }

@@ -1,7 +1,7 @@
 import type { SpendingYear } from "./types";
 
 export type StreamId = "retraites" | "sante" | "social" | "education" | "economie"
-  | "administration" | "dette" | "securite" | "cadre-de-vie";
+  | "administration" | "dette" | "defense" | "securite" | "cadre-de-vie";
 export interface Stream {
   id: StreamId;
   label: string;
@@ -12,7 +12,7 @@ export interface Stream {
 }
 export type StreamValues = Record<StreamId, number>;
 
-// Nine streams, each a sum of published whole-euro amounts: together they total 1 000 €.
+// Ten streams, each a sum of published whole-euro amounts: together they total 1 000 €.
 export const STREAMS: Stream[] = [
   { id: "retraites", label: "Retraites et vieillesse", to: "aux retraites", plus: ["GF1002"],
     covers: "Pensions de retraite et prise en charge du grand âge." },
@@ -28,8 +28,10 @@ export const STREAMS: Stream[] = [
     covers: "Pouvoirs exécutif et législatif, services financiers, affaires étrangères, recherche fondamentale." },
   { id: "dette", label: "Intérêts de la dette", to: "aux intérêts de la dette", plus: ["GF0107"],
     covers: "Ce que coûte l’argent déjà emprunté, sans le remboursement du capital." },
-  { id: "securite", label: "Défense, police, justice", to: "à la défense, à la police et à la justice", plus: ["GF02", "GF03"],
-    covers: "Armée, police, tribunaux, prisons, pompiers." },
+  { id: "defense", label: "Défense", to: "à la défense", plus: ["GF02"],
+    covers: "Armées, aide militaire à l’étranger, recherche de défense." },
+  { id: "securite", label: "Police, justice, secours", to: "à la police, à la justice et aux secours", plus: ["GF03"],
+    covers: "Police, gendarmerie, tribunaux, prisons, pompiers." },
   { id: "cadre-de-vie", label: "Cadre de vie et culture", to: "au cadre de vie", plus: ["GF05", "GF06", "GF08"],
     covers: "Environnement, eau, équipements collectifs, culture, sport." },
 ];

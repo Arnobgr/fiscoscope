@@ -172,9 +172,9 @@ describe("questions config", () => {
     expect(THEMES.map((t) => QUESTIONS.filter((q) => q.theme === t.id).length)).toEqual([2, 5, 4, 4, 3]);
   });
   it("gives a stream the question closest to it", () => {
-    expect((["retraites", "sante", "dette", "administration", "economie", "social", "securite", "education", "cadre-de-vie"] as const)
+    expect((["retraites", "sante", "dette", "administration", "economie", "social", "defense", "securite", "education", "cadre-de-vie"] as const)
       .map((id) => questionForStream(id)?.kpiId))
-      .toEqual(["pensions", "outcomes", "debt_service", "admin_overhead", "productive_spend", "pension_investment", "friction_ratio", undefined, undefined]);
+      .toEqual(["pensions", "outcomes", "debt_service", "admin_overhead", "productive_spend", "pension_investment", "friction_ratio", "friction_ratio", undefined, undefined]);
   });
   it("puts a space that cannot break before units and double punctuation", () => {
     const written = QUESTIONS.flatMap((q) => {
