@@ -47,7 +47,7 @@ export function Overview() {
         et, lorsque c’est possible, comparaison avec d’autres pays.
       </p>
       <p className="overview__teaser">
-        <Link to="/">Où vont 1 000 € de dépense publique ?</Link> Retraites, hôpitaux,
+        <Link to="/">Où vont 1&nbsp;000&nbsp;€ de dépense publique ?</Link> Retraites, hôpitaux,
         écoles, intérêts de la dette : la répartition, année par année.
       </p>
 

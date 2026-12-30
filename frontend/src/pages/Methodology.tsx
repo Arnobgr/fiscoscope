@@ -59,14 +59,14 @@ export function Methodology() {
         taxes », qui l’inclut, reste continue. Chaque territoire est présenté seul, sans
         classement ni comparaison.
       </p>
-      <h2>Où vont 1 000 € de dépense publique</h2>
+      <h2>Où vont 1&nbsp;000&nbsp;€ de dépense publique</h2>
       <p>
         La page répartit les dépenses totales des administrations publiques (État, collectivités
         locales et sécurité sociale réunis, sans les transferts entre elles) selon les dix fonctions
-        de la nomenclature internationale COFOG et leurs sous-fonctions, ramenées à 1 000 €
+        de la nomenclature internationale COFOG et leurs sous-fonctions, ramenées à 1&nbsp;000&nbsp;€
         (Eurostat). La COFOG classe les dépenses par objectif, pas par ministère : ce n’est ni le
-        budget de l’État, ni l’emploi de 1 000 € d’impôts. Les montants sont arrondis à l’euro de
-        sorte que les fonctions totalisent exactement 1 000 €. Les pays comparés sont affichés pour
+        budget de l’État, ni l’emploi de 1&nbsp;000&nbsp;€ d’impôts. Les montants sont arrondis à l’euro de
+        sorte que les fonctions totalisent exactement 1&nbsp;000&nbsp;€. Les pays comparés sont affichés pour
         les années où Eurostat publie leurs données : depuis 1995 pour les fonctions, et depuis 1995
         (Espagne, Pays-Bas), 2000 (Allemagne) ou 2001 (Italie, Suède) pour les sous-fonctions ;
         depuis 2010 pour l’Union européenne. Les dernières années peuvent être provisoires : la page

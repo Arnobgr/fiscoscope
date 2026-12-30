@@ -928,6 +928,11 @@ ul {
   .app-shell > main {
     padding: var(--space-6) var(--space-4) var(--space-7);
   }
+  .app-header,
+  .app-footer p,
+  .footer-links {
+    padding-inline: var(--space-4);
+  }
   .stat-callout {
     padding: var(--space-5);
   }

@@ -1,22 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getKpi } from "../data/api";
-import { PEERS } from "../data/adapters";
-import { fmtEurBn, fmtEurHab } from "../data/format";
+import { EUROSTAT_PEERS } from "../data/adapters";
+import { fmtEurBn, fmtEurHab, fmtPercent } from "../data/format";
+import { hasDetail } from "../data/streams";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
 import type { SpendingBreakdownData, SpendingYear } from "../data/types";
 import { usePageTitle } from "../components/usePageTitle";
 
-// ?annee=2010&comparaison=DEU, so a view can be linked. No UK in Eurostat.
-const COMPARATORS: [string, string][] = [
-  ["EU27_AVG", "Moyenne UE à 27"], ...PEERS.filter(([iso]) => iso !== "GBR"),
-];
-const pct = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// ?annee=2010&comparaison=DEU, so a view can be linked.
+const COMPARATORS: [string, string][] = [["EU27_AVG", "Moyenne UE à 27"], ...EUROSTAT_PEERS];
 
 // Whole euros per 1,000 €; a real amount that rounds to 0 reads "< 1 €".
 function euros(cell: [number, number] | undefined): string {
   if (!cell) return fmtEurHab(0);
-  return cell[1] === 0 && cell[0] >= 0 ? "< 1 €" : fmtEurHab(cell[1]);
+  return cell[1] === 0 && cell[0] >= 0 ? "< 1\u00a0€" : fmtEurHab(cell[1]);
 }
 
 function Bar({ who, cell, max, other }: { who: string; cell?: [number, number]; max: number; other?: boolean }) {
@@ -63,7 +61,7 @@ export function SpendingBreakdown() {
     .sort((a, b) => (france.values[b]?.[0] ?? 0) - (france.values[a]?.[0] ?? 0) || a.localeCompare(b));
   const functions = codes.filter((c) => c.length === 4);
   const max = Math.max(...functions.flatMap((c) => [france.values[c]?.[1] ?? 0, other?.values[c]?.[1] ?? 0]));
-  const otherHasDetail = !!other && Object.keys(other.values).some((c) => c.length === 6);
+  const otherHasDetail = hasDetail(other);
   const provisional = [france.provisional && "France", other?.provisional && otherLabel].filter(Boolean);
 
   const row = (code: string, withOther: boolean) => (
@@ -79,9 +77,9 @@ export function SpendingBreakdown() {
   return (
     <article className="perf-page">
       <nav className="breadcrumb"><Link to="/">← Le trajet</Link></nav>
-      <h1>Où vont 1 000 € de dépense publique</h1>
+      <h1>Où vont 1&nbsp;000&nbsp;€ de dépense publique</h1>
       <p className="perf-page__intro">
-        Sur 1 000 € dépensés par l’État, les collectivités locales et la sécurité sociale réunis,
+        Sur 1&nbsp;000&nbsp;€ dépensés par l’État, les collectivités locales et la sécurité sociale réunis,
         voici combien vont à chaque fonction. Ouvrez une ligne pour voir le détail : les retraites
         sont dans la protection sociale («&nbsp;Vieillesse&nbsp;»), les intérêts de la dette dans les services généraux.
       </p>
@@ -103,13 +101,13 @@ export function SpendingBreakdown() {
 
       <p className="perf-page__note">
         En {year}, les administrations publiques françaises ont dépensé {fmtEurBn(france.total_eur_bn)}
-        {france.pct_gdp != null && `, soit ${pct.format(france.pct_gdp)}\u00a0% du PIB`}
-        {other?.pct_gdp != null && ` (${otherLabel} : ${pct.format(other.pct_gdp)}\u00a0%)`}.
+        {france.pct_gdp != null && `, soit ${fmtPercent(france.pct_gdp, 1)} du PIB`}
+        {other?.pct_gdp != null && ` (${otherLabel} : ${fmtPercent(other.pct_gdp, 1)})`}.
       </p>
       {france.borrowed != null && (
         <p className="perf-page__note">
           {france.borrowed > 0
-            ? `En ${year}, environ ${fmtEurHab(france.borrowed)} de ces 1 000 € ont été financés par l’emprunt`
+            ? `En ${year}, environ ${fmtEurHab(france.borrowed)} de ces 1\u00a0000\u00a0€ ont été financés par l’emprunt`
             : `En ${year}, le budget était à l’équilibre ou en excédent`}
           {other?.borrowed != null && ` (${otherLabel} : ${borrowedText(other.borrowed)})`}.
         </p>

@@ -6,30 +6,30 @@ const MIN = "−"; // U+2212 minus sign (not ASCII hyphen)
 
 describe("french formatters", () => {
   it("formats percent with comma + space + sign-free", () => {
-    expect(fmtPercent(5.79)).toBe("5,79 %");
-    expect(fmtPercent(-8.93)).toBe(`${MIN}8,93 %`);
+    expect(fmtPercent(5.79)).toBe("5,79\u00a0%");
+    expect(fmtPercent(-8.93)).toBe(`${MIN}8,93\u00a0%`);
   });
   it("formats euro billions", () => {
-    expect(fmtEurBn(81.7)).toBe("81,7 Md€");
+    expect(fmtEurBn(81.7)).toBe("81,7\u00a0Md€");
   });
   it("formats years (life expectancy)", () => {
-    expect(fmtYears(83)).toBe("83,0 ans");
+    expect(fmtYears(83)).toBe("83,0\u00a0ans");
   });
   it("formats a ratio as a multiple (×, not %)", () => {
     expect(fmtRatio(5.39)).toBe("5,4×");
     expect(fmtRatio(5.39)).not.toContain("%");
   });
   it("formats chart tooltip values by unit", () => {
-    expect(fmtValue(21.537, "percent")).toBe("21,54 %");
+    expect(fmtValue(21.537, "percent")).toBe("21,54\u00a0%");
     expect(fmtValue(5.391, "ratio")).toBe("5,4×");
-    expect(fmtValue(81.73, "eur_bn")).toBe("81,7 Md€");
-    expect(fmtValue(152_345_000_000, "eur")).toBe("152,3 Md€");
-    expect(fmtValue(82.94, "years")).toBe("82,9 ans");
+    expect(fmtValue(81.73, "eur_bn")).toBe("81,7\u00a0Md€");
+    expect(fmtValue(152_345_000_000, "eur")).toBe("152,3\u00a0Md€");
+    expect(fmtValue(82.94, "years")).toBe("82,9\u00a0ans");
   });
   it("formats chart axis ticks by unit", () => {
-    expect(fmtAxis(20, "percent")).toBe("20 %");
-    expect(fmtAxis(-2.5, "percent")).toBe(`${MIN}2,5 %`);
-    expect(fmtAxis(150_000_000_000, "eur")).toBe("150 Md€");
+    expect(fmtAxis(20, "percent")).toBe("20\u00a0%");
+    expect(fmtAxis(-2.5, "percent")).toBe(`${MIN}2,5\u00a0%`);
+    expect(fmtAxis(150_000_000_000, "eur")).toBe("150\u00a0Md€");
     expect(fmtAxis(4, "ratio")).toBe("4×");
   });
   it("formats plain numbers with fr grouping", () => {
@@ -39,15 +39,15 @@ describe("french formatters", () => {
     expect(fmtDateFr("2026-05-21T10:03:39Z")).toBe("21 mai 2026");
   });
   it("formats YoY with arrow + signed percent", () => {
-    expect(fmtYoy(-0.41)).toEqual({ text: `${MIN}0,41 %`, dir: "down" });
-    expect(fmtYoy(1.2)).toEqual({ text: "+1,2 %", dir: "up" });
-    expect(fmtYoy(0)).toEqual({ text: "0,0 %", dir: "flat" });
+    expect(fmtYoy(-0.41)).toEqual({ text: `${MIN}0,41\u00a0%`, dir: "down" });
+    expect(fmtYoy(1.2)).toEqual({ text: "+1,2\u00a0%", dir: "up" });
+    expect(fmtYoy(0)).toEqual({ text: "0,0\u00a0%", dir: "flat" });
   });
   it("formats a rate's YoY in points, not percent", () => {
     // A deficit from −5,5 % to −5,8 % of GDP moved 0,3 point, not 0,3 %.
-    expect(fmtYoy(-0.3, "percent")).toEqual({ text: `${MIN}0,3 pt`, dir: "down" });
-    expect(fmtYoy(0.41, "pp").text).toBe("+0,41 pt");
-    expect(fmtYoy(4.2, "eur_bn").text).toBe("+4,2 %"); // tax expenditure: a relative change
+    expect(fmtYoy(-0.3, "percent")).toEqual({ text: `${MIN}0,3\u00a0pt`, dir: "down" });
+    expect(fmtYoy(0.41, "pp").text).toBe("+0,41\u00a0pt");
+    expect(fmtYoy(4.2, "eur_bn").text).toBe("+4,2\u00a0%"); // tax expenditure: a relative change
   });
   it("formats a ratio YoY with × instead of %", () => {
     expect(fmtYoy(0.12, "ratio")).toEqual({ text: "+0,12×", dir: "up" });
@@ -56,14 +56,14 @@ describe("french formatters", () => {
 
 describe("euros per inhabitant (roadmap 2.1)", () => {
   it("formats whole euros, with a k€ axis for large values", () => {
-    expect(fmtEurHab(50170.4)).toBe(`50${NB}170 €`);
-    expect(fmtValue(-2198, "eur_hab")).toBe(`${MIN}2${NB}198 €`);
-    expect(fmtAxis(52000, "eur_hab")).toBe("52 k€");
-    expect(fmtAxis(950, "eur_hab")).toBe("950 €");
+    expect(fmtEurHab(50170.4)).toBe(`50${NB}170\u00a0€`);
+    expect(fmtValue(-2198, "eur_hab")).toBe(`${MIN}2${NB}198\u00a0€`);
+    expect(fmtAxis(52000, "eur_hab")).toBe("52\u00a0k€");
+    expect(fmtAxis(950, "eur_hab")).toBe("950\u00a0€");
   });
   it("shows a year-on-year change in euros, not in %", () => {
-    expect(fmtYoy(68, "eur_hab")).toEqual({ text: "+68 €", dir: "up" });
-    expect(fmtYoy(-120, "eur_hab").text).toBe(`${MIN}120 €`);
+    expect(fmtYoy(68, "eur_hab")).toEqual({ text: "+68\u00a0€", dir: "up" });
+    expect(fmtYoy(-120, "eur_hab").text).toBe(`${MIN}120\u00a0€`);
   });
 });
 
@@ -74,7 +74,7 @@ describe("fmtContext (roadmap 2.4)", () => {
       peers: { year: 2024, position: "highest" as const, of: 7 }, ...change };
     expect(fmtContext(all, "percent")).toBe("Plus haut niveau depuis 2013.");
     expect(fmtContext({ peers: all.peers, ...change }, "percent")).toBe("Valeur la plus élevée des 7 pays comparés en 2024.");
-    expect(fmtContext(change, "percent")).toBe(`${MIN}1,0 point en dix ans (2015–2025).`);
+    expect(fmtContext(change, "percent")).toBe(`${MIN}1,0\u00a0point en dix ans (2015–2025).`);
     expect(fmtContext({}, "percent")).toBeUndefined();
     expect(fmtContext(undefined, "percent")).toBeUndefined();
   });
@@ -91,16 +91,16 @@ describe("fmtContext (roadmap 2.4)", () => {
     expect(fmtContext({ history: { direction: "high", since: 2000, record: false } }, "percent", { value: 0.5 }))
       .toBe("Solde le plus élevé depuis 2000.");
     expect(fmtContext({ change_10y: { from_year: 2015, change: -1.18 } }, "percent", { value: -5.07 }))
-      .toBe("Déficit plus élevé de 1,2 point qu’en 2015.");
+      .toBe("Déficit plus élevé de 1,2\u00a0point qu’en 2015.");
     expect(fmtContext({ change_10y: { from_year: 2015, change: 2.5 } }, "percent", { value: -1 }))
-      .toBe("Déficit plus faible de 2,5 points qu’en 2015.");
+      .toBe("Déficit plus faible de 2,5\u00a0points qu’en 2015.");
     // a surplus 10 years ago: no deficit wording
     expect(fmtContext({ change_10y: { from_year: 2015, change: -1.5 } }, "percent", { value: -1 }))
-      .toBe(`${MIN}1,5 point en dix ans (2015–2025).`);
+      .toBe(`${MIN}1,5\u00a0point en dix ans (2015–2025).`);
   });
   it("formats the 10-year change in the KPI's unit", () => {
-    expect(fmtContext({ change_10y: { from_year: 2014, change: 12.27 } }, "eur_bn")).toBe("+12,3 Md€ en dix ans (2014–2024).");
-    expect(fmtContext({ change_10y: { from_year: 2014, change: 18.7 } }, "percent")).toBe("+18,7 points en dix ans (2014–2024).");
+    expect(fmtContext({ change_10y: { from_year: 2014, change: 12.27 } }, "eur_bn")).toBe("+12,3\u00a0Md€ en dix ans (2014–2024).");
+    expect(fmtContext({ change_10y: { from_year: 2014, change: 18.7 } }, "percent")).toBe("+18,7\u00a0points en dix ans (2014–2024).");
     expect(fmtContext({ change_10y: { from_year: 2014, change: -0.29 } }, "ratio")).toBe(`${MIN}0,3× en dix ans (2014–2024).`);
     expect(fmtContext({ change_10y: { from_year: 2014, change: 0.04 } }, "percent")).toBe("Quasiment inchangé en dix ans (2014–2024).");
   });

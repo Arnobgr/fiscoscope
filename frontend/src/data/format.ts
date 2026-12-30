@@ -7,24 +7,24 @@ const nf = (min: number, max: number) =>
 // Format a number in fr-FR, normalizing the leading sign to U+2212.
 const num = (v: number, min: number, max: number) => nf(min, max).format(v).replace("-", MINUS);
 
-export function fmtPercent(v: number): string {
-  return `${num(v, 2, 2)} %`;
+export function fmtPercent(v: number, decimals = 2): string {
+  return `${num(v, decimals, decimals)}\u00a0%`;
 }
 export function fmtEurBn(v: number): string {
-  return `${num(v, 1, 1)} Md€`;
+  return `${num(v, 1, 1)}\u00a0Md€`;
 }
 export function fmtYears(v: number): string {
-  return `${num(v, 1, 1)} ans`;
+  return `${num(v, 1, 1)}\u00a0ans`;
 }
 export function fmtRatio(v: number): string {
   return `${num(v, 1, 1)}×`;
 }
 export function fmtEurHab(v: number): string {
-  return `${num(v, 0, 0)} €`;
+  return `${num(v, 0, 0)}\u00a0€`;
 }
 // Points of GDP, always signed (a forecast error: outturn − plan).
 export function fmtPp(v: number): string {
-  return `${v > 0 ? "+" : ""}${num(v, 1, 1)} pt`;
+  return `${v > 0 ? "+" : ""}${num(v, 1, 1)}\u00a0pt`;
 }
 export function fmtNumber(v: number): string {
   return num(v, 0, 0);
@@ -49,13 +49,13 @@ export function fmtValue(v: number, unit: string): string {
 // Shorter variant for chart axis ticks.
 export function fmtAxis(v: number, unit: string): string {
   switch (unit) {
-    case "percent": return `${num(v, 0, 1)} %`;
-    case "eur_bn": return `${num(v, 0, 0)} Md€`;
-    case "eur": return `${num(v / 1e9, 0, 0)} Md€`;
-    case "eur_hab": return Math.abs(v) >= 10000 ? `${num(v / 1000, 0, 1)} k€` : `${num(v, 0, 0)} €`;
-    case "years": return `${num(v, 0, 0)} ans`;
+    case "percent": return `${num(v, 0, 1)}\u00a0%`;
+    case "eur_bn": return `${num(v, 0, 0)}\u00a0Md€`;
+    case "eur": return `${num(v / 1e9, 0, 0)}\u00a0Md€`;
+    case "eur_hab": return Math.abs(v) >= 10000 ? `${num(v / 1000, 0, 1)}\u00a0k€` : `${num(v, 0, 0)}\u00a0€`;
+    case "years": return `${num(v, 0, 0)}\u00a0ans`;
     case "ratio": return `${num(v, 0, 1)}×`;
-    case "pp": return `${num(v, 0, 1)} pt`;
+    case "pp": return `${num(v, 0, 1)}\u00a0pt`;
     default: return num(v, 0, 1);
   }
 }
@@ -81,12 +81,12 @@ export function fmtContext(facts: ContextFacts | undefined, unit: string, balanc
     if (Math.abs(c.change) < 0.05) return `Quasiment inchangé ${span}.`;
     const sign = c.change > 0 ? "+" : "";
     if (deficit && balance.value - c.change < 0) { // a deficit both years: say which way it moved
-      const pts = `${num(Math.abs(c.change), 1, 1)} ${Math.round(Math.abs(c.change) * 10) >= 20 ? "points" : "point"}`;
+      const pts = `${num(Math.abs(c.change), 1, 1)}\u00a0${Math.round(Math.abs(c.change) * 10) >= 20 ? "points" : "point"}`;
       return `Déficit ${c.change < 0 ? "plus élevé" : "plus faible"} de ${pts} qu’en ${c.from_year}.`;
     }
     const amount = unit === "eur_bn" ? fmtEurBn(c.change)
       : unit === "ratio" ? `${num(c.change, 1, 1)}×`
-      : `${num(c.change, 1, 1)} ${Math.round(Math.abs(c.change) * 10) >= 20 ? "points" : "point"}`; // fr: plural from 2
+      : `${num(c.change, 1, 1)}\u00a0${Math.round(Math.abs(c.change) * 10) >= 20 ? "points" : "point"}`; // fr: plural from 2
     return `${sign}${amount} ${span}.`;
   }
   return undefined;
@@ -104,6 +104,6 @@ export function fmtYoy(v: number, unit?: string): { text: string; dir: YoyDir } 
   const dir: YoyDir = v > 0 ? "up" : v < 0 ? "down" : "flat";
   const sign = v > 0 ? "+" : ""; // negatives carry U+2212 via num()
   if (unit === "eur_hab") return { text: `${sign}${fmtEurHab(v)}`, dir };
-  const suffix = unit === "ratio" ? "×" : unit === "percent" || unit === "pp" ? " pt" : " %";
+  const suffix = unit === "ratio" ? "×" : unit === "percent" || unit === "pp" ? "\u00a0pt" : "\u00a0%";
   return { text: `${sign}${num(v, 1, 2)}${suffix}`, dir }; // 1–2 decimals (e.g. +1,2 / −0,41)
 }

@@ -19,6 +19,7 @@ export const PEERS: [string, string][] = [
   ["DEU", "Allemagne"], ["ESP", "Espagne"], ["ITA", "Italie"],
   ["NLD", "Pays-Bas"], ["GBR", "Royaume-Uni"], ["SWE", "Suède"],
 ];
+export const EUROSTAT_PEERS = PEERS.filter(([iso]) => iso !== "GBR"); // no UK in Eurostat
 
 function yearPoints(rows: RawPoint[]): { x: number; y: number }[] {
   return rows.map((r) => ({ x: r.year, y: r.value }));

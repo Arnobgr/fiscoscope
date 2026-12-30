@@ -16,6 +16,6 @@ describe("Overview", () => {
       const cards = screen.getAllByRole("link").filter((c) => c.getAttribute("href")?.startsWith("/kpi/"));
       expect(cards).toHaveLength(18);
     });
-    expect(screen.getByRole("link", { name: /Où vont 1 000 €/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /Où vont 1\s000\s€/ })).toHaveAttribute("href", "/");
   });
 });
