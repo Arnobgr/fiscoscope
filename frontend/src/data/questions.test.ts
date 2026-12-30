@@ -188,7 +188,7 @@ describe("questions config", () => {
 describe("reference points", () => {
   const read = (kpiId: string) => referencesOf(questionForKpi(kpiId)!, viewOf(kpiId)).map((r) => plain(`${r.label} : ${r.value} ${r.of}`));
   it("write each figure as its page does", () => {
-    expect(read("public_employment")).toEqual(["Dix ans plus tôt, en 2013 : 22 travailleurs sur 100"]);
+    expect(read("public_employment")).toEqual(["Dix ans plus tôt, en 2013 : 22 sur 100 travailleurs"]);
     expect(read("wage_ratio")).toEqual(["Dix ans plus tôt, en 2015 : 54 € pour 100 € de salaires privés"]);
     expect(read("tax_burden")).toEqual([
       "Au début de la série, en 1965 : 33,93 € sur 100 €", "Dix ans plus tôt, en 2014 : 45,41 € sur 100 €", "Par habitant, en 2024 (en euros 2025) : 18 768 € undefined",

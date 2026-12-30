@@ -427,9 +427,6 @@
     border-radius: 4px;
     background: var(--sand);
   }
-  .trajet .ribbons__label:nth-child(even) {
-    background: var(--rule-strong);
-  }
   .trajet .ribbons__label[aria-pressed="true"] {
     background: var(--navy);
     color: var(--paper);

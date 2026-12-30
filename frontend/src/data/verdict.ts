@@ -9,7 +9,8 @@ const bothDeficits = (a: number, b: number) => a < 0 && b < 0;
 
 // 0 when comparable, or equal once written by `show`. For two negatives, compares sizes.
 export function side(value: number, yardstick: number, show: (v: number) => string): Side {
-  if (Math.abs(value - yardstick) < COMPARABLE * Math.abs(yardstick) || show(value) === show(yardstick)) return 0;
+  // 1e-9: decimals are inexact, and a gap of exactly 6 % must not count as comparable
+  if (Math.abs(value - yardstick) < COMPARABLE * Math.abs(yardstick) - 1e-9 || show(value) === show(yardstick)) return 0;
   return value > yardstick !== bothDeficits(value, yardstick) ? 1 : -1;
 }
 

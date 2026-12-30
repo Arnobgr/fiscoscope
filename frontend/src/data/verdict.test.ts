@@ -21,6 +21,8 @@ describe("side", () => {
     expect(side(105.9, 100, whole)).toBe(0);
     expect(side(106, 100, whole)).toBe(1);
     expect(side(94, 100, whole)).toBe(-1);
+    expect(side(5.3, 5, tenth)).toBe(1); // 5.3 - 5 is a hair under 0.3 in binary
+    expect(side(4.7, 5, tenth)).toBe(-1);
     expect(side(0.04, 0.03, tenth)).toBe(0); // both read 0,0 %
   });
   it("compares the sizes of two deficits", () => {
@@ -60,6 +62,7 @@ describe("yardstick", () => {
   it("falls back to ten years earlier, and never uses a projection", () => {
     expect(of("tax_expenditure")).toBe("Plus qu’en 2014 : 88,0 Md€ contre 75,7 Md€.");
     expect(of("wage_ratio")).toBe("Moins qu’en 2015 : 50 € contre 54 €."); // rounded as in the answer
+    expect(of("public_employment")).toBe("Moins qu’en 2013 : 21 sur 100 contre 22 sur 100.");
   });
   it("falls back to the start of a short series", () => {
     expect(of("procurement_competition")).toBe("Moins qu’en 2024 : 20,48 % contre 21,90 %.");
