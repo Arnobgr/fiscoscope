@@ -10,6 +10,7 @@ import { LocalFinances } from "./pages/LocalFinances";
 import { NotFound } from "./pages/NotFound";
 import { Trajet } from "./pages/Trajet";
 import { QuestionPage } from "./pages/QuestionPage";
+import { Questions } from "./pages/Questions";
 import { SpendingBreakdown } from "./pages/SpendingBreakdown";
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
     <AppShell lastUpdated={meta?.last_run}>
       <Routes>
         <Route path="/" element={<Trajet />} />
+        <Route path="/questions" element={<Questions />} />
         <Route path="/questions/:slug" element={<QuestionPage />} />
         <Route path="/indicateurs" element={<Overview />} />
         <Route path="/kpi/:slug" element={<KpiDetail />} />

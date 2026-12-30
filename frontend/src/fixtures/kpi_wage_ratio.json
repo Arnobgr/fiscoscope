@@ -5,7 +5,7 @@
   "unit": "percent",
   "source": "INSEE BDM CNT-2020-CSI (D1_S13) + Urssaf masse salariale (CVS)",
   "methodology": "D1_S13 (rémunération des salariés publics, annuelle) / masse salariale du secteur privé (Urssaf ms_t_60j_cvs, corrigée des variations saisonnières, cumulée sur 4 trimestres) × 100. CNT-2020-CSI de l'INSEE est exprimée en millions d'euros tandis qu'Urssaf est en euros absolus ; le montant public est donc multiplié par 1e6 pour harmoniser les unités. Les années comptant moins de 4 trimestres Urssaf sont écartées.",
-  "last_updated": "2026-05-21T10:03:37Z",
+  "last_updated": "2026-12-05T03:00:36Z",
   "france": [
     {
       "year": 1997,
@@ -53,7 +53,7 @@
     },
     {
       "year": 2008,
-      "value": 52.63
+      "value": 52.64
     },
     {
       "year": 2009,
@@ -61,15 +61,15 @@
     },
     {
       "year": 2010,
-      "value": 55.15
+      "value": 55.16
     },
     {
       "year": 2011,
-      "value": 54.44
+      "value": 54.45
     },
     {
       "year": 2012,
-      "value": 54.14
+      "value": 54.15
     },
     {
       "year": 2013,
@@ -85,7 +85,7 @@
     },
     {
       "year": 2016,
-      "value": 53.36
+      "value": 53.37
     },
     {
       "year": 2017,
@@ -113,27 +113,27 @@
     },
     {
       "year": 2023,
-      "value": 49.24
+      "value": 49.25
     },
     {
       "year": 2024,
-      "value": 49.84
+      "value": 49.96
     },
     {
       "year": 2025,
-      "value": 49.77
+      "value": 49.99
     }
   ],
   "peers": {},
   "latest": {
     "year": 2025,
-    "value": 49.77,
-    "yoy_change": -0.07
+    "value": 49.99,
+    "yoy_change": 0.03
   },
   "context": {
     "change_10y": {
       "from_year": 2015,
-      "change": -4.39
+      "change": -4.17
     }
   }
 }

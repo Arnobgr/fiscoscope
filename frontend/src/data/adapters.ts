@@ -370,7 +370,7 @@ const LOCAL_NOTES: Record<string, string> = {
   taxes: "Depuis 2021, comprend une part de la TVA nationale versée à la place de la plupart des impôts locaux : une plus petite part de ces recettes est votée localement.",
   debt_annuity: "Capital de la dette remboursé et intérêts payés dans l’année.",
 };
-const yearsFr = (years: number[]) => new Intl.ListFormat("fr", { type: "conjunction" }).format(years.map(String));
+export const yearsFr = (years: number[]) => new Intl.ListFormat("fr", { type: "conjunction" }).format(years.map(String));
 
 export function localBlocks(raw: LocalFinancesKpi, e: LocalEntity): SecondaryBlock[] {
   const line = (id: string, points: ViewSeries["points"]): ViewSeries[] => [{ id, label: e.name, role: "france", points }];

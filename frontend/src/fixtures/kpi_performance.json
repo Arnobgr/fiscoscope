@@ -5,7 +5,7 @@
   "unit": "percent",
   "source": "Ministère de l'Économie et des Finances (data.economie.gouv.fr) — « Performance : atteinte de la cible générale du budget de l'État depuis 2007 » ; détail par indicateur : rapports annuels de performance (RAP)",
   "methodology": "Chaque programme du budget de l'État est assorti d'objectifs et d'indicateurs de performance : une cible est fixée dans le projet annuel de performance (PAP) et le résultat est publié dans le rapport annuel de performance (RAP) annexé à la loi relative aux résultats de la gestion. La série est celle publiée par le ministère : part des indicateurs, comptés au niveau des sous-indicateurs, mission et programme confondus, dont la cible est atteinte. Les trois autres catégories sont : cible non atteinte mais résultat en amélioration, cible non atteinte sans amélioration, et résultat non renseigné ; les indicateurs « non retenus » sont exclus du total. Une série s'arrête à la dernière année publiée par le ministère : Fiscoscope ne la complète pas. Limites : les cibles sont fixées, et parfois révisées, par l'administration elle-même ; la liste des indicateurs change chaque année (environ 2 000 sous-indicateurs), la série n'est donc pas à périmètre constant, et une hausse ne signifie pas à elle seule une meilleure performance. Le détail par indicateur (2022–2025) provient des données publiées par sous-indicateur ; recomptées selon la même règle, les parts qu'il donne s'écartent de moins de 1,5 point de la série publiée. Une partie des indicateurs de mission reprend un indicateur de programme : ils sont comptés deux fois, comme dans la série officielle.",
-  "last_updated": "2026-11-09T19:39:24Z",
+  "last_updated": "2026-11-29T14:08:07Z",
   "france": [
     {
       "year": 2007,

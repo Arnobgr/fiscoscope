@@ -170,4 +170,18 @@ export interface KpiView {
   notice?: string;             // a correction made to the published figures, always visible
   source: string;              // from JSON
   methodology: string;         // from JSON
+  raw?: unknown;               // the payload itself, for the few figures the view leaves out
 }
+
+// ---- Visuals of the questions: plain shapes, drawn by components/questions/Visual ----
+// `on` marks what the answer talks about (blue); everything else is sand.
+export interface BarRow { label: string; value: number; text: string; on?: boolean; tick?: number }
+export interface Column { label: string; value: number | null; text: string; on?: boolean; dashed?: boolean } // null: a missing year
+export interface GridGroup { label?: string; count: number; tone: "on" | "outline" | "sand" | "empty" }
+export interface VisualLine { text: string; points: ViewPoint[]; on?: boolean }
+export type Visual = { alt: string; note?: string } & (
+  | { kind: "bars"; rows: BarRow[]; outOf?: number }                 // outOf: each bar is a slice of that total
+  | { kind: "columns"; columns: Column[] }                           // on either side of a zero line
+  | { kind: "grid"; groups: GridGroup[]; total?: number; perRow: number; square?: boolean }
+  | { kind: "lines"; charts: { lines: VisualLine[]; zoom?: boolean; gap?: string }[] } // zoom: the scale does not start at zero
+  | { kind: "parts"; parts: { label: string; value: number; text: string }[] });

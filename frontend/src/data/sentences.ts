@@ -1,4 +1,4 @@
-import { fmtValue } from "./format";
+import { fmtNumber, fmtValue } from "./format";
 import type { ViewPoint } from "./types";
 
 // Words that compare two figures. All of them work on the figures as displayed,
@@ -8,6 +8,11 @@ const shown = (v: number, digits: number) =>
 
 export function per100(v: number): string {
   return `${fmtValue(v, "per100")} sur 100\u00a0€`;
+}
+
+export function billions(v: number): string {
+  const n = Math.round(Math.abs(v));
+  return `${fmtNumber(n)}\u00a0milliard${n > 1 ? "s" : ""} d’euros`;
 }
 
 export function compare(now: number, then: number, digits: number): "plus" | "moins" | "autant" {

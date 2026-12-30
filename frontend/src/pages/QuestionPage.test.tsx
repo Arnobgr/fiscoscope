@@ -34,16 +34,24 @@ describe("QuestionPage", () => {
   });
   it("links to the neighbouring questions of the theme", async () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {}); // not in jsdom
-    const other = { ...QUESTIONS[0], slug: "autre", question: "Une autre question" };
-    QUESTIONS.push(other, { ...other, slug: "ailleurs", theme: "recettes" });
-    try {
-      renderAt(DEBT);
-      expect(screen.queryByRole("link", { name: /Question précédente/ })).toBeNull();
-      await userEvent.click(screen.getByRole("link", { name: /Question suivante.*Une autre question/ }));
-      expect(screen.getByRole("heading", { level: 1, name: "Une autre question" })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /Question précédente.*Combien coûte la dette/ })).toHaveAttribute("href", DEBT);
-      expect(screen.queryByRole("link", { name: /Question suivante/ })).toBeNull();
-    } finally { QUESTIONS.splice(-2); }
+    renderAt(DEBT);
+    expect(screen.getByRole("link", { name: /Question suivante.*Le déficit était-il prévu/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: /Question précédente.*D’où vient le déficit/ }));
+    await userEvent.click(screen.getByRole("link", { name: /Question précédente.*L’État et les administrations/ }));
+    expect(screen.getByRole("heading", { level: 1, name: /^L’État et les administrations dépensent-ils/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Question précédente/ })).toBeNull(); // first of its theme
+  });
+  it("shows the note on the ministry's error with the monthly budget", async () => {
+    const { container } = renderAt("/questions/ou-en-est-le-budget-de-l-etat-cette-annee");
+    expect(await screen.findByRole("img", { name: /^Dépenses\s: 383,9\sMd€\. Recettes\s: 311,5\sMd€\. Écart\s: 72,4\sMd€\.$/ })).toBeInTheDocument();
+    expect(container).toHaveTextContent(/le total des recettes publié par le ministère \(219,1\sMd€\) ne correspond pas/);
+  });
+  it.each(QUESTIONS.map((q) => [q.slug, q] as const))("%s is complete", async (slug, q) => {
+    const { container } = renderAt(`/questions/${slug}`);
+    expect(await screen.findByRole("link", { name: "Données et méthode" })).toHaveAttribute("href", `/kpi/${q.kpiId}`);
+    expect(screen.getByRole("figure")).toHaveTextContent(q.chartTitle.replace(/\s/g, " "));
+    if (q.page !== "line") expect(screen.getByRole("img")).toHaveAccessibleName(/\d/);
+    expect(container.textContent).not.toMatch(/undefined|NaN|\bnull\b/);
   });
   it("offers to retry when the data fails to load", async () => {
     vi.spyOn(api, "getKpi").mockRejectedValueOnce(new Error("down"));

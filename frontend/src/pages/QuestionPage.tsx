@@ -4,6 +4,8 @@ import { fmtValue } from "../data/format";
 import { useKpiView } from "../data/useData";
 import type { KpiView } from "../data/types";
 import { TimeSeriesChart } from "../components/TimeSeriesChart";
+import { QuestionTitle } from "../components/questions/QuestionTitle";
+import { VisualFigure } from "../components/questions/VisualFigure";
 import { usePageTitle } from "../components/usePageTitle";
 import { NotFound } from "./NotFound";
 import "../styles/questions.css";
@@ -23,7 +25,7 @@ function Page({ question }: { question: Question }) {
   return (
     <article className="question">
       <Link className="question__back" to="/questions">← Toutes les questions</Link>
-      <h1>{question.question}</h1>
+      <h1><QuestionTitle text={question.question} /></h1>
       {view ? <Answer question={question} view={view} /> : error ? (
         <div className="state state--error">
           <p>Les données de cette question n’ont pas pu être chargées.</p>
@@ -47,22 +49,16 @@ function Page({ question }: { question: Question }) {
 
 function Answer({ question, view }: { question: Question; view: KpiView }) {
   const { lead, rest } = question.answer(view);
-  const chart = { ...view, unit: question.unit };
-  const inWords = [...view.series, ...(view.comparison ? [view.comparison] : [])].map(({ label, points }) => {
-    const known = points.filter((p) => p.y != null);
-    const low = known.reduce((a, b) => (b.y! < a.y! ? b : a));
-    const key = known.filter((p, i) => i === 0 || p === low || i === known.length - 1);
-    return `${label} : ${key.map((p) => `${fmtValue(p.y!, question.unit)} en ${p.x}`).join(", ")}.`;
-  }).join(" ");
   const references = referencesOf(question, view);
   return (
     <>
       <p className="question__answer">{lead} {rest}</p>
       <figure aria-labelledby="question-chart">
         <h2 id="question-chart">{question.chartTitle}</h2>
-        <p className="sr-only">{inWords}</p>
-        <TimeSeriesChart view={chart} initial={view.comparison && [view.comparison.id]} />
+        {question.page === "line" ? <LineChart question={question} view={view} />
+          : <VisualFigure visual={(question.page ?? question.visual)(view)} />}
       </figure>
+      {view.notice && <p className="question__notice">{view.notice}</p>}
       {references.length > 0 && (
         <section>
           <h2>Pour situer ce chiffre</h2>
@@ -84,6 +80,22 @@ function Answer({ question, view }: { question: Question; view: KpiView }) {
           <Link className="question__button" to={`/kpi/${question.kpiId}`}>Données et méthode</Link>
         </section>
       </div>
+    </>
+  );
+}
+
+// The full chart of the KPI page, preceded by its key figures in words.
+function LineChart({ question, view }: { question: Question; view: KpiView }) {
+  const inWords = [...view.series, ...(view.comparison ? [view.comparison] : [])].map(({ label, points }) => {
+    const known = points.filter((p) => p.y != null);
+    const low = known.reduce((a, b) => (b.y! < a.y! ? b : a));
+    const key = known.filter((p, i) => i === 0 || p === low || i === known.length - 1);
+    return `${label} : ${key.map((p) => `${fmtValue(p.y!, question.unit)} en ${p.x}`).join(", ")}.`;
+  }).join(" ");
+  return (
+    <>
+      <p className="sr-only">{inWords}</p>
+      <TimeSeriesChart view={{ ...view, unit: question.unit }} initial={view.comparison && [view.comparison.id]} />
     </>
   );
 }

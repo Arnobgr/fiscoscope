@@ -113,7 +113,7 @@ describe("Trajet", () => {
   it("leads to a question, or to the list when the stream has none", async () => {
     await renderAt("/?flux=administration");
     expect(text()).toContain("Combien coûtent les salaires de l’administration générale ?");
-    expect(screen.getByRole("link", { name: "Voir la réponse" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voir la réponse" })).toHaveAttribute("href", "/questions/combien-coutent-les-salaires-de-l-administration");
     fireEvent.click(within(section(/Où ils vont/)).getByRole("button", { name: /Éducation/ }));
     expect(text()).toContain("Continuez avec une autre question");
     expect(screen.queryByRole("link", { name: "Voir la réponse" })).toBeNull();

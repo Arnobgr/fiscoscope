@@ -5,7 +5,7 @@
   "unit": "pp",
   "source": "Eurostat — tableaux de notification de la procédure de déficit excessif (France, avril et octobre), copies d'archive de la Wayback Machine pour les notifications retirées par Eurostat ; INSEE, Informations Rapides n° 75 (mars 2023) pour le constat de 2022",
   "methodology": "Chaque avril et chaque octobre, la France notifie à la Commission européenne son déficit et sa dette des quatre dernières années et sa prévision pour l'année en cours (tableau 1). Prévision : celle de la notification d'avril de l'année, à défaut celle d'octobre — la France a laissé la colonne « prévu » vide dans plusieurs notifications ; aucune ne contient de prévision pour 2024 et 2025. Constat : la première estimation, publiée dans la notification d'avril de l'année suivante (2022 : chiffres notifiés en mars 2023, publiés par l'INSEE ; à défaut, notification d'octobre). Chaque déficit est rapporté au PIB du même tableau, si bien que l'écart mêle une erreur sur le déficit et une erreur sur le PIB. Écart = constaté − prévu : négatif quand le déficit a été plus élevé que prévu. Ruptures : la prévision 2014 est en SEC 95, son constat en SEC 2010. La prévision d'avril est faite à la fin du premier trimestre, celle d'octobre avec neuf mois de l'année connus ; ni l'une ni l'autre n'est l'objectif voté dans la loi de finances.",
-  "last_updated": "2026-12-15T16:06:54Z",
+  "last_updated": "2026-12-15T16:56:13Z",
   "france": [
     {
       "year": 2008,

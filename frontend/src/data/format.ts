@@ -1,8 +1,9 @@
 import type { ContextFacts } from "./types";
 const MINUS = "−"; // fr typographic minus sign (Intl emits ASCII "-" on some ICU builds)
 
+// signDisplay "negative": no sign on a value that rounds to zero.
 const nf = (min: number, max: number) =>
-  new Intl.NumberFormat("fr-FR", { minimumFractionDigits: min, maximumFractionDigits: max });
+  new Intl.NumberFormat("fr-FR", { minimumFractionDigits: min, maximumFractionDigits: max, signDisplay: "negative" });
 
 // Format a number in fr-FR, normalizing the leading sign to U+2212.
 const num = (v: number, min: number, max: number) => nf(min, max).format(v).replace("-", MINUS);

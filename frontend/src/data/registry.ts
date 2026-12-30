@@ -70,5 +70,5 @@ export function buildView(slug: string, raw: unknown): KpiView {
   const entry = bySlug(slug);
   if (!entry) throw new Error(`unknown KPI slug: ${slug}`);
   const { slug: s, title, explainer, unit, unitLabel } = entry;
-  return { ...entry.adapter(raw, { slug: s, title, explainer, unit }), unitLabel };
+  return { ...entry.adapter(raw, { slug: s, title, explainer, unit }), unitLabel, raw };
 }

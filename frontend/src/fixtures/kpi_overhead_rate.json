@@ -5,7 +5,7 @@
   "unit": "percent",
   "source": "INSEE BDM — CNT-2020-CSI (quarterly, base 2020)",
   "methodology": "D1_S13 (rémunération des salariés, ensemble des APU) / OTE_S13 (dépense totale des APU) × 100. Séries trimestrielles cumulées sur l'année ; les années incomplètes sont écartées. La rémunération des salariés (D1) couvre l'ensemble des agents publics — enseignants, personnels de santé, forces de l'ordre, militaires — et pas seulement les fonctions administratives : ce ratio n'est donc pas un taux de frais administratifs. Pays comparés : OCDE GIP 2025, D1 / dépense totale (en % du PIB de part et d'autre) — comparable au ratio français ; la « moyenne des 6 pays » (clé OECD_AVG) est la moyenne non pondérée de DEU/GBR/ITA/ESP/NLD/SWE, et non la moyenne de l'OCDE ; les séries des pays comparés débutent en 2007.",
-  "last_updated": "2026-05-21T10:03:34Z",
+  "last_updated": "2026-11-29T14:08:06Z",
   "france": [
     {
       "year": 1995,
@@ -93,7 +93,7 @@
     },
     {
       "year": 2016,
-      "value": 22.47
+      "value": 22.46
     },
     {
       "year": 2017,
@@ -125,11 +125,11 @@
     },
     {
       "year": 2024,
-      "value": 21.67
+      "value": 21.7
     },
     {
       "year": 2025,
-      "value": 21.45
+      "value": 21.58
     }
   ],
   "peers": {
@@ -654,13 +654,13 @@
   },
   "latest": {
     "year": 2025,
-    "value": 21.45,
-    "yoy_change": -0.22
+    "value": 21.58,
+    "yoy_change": -0.12
   },
   "context": {
     "change_10y": {
       "from_year": 2015,
-      "change": -1.03
+      "change": -0.9
     }
   }
 }
