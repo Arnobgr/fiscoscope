@@ -1141,7 +1141,9 @@ section below, then commit.
     - **Fail-safe.** A renamed line or an empty cell in the current year now
       fails the step and keeps the previous file, instead of counting as 0.
     - The payload also gains `source` and `methodology`, missing until then.
-    - **Deploy:** VPS first (rebuild, `--mode monthly`), then `main`.
+    - **Deploy** (done 2026-12-30, with Session Q): VPS first (rebuild,
+      `--mode monthly`), then `main`. The API now gives −78.2 Md€ for
+      September.
 - **Session Q (2026-12-30) — front-end redesign.** From the owner's brief
   (kept out of the repo).
     - **Pages.** `/` is "Le trajet" (follow 1 000 € through nine streams,
@@ -1172,5 +1174,5 @@ section below, then commit.
     - **CSS trap:** `global.css` loads after the page styles and wins ties in
       specificity; a page rule that must beat it needs a more specific
       selector.
-    - **Deploy: VPS first.** Until the Session P fix runs there, the budget
-      question would state 219 Md€ received instead of 270, without a note.
+    - **Deploy** (done 2026-12-30): after the Session P fix ran on the VPS,
+      the 18 answers were read against the live API, then `main` was pushed.

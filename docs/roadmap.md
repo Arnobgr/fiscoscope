@@ -17,8 +17,8 @@ Part 9, Session N) is done and live since 2026-12-18: 18 KPIs. Communes
 are postponed again (owner, 2026-12-18: too hard data-wise for now). 2.2
 ("Où vont 1 000 €", Part 10, Session O) is done and live since
 2026-12-29. The front-end redesign (Session Q, 2026-12-30: "Le trajet"
-homepage, "Les questions", dashboard at `/indicateurs`) is built on `dev`,
-not live yet. **The next items, easiest first, are 5.2, 2.5 and 2.3** (Part 3); 6.1 (CSV
+homepage, "Les questions", dashboard at `/indicateurs`) is done and live since
+2026-12-30. **The next items, easiest first, are 5.2, 2.5 and 2.3** (Part 3); 6.1 (CSV
 download) is a nice-to-have, kept for the very end.
 
 **Start here (new session).**

@@ -73,7 +73,7 @@ roadmap 4.0–4.3 (2026-11-29) a "Finances locales" page for départements and r
 roadmap 3.2 (2026-12-15) a planned vs actual deficit KPI from Eurostat's EDP notifications —
 roadmap 5.1 (2026-12-18) a public procurement competition KPI from the DECP consolidation —
 roadmap 2.2 (2026-12-29) a "Où vont 1 000 €" page, spending by COFOG function and sub-function —
-front-end redesign (2026-12-30, Session Q; on `dev`, not live yet) "Le trajet" homepage, 18 plain questions, dashboard moved to `/indicateurs` —
+front-end redesign (2026-12-30, Session Q) "Le trajet" homepage, 18 plain questions, dashboard moved to `/indicateurs` —
 see `docs/roadmap.md` (next items, easiest first: 5.2, 2.5, 2.3; communes 4.4–4.5 postponed; CSV download 6.1 last); the France Travail and PLRG fetchers are kept but
 not run (`docs/known-gaps.md` §A). Output is served by `backend/api.py` (FastAPI; the old R2 upload
 was retired in Session E).
