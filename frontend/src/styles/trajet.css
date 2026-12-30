@@ -138,6 +138,33 @@
 .trajet__covers strong {
   color: var(--bleu);
 }
+.trajet__covers p {
+  margin: 0;
+}
+.trajet__parts {
+  max-width: 560px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.trajet__parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.trajet__part-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.trajet__covers .trajet__elsewhere {
+  margin: 12px 0;
+  color: var(--ink-soft);
+}
+.trajet__covers .trajet__elsewhere:last-child {
+  margin-bottom: 0;
+}
 .trajet__facts {
   display: none; /* phones only: the next section says it on a wide screen */
 }

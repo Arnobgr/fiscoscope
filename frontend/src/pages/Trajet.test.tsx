@@ -45,6 +45,20 @@ describe("Trajet", () => {
     expect(text()).toContain("Vous avez suivi : Santé");
   });
 
+  it("lists what the stream contains, and says what is counted elsewhere", async () => {
+    await renderAt("/?flux=sante");
+    const box = () => document.querySelector<HTMLElement>(".trajet__covers")!;
+    expect(within(box()).getAllByRole("listitem").map((li) => text(li))).toEqual([
+      "Services hospitaliers 65 €", "Services ambulatoires 55 €", "Produits, appareils et matériels médicaux 26 €",
+      "Services de santé publique 5 €", "R & D dans le domaine de la santé 4 €", "Autres 1 €",
+    ]);
+    expect(text(box())).toContain("Les aides liées à la maladie et au handicap (50 €), dont les arrêts de travail, sont comptées dans « Autres aides sociales ».");
+    expect(within(box()).getByRole("link", { name: "Voir toutes les lignes" })).toHaveAttribute("href", "/depenses");
+    fireEvent.click(within(section(/Où ils vont/)).getByRole("button", { name: /Retraites/ }));
+    expect(within(box()).queryByRole("list")).toBeNull();
+    expect(text(box())).toContain("Les pensions de réversion (24 €) sont comptées dans « Autres aides sociales ».");
+  });
+
   it("writes the choice in the URL, from either list", async () => {
     await renderAt("/");
     fireEvent.click(within(section(/Où ils vont/)).getByRole("button", { name: /Éducation/ }));

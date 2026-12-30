@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getKpi } from "../data/api";
 import { fmtEurHab, fmtNumber } from "../data/format";
-import { STREAMS, biggestMoves, hasDetail, streamValues, type Stream, type StreamId } from "../data/streams";
+import { STREAMS, biggestMoves, elsewhereText, hasDetail, streamParts, streamValues, type Stream, type StreamId } from "../data/streams";
 import type { SpendingBreakdownData } from "../data/types";
 import { usePageTitle } from "../components/usePageTitle";
 import { Ribbons } from "../components/trajet/Ribbons";
@@ -61,6 +61,8 @@ function Sections({ data }: { data: SpendingBreakdownData }) {
   const start = streamValues(years[first].FRA);
   const now = streamValues(france);
   const { up, down } = biggestMoves(start, now);
+  const parts = streamParts(stream, france, data.labels);
+  const elsewhere = elsewhereText(stream, france);
   const borrowed = france.borrowed == null ? null : Math.round(france.borrowed / 10) * 10;
   const facts = [[first, start[stream.id]], [last, now[stream.id]], ...(hasDetail(eu) ? [[`UE à 27, ${last}`, streamValues(eu)[stream.id]]] : [])] as [string, number][];
 
@@ -87,7 +89,16 @@ function Sections({ data }: { data: SpendingBreakdownData }) {
         <h2>Où ils vont</h2>
         <p className="trajet__lead">Choisissez un flux. Il restera en bleu jusqu’au bout de la page.</p>
         <Ribbons values={now} selected={stream.id} onSelect={select} />
-        <p className="trajet__covers"><strong>{stream.label}, {fmtEurHab(now[stream.id])}.</strong> {stream.covers}</p>
+        <div className="trajet__covers">
+          <p><strong>{stream.label}, {fmtEurHab(now[stream.id])}.</strong> {stream.covers}</p>
+          {parts.length > 0 && (
+            <ul className="trajet__parts">
+              {parts.map((p) => <li key={p.label}><span>{p.label}</span> <span className="trajet__part-amount">{fmtEurHab(p.euros)}</span></li>)}
+            </ul>
+          )}
+          {elsewhere && <p className="trajet__elsewhere">{elsewhere}</p>}
+          {parts.length > 0 && <Link to="/depenses">Voir toutes les lignes</Link>}
+        </div>
         <dl className="trajet__facts">
           {facts.map(([label, euros]) => <div key={label}><dt>{label}</dt><dd>{fmtEurHab(euros)}</dd></div>)}
         </dl>

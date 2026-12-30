@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import raw from "../fixtures/spending_breakdown.json";
-import { STREAMS, streamValues, biggestMoves, hasDetail } from "./streams";
+import { STREAMS, streamParts, streamValues, biggestMoves, hasDetail } from "./streams";
 import type { SpendingBreakdownData } from "./types";
 
-const { years } = raw as unknown as SpendingBreakdownData;
+const { years, labels } = raw as unknown as SpendingBreakdownData;
 const amounts = (year: string, country = "FRA") => Object.values(streamValues(years[year][country]));
 
 describe("streams of the 1 000 €", () => {
@@ -15,6 +15,21 @@ describe("streams of the 1 000 €", () => {
     expect(Object.keys(years)).toHaveLength(30);
     for (const year of Object.keys(years)) expect(sum(amounts(year)), year).toBe(1000);
     for (const country of Object.keys(years["2024"])) expect(sum(amounts("2024", country)), country).toBe(1000);
+  });
+  it("splits a stream into five lines at most, then the rest", () => {
+    const parts = (id: string) => streamParts(STREAMS.find((s) => s.id === id)!, years["2024"].FRA, labels).map((p) => `${p.label} ${p.euros}`);
+    expect(parts("social")).toEqual(["Maladie et invalidité 50", "Famille et enfants 40", "Chômage 29", "Survivants 24", "Exclusion sociale 22", "Autres 15"]);
+    expect(parts("defense")).toEqual(["Défense militaire 29", "Aide militaire à des pays étrangers 1", "R & D concernant la défense 1", "Autres 2"]);
+    expect(parts("administration")).toHaveLength(4); // nothing left to group
+    expect(parts("cadre-de-vie")).toHaveLength(6);
+    expect(parts("retraites")).toEqual([]);
+    expect(parts("dette")).toEqual([]);
+  });
+  it("splits every stream into its exact total, every year", () => {
+    for (const [year, { FRA }] of Object.entries(years)) for (const s of STREAMS) {
+      const parts = streamParts(s, FRA, labels);
+      if (parts.length) expect(parts.reduce((total, p) => total + p.euros, 0), `${s.id} ${year}`).toBe(streamValues(FRA)[s.id]);
+    }
   });
   it("finds what grew and what shrank most", () => {
     const { up, down } = biggestMoves(streamValues(years["1995"].FRA), streamValues(years["2024"].FRA));

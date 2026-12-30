@@ -1161,6 +1161,13 @@ section below, then commit.
       Bercy's infographic "Que financent 1 000 euros d'impôts ?" (2024 data)
       has 35 € and 32 €: defence is 32.42 €, raised to 33 by the rounding to
       1 000. Its health (202 €) adds GF1001 and leaves out health R&D.
+    - **What a stream contains** (`streamParts`): its five largest
+      sub-functions, then "Autres", which also takes the "n.c.a." rests, so the
+      lines add up to the stream. Pensions and debt interest are one
+      sub-function each: no list. Health and pensions say what is counted
+      elsewhere (GF1001, GF1003). COFOG does not split sickness from
+      disability; ESSPROS (Eurostat `spr_exp_fsi`, `spr_exp_fdi`) does, on
+      another scope.
     - **No judgement.** Good/bad colours and "évolution favorable" are gone,
       with the `polarity` field; "Ratio de friction" is now "Poids du socle
       de l'État"; every card and headline says what its figure is a share of.
