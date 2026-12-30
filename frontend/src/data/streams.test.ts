@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import raw from "../fixtures/spending_breakdown.json";
-import { STREAMS, streamParts, streamValues, biggestMoves, hasDetail } from "./streams";
+import { fmtEurHab, fmtPercent } from "./format";
+import { STREAMS, streamEffort, streamParts, streamValues, biggestMoves, hasDetail } from "./streams";
 import type { SpendingBreakdownData } from "./types";
+import { side } from "./verdict";
 
 const { years, labels } = raw as unknown as SpendingBreakdownData;
 const amounts = (year: string, country = "FRA") => Object.values(streamValues(years[year][country]));
@@ -47,5 +49,35 @@ describe("streams of the 1 000 €", () => {
     const values = { ...years["2024"].FRA.values };
     delete values.GF1002; // other sub-functions, but not the pensions
     expect(hasDetail({ ...years["2024"].FRA, values })).toBe(false);
+  });
+  it("gives each area the verdict of the approved design, 2024", () => {
+    const { FRA, EU27_AVG } = years["2024"];
+    const [france, europe] = [streamValues(FRA), streamValues(EU27_AVG)];
+    const sides = Object.fromEntries(STREAMS.map((s) => [s.id, [
+      side(france[s.id], europe[s.id], fmtEurHab),
+      side(streamEffort(s, FRA)!, streamEffort(s, EU27_AVG)!, (v) => fmtPercent(v, 1)),
+    ]]));
+    expect(sides).toEqual({
+      retraites: [1, 1], sante: [0, 1], social: [0, 1], education: [-1, 1], economie: [-1, 1],
+      administration: [-1, 0], dette: [-1, 0], defense: [1, 1], securite: [-1, 0], "cadre-de-vie": [1, 1],
+    });
+  });
+  it("gives the effort in % of GDP, or nothing without the GDP", () => {
+    const { FRA } = years["2024"], education = STREAMS.find((s) => s.id === "education")!;
+    expect(streamEffort(education, FRA)).toBeCloseTo(5.09, 2);
+    expect(streamEffort(education, { ...FRA, pct_gdp: null })).toBeNull();
+  });
+  it("has readable text on every colour, and dots that show on white", () => {
+    const luminance = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a: string, b: string) => {
+      const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+      return (high + 0.05) / (low + 0.05);
+    };
+    for (const s of STREAMS) {
+      expect(contrast(s.color, s.ink), s.id).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(s.edge, "#ffffff"), s.id).toBeGreaterThanOrEqual(3);
+    }
   });
 });

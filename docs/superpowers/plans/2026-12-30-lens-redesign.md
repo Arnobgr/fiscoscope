@@ -1,0 +1,638 @@
+# Lens Redesign Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Turn Fiscoscope's front end into one microscope: a lens of 1 000 dots that zooms from the whole budget to an area, a question and its data, with verdicts against visible yardsticks.
+
+**Architecture:** Pure data modules (verdicts, views, location) feed one shared page layout, `LensPage`, which draws a scene of dots on a canvas with real links on top. Dot positions live in a module, so the animation carries on when React Router swaps pages. Page colour and the area bar live in `AppShell`, derived from the address alone.
+
+**Tech Stack:** React 19, React Router 7, Recharts 3, TypeScript 6, Vite 8, Vitest 4, Playwright. All already installed.
+
+**Spec:** `docs/superpowers/specs/2026-12-30-lens-redesign-design.md`
+
+## Start here (new conversation, no earlier context needed)
+
+Fiscoscope is a live public dashboard about French public money (https://fiscoscope.pages.dev). The owner found the front end bland and split into unrelated sections. They approved a redesign on 2026-12-30, after mockups and a clickable prototype. Nothing of it is built.
+
+**Read, in this order:** the spec (it wins over the prototype); this plan; `CLAUDE.md` (loaded automatically). Then open the prototype in a browser for the feel, and read its source when a visual detail is missing: `.superpowers/brainstorm/28030-1798650659/content/lens-v5.html`. It is one standalone file, is not committed, and must not be. It has no dashboard and no "Près de chez vous".
+
+**Decided by the owner, not to be reopened:** the examiner's tone (verdicts, always with a yardstick); the lens of dots; today's cream and coral with the ten area colours, no purple theme; no coloured bar on the homepage; the name "Le trajet" goes; the page with all KPIs stays at `/indicateurs`; two education questions; one release at the end. The word "efficacité" stays in the dashboard introduction and on `/methodologie`.
+
+**One point still open:** grouping the dashboard by the four views removes the section title "Efficacité administrative", which the owner had asked to keep. They were told and have not answered. Ask before Task 9; without an answer, use the four views.
+
+**How to run it:** the owner has not chosen a method. The recommended one is `superpowers:executing-plans`: build everything in one session. Do not start other agents, including a final reviewer, unless the owner asks.
+
+**Owner reviews:** there are seven. At each one, take Playwright screenshots at 1 440 and 390 px and check them yourself. Then leave `npm run dev` running, give the owner http://localhost:5173 and the pages to look at, and **wait for their answer** before the next task.
+
+**Before Task 1:** copy this file over `docs/superpowers/plans/2026-12-30-lens-redesign.md` (it replaces that older draft). Run `git status --short` and `npx vitest run`, and compare with the baseline below. Add the spec and the plan to Task 1's commit.
+
+## Traps in this codebase
+
+- `src/styles/global.css` loads **after** the page styles and wins ties in specificity. New page rules need one more class than the rule they override.
+- With `VITE_API_BASE` empty (development and tests), data comes from `src/fixtures/*.json`. They hold the same snapshot as the figures in this plan. Large fixtures contain the words "trajet" and "Inter": leave them out of any search.
+- `getKpi(name)` in `src/data/api.ts` caches every payload in memory, so several components may ask for the same one.
+- jsdom has no canvas, `matchMedia`, `ResizeObserver` or `Element.animate`. Components must work without them (`window.matchMedia?.(…)`, `getContext` returning null).
+- Every KPI has exactly one question and every question has one KPI: 18 today, 20 after Task 10.
+- `KpiView.series[0]` is read without a check in several places. `education_levels` has no series (Task 10).
+
+## Words used in the tests
+
+- `plain(s)`: non-breaking spaces turned into spaces, as in `questions.test.ts`. Text comparisons use it even when not written.
+- `renderAt(path)`: `<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>`, as in `App.test.tsx`.
+- `data`, `overhead`, `performance`: the fixtures `spending_breakdown`, `kpi_overhead_rate`, `kpi_performance`. `FRA`: `data.years["2024"].FRA`. `dette`, `education`: the entries of `STREAMS`.
+- `viewOf(kpiId, change?)` and `say(kpiId, change?)`: already in `questions.test.ts` (the view built from a fixture; the answer as one sentence). `verdict(kpiId)`: `verdictOf(questionForKpi(kpiId)!, viewOf(kpiId))`.
+- `gironde`: the entity with code 33 of `local_departements`. `departements`, `regions`: the `entities` of the two local fixtures.
+
+## Global Constraints
+
+- Frontend only: no change under `backend/`, no new npm dependency.
+- The project is always written **Fiscoscope**. Interface copy is in French, with non-breaking spaces (`\u00a0`) before `€ % ? : !`.
+- Every displayed figure and comparison word is computed from the payload. Snapshot values appear in tests only.
+- Source and methodology text come from the payload.
+- Verdict words: plus, moins, comparable, au-dessus, en dessous. Never bon, mauvais, trop, seulement, dérapage, "!".
+- Colour identifies an area and nothing else. No good/bad colour.
+- WCAG 2.1 AA; 360 px without sideways scroll; keyboard; `prefers-reduced-motion`; one `h1` per page; no text under 14 px.
+- Existing addresses keep working (spec section 9): `/`, `/questions`, `/questions/:slug`, `/indicateurs`, `/kpi/:slug` with `?vue=habitant`, `/finances-locales?niveau=&code=`, `/depenses`, `/performance`, `/methodologie`. `/?flux=<id>` redirects.
+- Work on `dev`. Stage files by path, never `git add -A` or `git add .`: `frontend-redesign/`, `.superpowers/`, `.claude/` and `.impeccable/critique/` must not be committed. Do not push and do not touch `main`: pushing `main` publishes the site. The repo is public: never commit private paths, server access or the owner's email.
+- Commit messages end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+- Baseline: 195 tests pass; ESLint has 11 existing errors. Add none.
+- Test and build commands run from `frontend/`; git paths below are relative to `frontend/` too.
+- Each task ends with all unit tests passing and `npm run build` succeeding. When a task changes a page, it also updates that page's existing tests and any test elsewhere that quotes its text.
+
+## Review Focus
+
+1. **A deep link opened cold** (`/kpi/debt_service?poste=dette`): right colour, bar and scale on first paint, with no earlier page to inherit from. *Task 5.*
+2. **Fast clicking** through areas while dots are still moving: dots continue from where they are, and the last click wins. *Task 4.*
+3. **A new data year where Europe is not published yet:** the European half of the verdict disappears, with no "NaN" and no older year used silently. *Tasks 1 and 7.*
+4. **One payload down** (`kpi_performance`): the three other views still work. *Task 6.*
+5. **Invalid parameters** (`?poste=xyz`, `?vue=xyz`, `/postes/xyz`): navy page, default view and 404 respectively. *Tasks 3, 6 and 7.*
+
+## File Structure
+
+Paths are under `frontend/src/`.
+
+- `data/verdict.ts` : Comparison rule and every verdict sentence
+- `data/streams.ts` : *Modified:* colours, short names, effort in % of GDP
+- `data/views.ts` : The four views: groups, headline, text, questions
+- `data/where.ts` : Address → area, page tone, zoom level, scale links
+- `data/questions.ts`, `registry.ts`, `adapters.ts`, `types.ts` : *Modified:* view of each question, education KPIs
+- `data/local.ts` : Local groups, median, local verdict
+- `components/lens/pack.ts` : Circle packing and dot placement, pure
+- `components/lens/dots.ts` : The 1 000 dots, their positions between pages, one animation step
+- `components/lens/Lens.tsx` : Canvas, group labels and links, plate
+- `components/lens/Scale.tsx` : ×1 to ×1000
+- `components/lens/LensPage.tsx` : The grid shared by all lens pages
+- `components/AreaBar.tsx`, `components/Flood.tsx`, `components/PairBars.tsx` : Coloured bar, spreading colour, France/EU bars
+- `pages/Home.tsx`, `pages/Area.tsx` : New. `Home` replaces `Trajet`
+- `styles/tokens.css`, `styles/lens.css` : Tokens; lens, bar, scale, page grid
+
+Deleted in Task 7: `pages/Trajet.tsx` and its test, `components/trajet/`, `styles/trajet.css`.
+
+---
+
+### Task 1: Verdict rules
+
+**Files:**
+- Create: `src/data/verdict.ts`
+- Modify: `src/data/streams.ts`
+- Test: `src/data/verdict.test.ts`, `src/data/streams.test.ts`
+
+**Interfaces — Produces:**
+
+```ts
+// verdict.ts
+export const COMPARABLE = 0.06;
+export type Side = -1 | 0 | 1;
+/** 0 when within COMPARABLE of the yardstick, or equal once written by `show`. For two negatives, compares sizes. */
+export function side(value: number, yardstick: number, show: (v: number) => string): Side;
+/** `effort` null: the share half alone. `share` null: undefined (no verdict). */
+export function areaVerdict(share: Side | null, effort: Side | null): string | undefined;
+export function yardstick(view: KpiView, show: (v: number) => string): string | undefined;
+
+// streams.ts: Stream gains
+short: string; color: string; ink: string; edge: string;
+export function streamEffort(s: Stream, y: SpendingYear): number | null; // % of GDP; null when pct_gdp is null
+```
+
+Values, in the order short name, `color`, `ink`, `edge` (the outline of the dots, equal to `color` when not given):
+
+- `retraites`: Retraites, `#003ca6`, `#ffffff`
+- `sante`: Santé, `#ff7e2e`, `#0b1f4b`, `#d9600f`
+- `social`: Social, `#ffcd00`, `#0b1f4b`, `#a07f00`
+- `education`: Éducation, `#007852`, `#ffffff`
+- `economie`: Économie, `#cf009e`, `#ffffff`
+- `administration`: Admin., `#756c00`, `#ffffff`
+- `dette`: Dette, `#62259d`, `#ffffff`
+- `defense`: Défense, `#704b1c`, `#ffffff`
+- `securite`: Sécurité, `#fa9aba`, `#0b1f4b`, `#d9527f`
+- `cadre-de-vie`: Cadre de vie, `#6eca97`, `#0b1f4b`, `#2f9a63`
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+// verdict.test.ts — `plain` turns non-breaking spaces into spaces, as in questions.test.ts
+const whole = (v: number) => fmtEurHab(v), tenth = (v: number) => fmtPercent(v, 1);
+it("calls comparable what is within 6 %, or written the same", () => {
+  expect(side(105.9, 100, whole)).toBe(0);
+  expect(side(106, 100, whole)).toBe(1);
+  expect(side(94, 100, whole)).toBe(-1);
+  expect(side(0.04, 0.03, tenth)).toBe(0); // both read 0,0 %
+  expect(side(-5.8, -2.9, tenth)).toBe(1); // a larger deficit
+});
+it("words the nine cases", () => {
+  expect(areaVerdict(-1, 1)).toBe("Une plus petite part qu’en Europe, mais un effort plus grand.");
+  expect(areaVerdict(-1, 0)).toBe("Une plus petite part qu’en Europe, pour un effort comparable.");
+  expect(areaVerdict(-1, -1)).toBe("Une plus petite part qu’en Europe, et un effort plus faible.");
+  expect(areaVerdict(0, 1)).toBe("La même part qu’en Europe, mais un effort plus grand.");
+  expect(areaVerdict(0, 0)).toBe("La même part qu’en Europe, et le même effort.");
+  expect(areaVerdict(0, -1)).toBe("La même part qu’en Europe, mais un effort plus faible.");
+  expect(areaVerdict(1, 1)).toBe("Une plus grande part qu’en Europe, et un effort plus grand.");
+  expect(areaVerdict(1, 0)).toBe("Une plus grande part qu’en Europe, pour un effort comparable.");
+  expect(areaVerdict(1, -1)).toBe("Une plus grande part qu’en Europe, mais un effort plus faible.");
+});
+it("says only what it knows", () => {
+  expect(areaVerdict(1, null)).toBe("Une plus grande part qu’en Europe.");
+  expect(areaVerdict(null, 1)).toBeUndefined();
+});
+it("compares with the average, in a year both have", () => {
+  expect(of("tax_burden")).toBe("Au-dessus de la moyenne de l’OCDE : 43,46 € contre 34,06 € en 2024.");
+  expect(of("debt_service")).toBe("Comparable à la moyenne de l’UE à 27 : 4,20 € contre 4,08 € en 2025.");
+  expect(of("overhead_rate")).toBe("Comparable à la moyenne de six pays européens : 21,70 € contre 20,78 € en 2024.");
+});
+it("words a deficit as a deficit", () => {
+  expect(of("sustainability")).toMatch(/^Un déficit plus élevé que la moyenne de six pays européens : −\d,\d\d % contre −2,93 % en 2024\.$/);
+});
+it("falls back to ten years earlier, and never uses a projection", () => {
+  expect(of("tax_expenditure")).toBe("Plus qu’en 2014 : 88,0 Md€ contre 75,7 Md€.");
+  expect(of("wage_ratio")).toBe("Moins qu’en 2015 : 49,99 € contre 54,16 €.");
+});
+it("falls back to the start of a short series", () => {
+  expect(of("procurement_competition")).toMatch(/^Moins qu’en 2024 : 20,48 % contre 21,9\d? %\.$/);
+});
+// streams.test.ts
+it("gives each area the verdict of the approved design, 2024", () => {
+  // sides: for each stream, [side of streamValues with fmtEurHab, side of streamEffort with fmtPercent(v, 1)], FRA against EU27_AVG
+  expect(sides).toEqual({ retraites: [1, 1], sante: [0, 1], social: [0, 1], education: [-1, 1], economie: [-1, 1],
+    administration: [-1, 0], dette: [-1, 0], defense: [1, 1], securite: [-1, 0], "cadre-de-vie": [1, 1] });
+  expect(streamEffort(education, FRA)).toBeCloseTo(5.09, 2);
+});
+it("has readable text on every colour, and visible dots", () => {
+  // contrast(color, ink) >= 4.5 and contrast(edge, "#ffffff") >= 3 for each stream; write `contrast` in the test
+});
+```
+
+In these tests `of(kpiId)` builds the view from the fixture, sets `unit` to the question's, and calls `yardstick(view, question.figure ?? (v => fmtValue(v, question.unit)))`.
+
+- [ ] **Step 2: Run** `npx vitest run src/data/verdict.test.ts src/data/streams.test.ts` — expected: FAIL, `verdict` not found.
+- [ ] **Step 3: Implement.** `yardstick` order: `view.comparison` at the latest year ≤ `view.latest.year` present in both series; else France ten years before `latest.year`; else the first point. Names: `OECD_REP` "la moyenne de l’OCDE", `EU27_AVG` "la moyenne de l’UE à 27", `OECD_AVG` "la moyenne de six pays européens". Openings: "Au-dessus de", "Comparable à", "En dessous de"; deficits "Un déficit plus élevé que / comparable à / plus faible que"; past "Plus / À peu près autant / Moins qu’en {year}". Streams' share uses whole euros (`streamValues`), effort uses `values[code][0] / total_eur_bn × pct_gdp`.
+- [ ] **Step 4: Run** the same command — expected: PASS. Then `npx vitest run` — 195 earlier tests still pass.
+- [ ] **Step 5: Commit** `feat: verdict rules and area colours`
+
+### Task 2: Fonts, colours, header
+
+**Files:**
+- Modify: `index.html`, `src/styles/tokens.css`, `src/styles/global.css`, `src/styles/questions.css`, `src/components/AppShell.tsx`, `src/components/TimeSeriesChart.tsx`, `src/components/Sparkline.tsx`
+- Test: `src/components/AppShell.test.tsx`
+
+**Interfaces — Produces** (CSS custom properties used by every later task): `--cream #f4f1ea`, `--navy #0b1f4b`, `--coral #cc785c`, `--sand #d3cab4` (it exists with another value), `--bg`, `--fg` (page colour and its text, default cream and navy), `--area` (area colour, default navy), `--font-display "Gloock"`, `--font-body "Albert Sans"`, `--ease-out cubic-bezier(.16,1,.3,1)`.
+
+- [ ] **Step 1: Change the header test**
+
+```ts
+expect(links).toEqual([["Explorer", "/"], ["Toutes les questions", "/questions"],
+  ["Tous les indicateurs", "/indicateurs"], ["Près de chez vous", "/finances-locales"]]);
+expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Explorer");
+```
+
+- [ ] **Step 2: Run** `npx vitest run src/components/AppShell.test.tsx` — expected: FAIL on "Le trajet".
+- [ ] **Step 3: Implement.** Google Fonts: `Gloock` and `Albert+Sans:wght@400;600;700`; remove Lora and Inter. `--ink` becomes navy; `--bleu`, `--rouge` and `--coral-ink` are replaced by navy at each use, then removed. Gloock has one weight: set `font-weight: 400` where headings used 600. Text and links inherit `--fg`; links are underlined, not coloured. Remove the coral line at the top of the page. In charts, France is `#0b1f4b` and the average `#6d6a60`, dashed.
+- [ ] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS except tests naming "Le trajet" in the header, updated here. `grep -rnE "Lora|\"Inter\"|--bleu|--rouge|--coral-ink" src/styles src/components src/pages index.html` prints nothing.
+- [ ] **Step 5: Look** at `/indicateurs`, `/depenses` and `/methodologie` at 1 440 and 360 px: no text lower than 4.5:1, nothing overflowing.
+- [ ] **Step 6: Commit** `feat: navy, Gloock and Albert Sans, new header`
+
+**Owner review 1** (spec step 1).
+
+### Task 3: Where am I
+
+**Files:** Create `src/data/where.ts`; Test `src/data/where.test.ts`
+
+**Interfaces — Produces:**
+
+```ts
+export type Level = 1 | 2 | 3 | 4;
+export interface Where { level: Level | null; area?: Stream; tone: "cream" | "navy" | "area" }
+export function where(pathname: string, search: string): Where;
+export function withArea(path: string, area?: Stream): string; // adds ?poste=id
+export function scaleLinks(at: { level: Level; view?: ViewId; area?: Stream; question?: { slug: string; kpiId: string } }): { level: Level; label: string; to?: string }[];
+```
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+it.each([
+  ["/", "", { level: 1, tone: "cream" }], ["/", "?vue=dou", { level: 1, tone: "cream" }],
+  ["/questions/combien-coute-la-dette", "", { level: 3, tone: "navy" }],
+  ["/questions/combien-coute-la-dette", "?poste=xyz", { level: 3, tone: "navy" }],
+  ["/questions", "", { level: null, tone: "cream" }], ["/indicateurs", "", { level: null, tone: "cream" }],
+  ["/postes/xyz", "", { level: null, tone: "cream" }], ["/finances-locales", "?code=33", { level: null, tone: "cream" }],
+])("%s%s", (path, search, expected) => expect(where(path, search)).toEqual(expected));
+it("knows the area of a page", () => {
+  expect(where("/postes/dette", "")).toMatchObject({ level: 2, tone: "area", area: { id: "dette" } });
+  expect(where("/kpi/debt_service", "?poste=dette&vue=habitant")).toMatchObject({ level: 4, tone: "area", area: { id: "dette" } });
+});
+it("links every level it can reach", () => {
+  const to = (at: Parameters<typeof scaleLinks>[0]) => scaleLinks(at).map((l) => l.to);
+  expect(to({ level: 1, view: "ou" })).toEqual(["/", undefined, undefined, undefined]);
+  expect(to({ level: 2, area: dette })).toEqual(["/", "/postes/dette", undefined, "/depenses"]);
+  expect(to({ level: 3, area: dette, question })).toEqual(["/", "/postes/dette", "/questions/combien-coute-la-dette?poste=dette", "/kpi/debt_service?poste=dette"]);
+  expect(to({ level: 4, view: "dou", question })).toEqual(["/?vue=dou", undefined, "/questions/combien-coute-la-dette", "/kpi/debt_service"]);
+});
+```
+
+Labels: "L’ensemble", "Un poste", "Une question", "Les données". `ViewId = "ou" | "dou" | "qui" | "quoi"` is declared here and re-used by Task 6.
+
+- [ ] **Step 2: Run** `npx vitest run src/data/where.test.ts` — expected: FAIL, module not found.
+- [ ] **Step 3: Implement** the three functions.
+- [ ] **Step 4: Run** again — expected: PASS.
+- [ ] **Step 5: Commit** `feat: read the zoom level and area from the address`
+
+### Task 4: The lens
+
+**Files:** Create `src/components/lens/pack.ts`, `dots.ts`, `Lens.tsx`, `src/styles/lens.css`; Test `src/components/lens/pack.test.ts`, `dots.test.ts`, `Lens.test.tsx`
+
+**Interfaces — Produces:**
+
+```ts
+// pack.ts — coordinates in the unit circle of the lens
+export interface Circle { x: number; y: number; r: number }
+export function pack(sizes: number[]): Circle[];                       // deterministic, memoised on sizes
+export function placeDot(c: Circle, index: number, count: number): { x: number; y: number; r: number };
+// dots.ts
+export interface Group { id: string; label: string; amount: string; count: number; color: string; edge?: string; to?: string }
+export interface Scene { key: string; offset: number; groups: Group[] } // the groups take dots offset, offset + 1, …
+export interface Dot { x: number; y: number; r: number; color: string; edge: string; visible: boolean }
+export function aim(scene: Scene | null, now: number): void;           // null: every dot leaves
+export function step(now: number, still: boolean): { dots: readonly Dot[]; settled: boolean };
+export function resetDots(): void;                                     // tests
+// Lens.tsx
+export function Lens(props: { scene: Scene | null; loading?: boolean; children?: ReactNode }): JSX.Element; // children: the plate
+```
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+// pack.test.ts, for [235,156,180,89,99,73,35,33,31,69], [899,101], [50,40,29,24,22,15], [35]
+it("keeps every circle inside the lens, without overlap, sized by amount");  // hypot(x,y)+r <= 1; pairs: distance >= r1+r2; r²/size constant within 1 %
+it("gives the same result every time");
+it("keeps every dot inside its circle");                                    // hypot(dot - circle) + dot.r <= circle.r * 1.05
+it("ignores empty groups");                                                 // pack([0, 5]) returns r 0 for the first, no NaN
+// dots.test.ts
+// home: a scene of 1000 dots, offset 0, ten groups; area: offset 571, 89 dots (Éducation). Call resetDots() before each test.
+it("shows exactly the dots of the scene", () => {
+  aim(home, 0); expect(step(5000, false).dots.filter((d) => d.visible)).toHaveLength(1000);
+  aim(area, 6000); const { dots } = step(11000, false);
+  expect(dots.flatMap((d, i) => (d.visible ? [i] : []))).toEqual(Array.from({ length: 89 }, (_, i) => 571 + i));
+});
+it("continues from where the dots are when the scene changes midway", () => {
+  const xy = () => step(300, false).dots.map((d) => [d.x, d.y]);
+  aim(home, 0); const before = xy(); aim(area, 300);
+  expect(xy()).toEqual(before);
+});
+it("ends on the last scene asked for", () => {
+  const rest = () => step(6000, false).dots.filter((d) => d.visible).map((d) => [d.x, d.y]);
+  aim(home, 0); step(50, false); aim(area, 50); const fast = rest();
+  resetDots(); aim(area, 0); expect(fast).toEqual(rest());
+});
+it("comes to rest within 5 seconds", () => { aim(home, 0); step(0, false); expect(step(5000, false).settled).toBe(true); });
+it("goes straight to the end with reduced motion", () => { aim(home, 0); expect(step(0, true).settled).toBe(true); });
+// Lens.test.tsx (jsdom has no canvas: getContext returns null and nothing may throw)
+it("names every group with its amount, as links when they lead somewhere", () => {
+  expect(screen.getByRole("link", { name: "Éducation, 89 €" })).toHaveAttribute("href", "/postes/education");
+});
+it("hides the groups when it holds a plate", () => { /* children given: no group link, the child is visible */ });
+it("says it is loading", () => { /* loading: text "Chargement…", no link */ });
+```
+
+- [ ] **Step 2: Run** `npx vitest run src/components/lens` — expected: FAIL, modules not found.
+- [ ] **Step 3: Implement `pack.ts`.** For each of 40 starts: place circles of radius `√size` on a spiral, run 350 rounds of pull to the centre (× 0.98) and pairwise separation, find the smallest enclosing circle by moving towards the farthest one (300 steps of `1/(k+1)`), keep the tightest result, and scale it to 0.95. Finish with one separation pass so the no-overlap test holds. Dots follow a sunflower spiral: angle `j × 2.39996`, distance `r × 0.95 × √((j + 0.5) / n)`.
+- [ ] **Step 4: Implement `dots.ts`.** Move for 1 000 ms, ease `1 − (1 − t)⁴`, from current positions. Leaving dots move 2.4 radii outwards from their position. Then drift by up to 15 % of a dot's radius, fading out by 5 000 ms after `aim`. `settled` once at rest.
+- [ ] **Step 5: Implement `Lens.tsx` and its CSS.** Canvas is `aria-hidden`, device pixel ratio capped at 2, one `requestAnimationFrame` loop that stops when `settled` or when the tab is hidden, and restarts on `aim` or resize. White circle, 9 px navy rim (6 px on phones), width `min(48vw, 100vh − 190px)`, on phones `min(90vw, 520px)`. With a plate: radius 26 px, 0.8 s. 6 px blur for 0.35 s when the scene key changes. Labels appear after the move, but links work at once. Groups under 100 dots show their name below the group, and on phones only their amount.
+- [ ] **Step 6: Run** the same tests — expected: PASS.
+- [ ] **Step 7: Commit** `feat: the lens`
+
+### Task 5: Page layout, spreading colour, area bar
+
+**Files:** Create `src/components/lens/Scale.tsx`, `src/components/lens/LensPage.tsx`, `src/components/Flood.tsx`, `src/components/AreaBar.tsx`; Modify `src/components/AppShell.tsx`, `src/App.tsx`; Test `src/components/AreaBar.test.tsx`, `src/App.test.tsx`
+
+**Interfaces:**
+- Consumes: `where`, `scaleLinks`, `Lens`, `Scene`, `Stream`.
+- Produces:
+
+```tsx
+<LensPage scene={Scene | null} scale={ReturnType<typeof scaleLinks> | null} loading?={boolean} plate?={ReactNode} below?={ReactNode}>{text}</LensPage>
+<AreaBar area={Stream} />   // fetches spending_breakdown itself; renders nothing on failure
+<Flood color={string} />
+```
+
+- [ ] **Step 1: Write the failing tests**
+
+```tsx
+it("shows the bar only once an area is open", async () => {
+  renderAt("/"); expect(screen.queryByRole("navigation", { name: "Les postes de dépense" })).toBeNull();
+  renderAt("/kpi/debt_service?poste=dette");
+  const bar = within(await screen.findByRole("navigation", { name: "Les postes de dépense" }));
+  expect(bar.getAllByRole("link")).toHaveLength(10);
+  expect(bar.getByRole("link", { current: "true" })).toHaveAccessibleName("Intérêts de la dette, 35 €");
+});
+it("opens a deep link in its own colour", () => {
+  renderAt("/kpi/debt_service?poste=dette");
+  expect(document.querySelector<HTMLElement>(".app-shell")!.style.getPropertyValue("--bg")).toBe("#62259d");
+});
+it("moves focus to the title on a new page", async () => {
+  renderAt("/"); await userEvent.click(screen.getByRole("link", { name: "Tous les indicateurs" }));
+  await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus());
+});
+```
+
+- [ ] **Step 2: Run** `npx vitest run src/App.test.tsx src/components/AreaBar.test.tsx` — expected: FAIL.
+- [ ] **Step 3: Implement.** `AppShell` calls `where(pathname, search)` and sets `--bg`, `--fg`, `--area` (cream/navy/navy; navy/white/navy; area colour/ink/colour). `Flood` is a fixed layer behind the page: a new colour grows as a `clip-path` circle for 0.85 s from the last pointer position, or from the centre for the keyboard; nothing animates on first load or with reduced motion. A link of the bar goes to `/postes/<id>`. Every page has its `h1` from the first render, before its data: on the homepage "1\u00a0000\u00a0€ d’argent public", on an area its label, on a question the question. Focus goes to `h1` (`tabIndex={-1}`, `preventScroll`) in the existing effect of `App.tsx`, on new paths only. `Scale`: `<nav aria-label="Grossissement">`, current level `aria-current="step"`, unreachable levels as plain text. The bar is fixed at the bottom, 58 px high, widths in proportion with a 62 px minimum, current area raised 14 px; on phones it scrolls sideways with 44 px targets and brings the current area into view. The page keeps enough bottom padding for it.
+- [ ] **Step 4: Run** the same tests — expected: PASS.
+- [ ] **Step 5: Commit** `feat: page colour, magnification scale and area bar`
+
+### Task 6: Homepage and its four views
+
+**Files:** Create `src/data/views.ts`, `src/pages/Home.tsx`; Modify `src/data/questions.ts`, `src/App.tsx`; Test `src/data/views.test.ts`, `src/pages/Home.test.tsx`, `src/data/questions.test.ts`
+
+**Interfaces — Produces:**
+
+```ts
+export const VIEWS: { id: ViewId; label: string }[]; // Où il va, D’où il vient, Qui il paie, Ce qu’il donne
+export interface ViewContent { headline: string; text: string; scene: Scene }
+export function spendingView(data: SpendingBreakdownData): ViewContent;
+export function sourceView(data: SpendingBreakdownData): ViewContent;
+export function staffView(data: SpendingBreakdownData, raw: StdSeriesKpi): ViewContent;
+export function resultsView(raw: PerformanceKpi): ViewContent;
+// questions.ts: `theme: ThemeId` becomes `views: ViewId[]` (first one = home view); `streams: StreamId[]` is required, may be empty
+export const questionsOf: (view: ViewId) => Question[];
+export const questionsAbout: (id: StreamId) => Question[];
+```
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+it("adds up", () => {
+  const total = (v: ViewContent) => v.scene.groups.reduce((n, g) => n + g.count, 0);
+  expect([spendingView(data), sourceView(data), staffView(data, overhead), resultsView(performance)].map(total)).toEqual([1000, 1000, 1000, 100]);
+});
+it("tells the 2024 snapshot", () => {
+  expect(plain(spendingView(data).headline)).toBe("Sur 1 000 € d’argent public, 235 partent aux retraites.");
+  expect(plain(spendingView(data).text)).toMatch(/^C’est 39 € de plus qu’en 1995\./);
+  expect(plain(sourceView(data).headline)).toBe("Sur 1 000 € dépensés, 101 sont empruntés.");
+  expect(plain(sourceView(data).text)).toMatch(/La moyenne de l’Union européenne est de 64 €/);
+  expect(plain(staffView(data, overhead).headline)).toBe("217 € sur 1 000 paient les agents publics.");
+  expect(plain(staffView(data, overhead).text)).toMatch(/comparable à la moyenne de six pays européens\s: 208 €/);
+  expect(plain(resultsView(performance).headline)).toBe("L’État atteint 38 de ses objectifs sur 100.");
+  expect(plain(resultsView(performance).text)).toMatch(/un point n’est plus un euro\s: il représente 1 % des objectifs/);
+});
+it("still makes sense when nothing is borrowed", () => { // on a copy with FRA.borrowed = 0
+  expect(plain(sourceView(balanced).headline)).toBe("En 2024, aucun euro n’est emprunté.");
+});
+it("always rounds the targets to 100 dots", () => { // on a copy with 37.8, 14.6, 27.7, 19.9
+  expect(resultsView(unrounded).scene.groups.map((g) => g.count)).toEqual([38, 14, 28, 20]);
+});
+// questions.test.ts
+it("places every question in a view and gives every area but education a question", () => {
+  expect(questionsOf("dou").map((q) => q.kpiId)).toEqual(["tax_burden", "tax_expenditure", "sustainability", "deficit_subsector", "forecast_errors"]);
+  expect(questionsOf("quoi").map((q) => q.kpiId)).toEqual(["performance", "procurement_competition", "monthly_execution", "outcomes"]);
+  expect(questionsAbout("dette").map((q) => q.kpiId)).toEqual(["debt_service", "sustainability"]);
+  for (const s of STREAMS) if (s.id !== "education") expect(questionsAbout(s.id).length, s.id).toBeGreaterThan(0);
+});
+// Home.test.tsx
+it("opens on the areas", ...);        // "/": 10 links to /postes/, button "Où il va" pressed, no question link
+it("reads the view in the address", ...); // "/?vue=dou": "D’où il vient" pressed, 5 links to /questions/
+it("uses the default view for an unknown one", ...);   // "/?vue=xyz": "Où il va" pressed
+it("keeps the other views when performance is down", ...); // getKpi rejects kpi_performance: "/?vue=quoi" shows "Réessayer";
+                                                       // clicking "D’où il vient" shows its headline; "Réessayer" works once restored
+it("lists the ten areas under the lens", ...);         // list named "Les dix postes": "Éducation 89 €", linking to /postes/education
+```
+
+- [ ] **Step 2: Run** the three test files — expected: FAIL.
+- [ ] **Step 3: Questions.** Set `views` and `streams` from the two tables of spec 5.3 (education comes in Task 10):
+  - Move `pension_investment` before `productive_spend`, and `debt_service` right after `friction_ratio`.
+  - `outcomes` has views `["ou", "quoi"]`; every other question has one view.
+  - `friction_ratio` has streams `["defense", "securite", "administration"]`, `productive_spend` `["economie", "cadre-de-vie"]`, `sustainability` `["dette"]`.
+  - `questionsOf(view)`: questions whose first view it is, in file order, then the others. `questionsAbout(id)`: the same rule with the first area. The tests above depend on it.
+  - `Questions.tsx` and `QuestionPage.tsx` read `theme`: switch them to `views[0]` here, without redesigning them.
+- [ ] **Step 4: Copy of the views.** Figures come from the latest year; `{…}` are computed:
+  - *Où il va*: headline "Sur 1 000 € d’argent public, {montant} partent {to du premier poste}." Text: "C’est {écart} € de plus|de moins qu’en {première année}. Chaque point est un euro. Choisissez un groupe pour le regarder de plus près."
+  - *D’où il vient*: "Sur 1 000 € dépensés, {n} sont empruntés." Text: "La moyenne de l’Union européenne est de {n} €. La France finance donc une plus grande|plus petite part de ses dépenses par l’emprunt." The second sentence is left out when comparable, both when Europe is missing. Groups: "Impôts, cotisations, autres recettes", "Emprunt". When `borrowed` is null, the view shows its error message.
+  - *Qui il paie*: "{n} € sur 1 000 paient les agents publics." Text: "C’est comparable à|plus que|moins que la moyenne de six pays européens : {n} €. On y compte les enseignants, les soignants et les policiers." Groups: "Agents publics", "Toutes les autres dépenses".
+  - *Ce qu’il donne*: "L’État atteint {n} de ses objectifs sur 100." Text: "Ici, un point n’est plus un euro : il représente 1 % des objectifs que l’État s’est fixés. Le repère est donc le sien." Groups, amounts without "€": "Atteints", "En progrès", "Sans progrès", "Sans résultat publié".
+- [ ] **Step 5: Home page.** Buttons follow the visible words "L’argent public :", use `aria-pressed`, and write `?vue=` with `replace` (none for the default). "Où il va" has no question list; the others list theirs with `questionsOf`. Largest remainder for the 100 dots. View colours: navy with coral (borrowing), navy with sand (staff); results use navy, `#7f9bd6` with edge `#5f7fc4`, coral, and sand with edge `#9a8f73`. `App.test.tsx`: the first test expects the new headline; the scroll test clicks a view button instead of "Santé". `/?flux=` comes in Task 7.
+- [ ] **Step 6: Run** `npx vitest run` — expected: PASS, with `Trajet.test.tsx` no longer reached by a route but still present.
+- [ ] **Step 7: Commit** `feat: homepage with four views of the same money`
+
+**Owner review 2** (spec step 2).
+
+### Task 7: Area pages
+
+**Files:** Create `src/pages/Area.tsx`, `src/components/PairBars.tsx`; Modify `src/App.tsx`, `src/pages/Home.tsx`, `src/components/TimeSeriesChart.tsx`; Delete the Trajet files; Test `src/pages/Area.test.tsx`, `src/App.test.tsx`
+
+**Interfaces — Produces:**
+
+```tsx
+<PairBars title={string} rows={{ label: string; value: number; text: string; main?: boolean }[]} />
+// TimeSeriesChart gains: fill?: string (area under France), compare?: boolean (default true; false hides the checkboxes)
+```
+
+- [ ] **Step 1: Write the failing tests**
+
+```tsx
+it("gives the verdict and both yardsticks", async () => {
+  renderAt("/postes/education");
+  const title = await screen.findByRole("heading", { level: 1 });
+  expect(title).toHaveTextContent("Éducation");
+  expect(title).toHaveTextContent("Une plus petite part qu’en Europe, mais un effort plus grand.");
+  // text of the page contains 89 €, 97 €, 5,1 %, 4,7 % and "Depuis 1995, la part a perdu 14 €."
+});
+it("splits the area in the lens, or keeps one group", ...);  // social: "Maladie et invalidité, 50 €" and 5 more; dette: one group
+it("says what is counted elsewhere", ...);  // sante: text contains "sont comptées dans « Autres aides sociales »"
+it("compares with the neighbours", ...);    // Allemagne, Espagne, Italie, Pays-Bas, Suède, each with a share and an effort
+it("leaves Europe out when it is not published", ...);  // EU27_AVG removed from 2024: h1 is "Éducation" alone, no "UE à 27" bar, no "NaN"
+it("shows the 404 page for an unknown area", ...);      // /postes/xyz: heading "Page introuvable"
+it("sends old links to the area", ...);     // "/?flux=dette" → path /postes/dette; "/?flux=xyz" → "/"; the entry is replaced
+```
+
+- [ ] **Step 2: Run** — expected: FAIL.
+- [ ] **Step 3: Implement** spec 6.2. The `h1` holds the area name (small line) and the verdict. Copy: "La part, sur 1 000 € dépensés"; "L’effort, en % de la richesse produite (PIB)"; bars "France" and "UE à 27"; "Depuis {première année}, la part a gagné|perdu {n} €." or "… n’a pas changé."; then `covers`, `elsewhereText` and the questions. Countries without the detail (`hasDetail`) are left out. The filled area of `TimeSeriesChart` needs Recharts' `ComposedChart` with `Area`; without `fill` nothing changes. The scene's `offset` is the sum of the areas before it, so its own dots stay in the lens. Below the lens: "Depuis 1995" (share, France and EU 27) and "Chez nos voisins". Question links use `withArea`.
+- [ ] **Step 4: Delete** `pages/Trajet.tsx`, `pages/Trajet.test.tsx`, `components/trajet/`, `styles/trajet.css`; move any rule still used to `lens.css`. Remove `biggestMoves`, `questionForStream` and their tests: `questionsAbout` replaces the second. The error message of `/depenses` also links to "Le trajet". Point the "← Le trajet" links of `/depenses` to "Vue d’ensemble".
+- [ ] **Step 5: Run** `npx vitest run && npm run build` — expected: PASS. `grep -rniE "trajet|biggestMoves" src --include=*.ts --include=*.tsx --include=*.css` prints nothing.
+- [ ] **Step 6: Commit** `feat: area pages with their verdict`
+
+**Owner review 3** (spec step 3).
+
+### Task 8: Question and data pages
+
+**Files:** Modify `src/pages/QuestionPage.tsx`, `src/pages/KpiDetail.tsx`, `src/data/questions.ts`, `src/styles/questions.css`; Create `src/components/ValuesTable.tsx`; Test the two pages' test files
+
+**Interfaces — Produces:**
+
+```ts
+// Question gains: overrides the general rule; null = describes only
+yardstick?: ((view: KpiView) => string) | null;
+export function verdictOf(q: Question, view: KpiView): string | undefined;
+export function nextQuestions(q: Question, area?: Stream): Question[]; // up to 2: same area first, then same view
+<ValuesTable view={KpiView} />  // newest first, one column per series and average, "n.d." for gaps
+```
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+expect(verdict("performance")).toBe("Repère : les objectifs que l’État s’est fixés.");
+expect(verdict("forecast_errors")).toBe("Repère : la prévision du gouvernement lui-même.");
+expect(verdict("monthly_execution")).toBeUndefined(); expect(verdict("deficit_subsector")).toBeUndefined();
+for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}`).not.toMatch(/\b(bon|mauvais|trop|seulement|dérapage)\b|!/i);
+// QuestionPage: the h1 holds the question and its answer; the yardstick sentence; up to 3 references; "Ce que ce chiffre
+// ne dit pas"; source; link "Voir les données et la méthode" → /kpi/debt_service?poste=dette when opened with ?poste=dette
+// KpiDetail: keeps every existing assertion; adds the values table (2025, 4,20 %, 4,08 %) and ×100 linking to the question
+```
+
+- [ ] **Step 2: Run** — expected: FAIL.
+- [ ] **Step 3: Implement** spec 6.3 and 6.4. The question is the small first line of the `h1`; the answer is its large text. The KPI page keeps its "← Tous les indicateurs" link. Block titles: "À regarder ensuite", "Ce que ce chiffre ne dit pas". The chart is the plate; on the question page `compare={false}` with the average shown, `fill` = `--area`. `VisualFigure` colours: `on` navy, or the area's colour when its edge reaches 3:1; sand otherwise. On phones the order is answer, chart, references, next questions: put the plate after the text's first block with CSS grid areas, keeping the reading order in the DOM the same. While loading, the `h1` shows the question alone.
+- [ ] **Step 4: Run** `npx vitest run` — expected: PASS.
+- [ ] **Step 5: Commit** `feat: questions and their data inside the lens`
+
+### Task 9: Index of questions and dashboard
+
+**Files:** Modify `src/pages/Questions.tsx`, `src/pages/Overview.tsx`, `src/components/KpiCard.tsx`, `src/data/registry.ts`; Create `src/components/AreaDots.tsx`; Test the matching test files
+
+**Interfaces — Produces:** `<AreaDots streams={StreamId[]} />`: one dot per area, with the names as visually hidden text ("Postes : Défense, Sécurité").
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+// Questions: h1 "Toutes les questions"; h2 are the four view labels then "Et près de chez moi ?"; every question appears once,
+// under its first view; each line shows its bold lead; one failure leaves the others, with "Réessayer"
+// Overview: visible h1 "Tous les indicateurs"; same four h2; one card per REGISTRY entry (18 now); the debt card has the dot of
+// "Intérêts de la dette" and its yardstick sentence; the tax card has no dot; the existing failure tests still pass
+```
+
+- [ ] **Step 2: Run** — expected: FAIL.
+- [ ] **Step 3: Implement** spec 6.5 and 6.6. Order and grouping come from `questionsOf`, so `theme` and `THEMES` leave `registry.ts`, and `FEATURED` and `THEMES` leave `questions.ts`. The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict"), `registry.test.ts` and the first test of `e2e/smoke.spec.ts`, which looks for "Efficacité administrative".
+- [ ] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS.
+- [ ] **Step 5: Commit** `feat: index of questions and dashboard by view`
+
+**Owner review 4** (spec step 4).
+
+### Task 10: The two education questions
+
+**Files:** Modify `src/data/adapters.ts`, `registry.ts`, `questions.ts`, `types.ts`, `useData.ts`, `src/components/questions/VisualFigure.tsx`; Test the matching test files
+
+**Interfaces — Produces:**
+
+```ts
+export function adaptEducationEffort(raw: SpendingBreakdownData, b: AdaptBase): KpiView; // unit "percent", GF09 in % of GDP
+export function adaptEducationLevels(raw: SpendingBreakdownData, b: AdaptBase): KpiView; // no series; one table; latest = secondary level
+// types.ts, Visual gains
+| { kind: "pairs"; rows: { label: string; france: number; average?: number; warning?: string }[] }
+```
+
+Slugs: `education_effort`, `education_levels`; both have `apiId: "spending_breakdown"`. `useKpiView` must read `bySlug(slug).apiId` instead of building it.
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+expect(say("education_effort")).toBe("Oui, en part de la richesse produite : 5,1 % du PIB en 2024, contre 5,8 % en 1995. En euros courants, la dépense est pourtant passée de 70 à 149 milliards.");
+expect(verdict("education_effort")).toBe("Au-dessus de la moyenne de l’UE à 27 : 5,1 % contre 4,7 % en 2024.");
+expect(say("education_levels")).toBe("Surtout au collège et au lycée : 43 € sur 100 € d’éducation. La maternelle et le primaire en reçoivent 28 €.");
+expect(verdict("education_levels")).toBe("Plus qu’en Europe pour le collège et le lycée (43 € contre 36 €), moins pour la maternelle et le primaire (28 € contre 35 €), en 2024.");
+expect(pairs).toEqual([["Collège et lycée", 43, 36], ["Maternelle et primaire", 28, 35], ["Services annexes (cantines, transports…)", 13, 7], ["Enseignement supérieur", 8, 16], ["Autres", 7, 6]]);
+expect(verdict("education_levels")).not.toMatch(/supérieur/i);
+expect(warningOf("Enseignement supérieur")).toBe("À comparer avec prudence : la recherche universitaire n’est pas toujours comptée ici.");
+it("reverses its answer if the share rises above 1995", ...);  // starts "Non, en part de la richesse produite :", no "pourtant"
+it("changes its words if another level comes first", ...);     // GF0901 made the largest: starts "Surtout à la maternelle et au primaire :"
+it("answers without Europe when it is missing", ...);          // EU27_AVG removed: verdict undefined, no "NaN" in the answer or the bars
+// registry: 20 entries; dashboard: 20 cards; every area now has a question
+```
+
+- [ ] **Step 2: Run** — expected: FAIL.
+- [ ] **Step 3: Data.** Both adapters take the latest year of `data.years`.
+  - Effort: `GF09` amount ÷ `total_eur_bn` × `pct_gdp`, France from 1995, `EU27_AVG` as `comparison` from 2010. Context: `fmtContext` with the change over ten years.
+  - Levels: `GF0902`, `GF0901`, `GF0906`, `GF0904`, then `GF0903 + GF0905 + GF0907 + GF0908`, each as a share of `GF09` computed from Md€ and rounded to the whole euro. `series: []`, the payload in `raw`, `latest` = the secondary level in "percent". Context: "Maternelle et primaire : {n} %."
+  - `referencesOf` must return early when a question lists no reference: it reads `series[0]`. `KpiDetail` shows its table and no chart when `series` is empty. The registry test accepts these two `apiId`.
+- [ ] **Step 4: Registry copy.**
+  - `education_effort`: unit "percent", label "% du PIB", title "Dépenses d’éducation (% du PIB)". Explainer: "Dépense publique d’enseignement, de la maternelle à l’université, rapportée à la richesse produite dans l’année (fonction 09 de la nomenclature internationale COFOG). Cette part dépend aussi de la croissance du PIB : elle peut baisser quand le budget augmente."
+  - `education_levels`: unit "percent", label "% de la dépense d’éducation, collège et lycée", title "Dépenses d’éducation par niveau". Explainer: "Répartition de la dépense publique d’enseignement entre les niveaux de la nomenclature COFOG. Les services annexes regroupent notamment les cantines et les transports scolaires."
+- [ ] **Step 5: Questions.** Both have view `["ou"]` and stream `["education"]`, come right after `pension_investment`, and have the source "Source : Eurostat." Remove the pending question about schools.
+  - "Dépense-t-on moins qu’avant pour l’éducation ?", slug `depense-t-on-moins-qu-avant-pour-l-education`, chart title "Dépense publique d’éducation, en % du PIB", figures with one decimal, `of` "du PIB", references ten years earlier and average, `page: "line"`. Limits: "Une part qui baisse n’est pas un budget qui baisse : le PIB a augmenté plus vite. Ce chiffre ne tient pas compte du nombre d’élèves, et ne dit rien de leurs résultats."
+  - "À quel niveau va l’argent de l’éducation ?", slug `a-quel-niveau-va-l-argent-de-l-education`, chart title "Répartition de 100 € de dépense publique d’éducation, en {année}", no reference, visual "pairs". Limits: "Les pays ne découpent pas tous la scolarité aux mêmes âges. L’enseignement supérieur se compare mal : la recherche universitaire n’est pas toujours comptée dans l’éducation."
+  - The answer about levels names the largest level, then the second. Forms: "au collège et au lycée" / "Le collège et le lycée en reçoivent"; "à la maternelle et au primaire" / "La maternelle et le primaire en reçoivent"; "dans les services annexes" / "Les services annexes en reçoivent"; "dans l’enseignement supérieur" / "L’enseignement supérieur en reçoit". "Autres" is never named.
+- [ ] **Step 6: Run** `npx vitest run` — expected: PASS.
+- [ ] **Step 7: Commit** `feat: two questions about education`
+
+**Owner review 5** (spec step 5).
+
+### Task 11: Près de chez vous
+
+**Files:** Create `src/data/local.ts`; Modify `src/pages/LocalFinances.tsx`; Test `src/data/local.test.ts`, `src/pages/LocalFinances.test.tsx`
+
+**Interfaces — Produces:**
+
+```ts
+export function localScene(e: LocalEntity): Scene | null;               // 1000 dots: staff, capex, the rest; null if one is missing
+export function debtMedian(entities: LocalEntity[], year: number): number | null;
+export function localVerdict(e: LocalEntity, entities: LocalEntity[], level: "departement" | "region"): string | undefined;
+export function localFinding(entities: LocalEntity[], level: "departement" | "region"): string;
+```
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+expect(counts(localScene(gironde))).toEqual([185, 60, 755]);
+expect(debtMedian(departements, 2025)).toBe(4.9); expect(debtMedian(regions, 2025)).toBe(6.3);
+expect(localVerdict(gironde, departements, "departement")).toBe("Plus long que la moitié des départements : 106,7 ans pour rembourser la dette, contre 4,9 ans pour la médiane, en 2025.");
+expect(localFinding(departements, "departement")).toBe("La moitié des départements pourraient rembourser leur dette en moins de 4,9 ans. Le plus long : Gironde, 106,7 ans.");
+it("gives no verdict when savings are negative", ...); // copy of Gironde with value null for 2025: localVerdict undefined, and the median counts 96 values
+// page: typing "33 — Gironde" in the field writes ?niveau=departement&code=33; the four existing tests keep their meaning
+// (the select becomes a field with a list, still role "combobox"; its options are in the <datalist>); the page says why this is not a deeper zoom
+```
+
+- [ ] **Step 2: Run** — expected: FAIL.
+- [ ] **Step 3: Implement** spec 6.7. The page starts with an `h1` "Près de chez vous". Other forms of the verdict: "Moins long que la moitié des départements : …" and "Comparable à la médiane des départements : {n} ans pour rembourser la dette, contre {n} ans, en {année}."; "régions" at the other level. Keep the current sentence shown when gross savings are negative. `<input list>` with a `<datalist>`, matched on the full label. Past level in a second sentence when a value exists for an earlier year ("En 2022 : 4,5 ans."). Scale hidden. Staff navy, equipment coral, rest sand. The nine charts go under the heading "Les données". Copy: "Les comptes locaux sont publiés par type de dépense, pas par poste : on change de lame, on ne zoome pas."
+- [ ] **Step 4: Run** `npx vitest run` — expected: PASS.
+- [ ] **Step 5: Commit** `feat: local finances through the lens`
+
+**Owner review 6** (spec step 6).
+
+### Task 12: Other pages, checks and documentation
+
+**Files:** Modify `src/pages/Methodology.tsx`, `SpendingBreakdown.tsx`, `PerformanceDetail.tsx`, `NotFound.tsx`, `e2e/smoke.spec.ts`, `index.html`, `public/og-image.png`, `DESIGN.md`, `PRODUCT.md`, `CLAUDE.md`, `docs/roadmap.md`, `docs/runtime-discoveries.md`
+
+- [ ] **Step 1: Write the failing end-to-end tests**
+
+```ts
+test("zoom from the money to its source, and back", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Intérêts de la dette, 35 €" }).first().click();
+  await expect(page).toHaveURL("/postes/dette");
+  await page.getByRole("link", { name: /Combien coûte la dette/ }).click();
+  await page.getByRole("link", { name: "Voir les données et la méthode" }).click();
+  await expect(page).toHaveURL("/kpi/debt_service?poste=dette");
+  await page.goBack(); await page.goBack();
+  await expect(page).toHaveURL("/postes/dette");
+});
+test("works with reduced motion", ...);   // page.emulateMedia({ reducedMotion: "reduce" }): on "/", the text "89 €" is visible in the lens at once
+// "no page scrolls sideways": widths 360, 768 and 1280; add /?vue=dou, /?vue=qui, /?vue=quoi, the ten /postes/:id,
+// both education questions, /questions/combien-coute-la-dette?poste=dette; exactly one h1 each
+```
+
+- [ ] **Step 2: Run** `npx playwright test` — fix what fails until it passes.
+- [ ] **Step 3: Methodology.** Add "Comment Fiscoscope compare": the two yardsticks, the 6 % rule read from `COMPARABLE`, no verdict without a fair yardstick, and that a verdict never says whether spending more is right.
+- [ ] **Step 4: Share image.** A 1 200 × 630 capture of the lens at 2×, no figure in it that could go out of date; update its `alt` texts.
+- [ ] **Step 5: Accessibility pass** at 1 280, 768 and 360 px on every address: contrast on the ten area colours, keyboard path, visible focus, 200 % zoom.
+- [ ] **Step 6: Read** the 20 answers, 10 area verdicts, 4 views and 3 territories against the live API (`VITE_API_BASE=https://fisc.159-69-91-118.sslip.io npm run dev`). List any sentence that is false or awkward.
+- [ ] **Step 7: Documentation.** Rewrite `DESIGN.md` from the shipped CSS. In `PRODUCT.md`, replace the no-verdict position with spec section 8. Update status, page list and copy locations in `CLAUDE.md`, the roadmap, and add Session R to `runtime-discoveries.md`.
+- [ ] **Step 8: Run** `npx vitest run && npm run build && npx eslint . && npx playwright test` — expected: all pass, and at most the 11 earlier ESLint errors.
+- [ ] **Step 9: Commit** `docs: lens redesign, accessibility pass and share image`
+
+**Owner review 7** (spec step 7). Publishing to `main` waits for the owner's explicit request; the steps are in `docs/roadmap.md` 4.6. The backend needs nothing: every payload is already served.

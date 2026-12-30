@@ -6,6 +6,10 @@ export type StreamId = "retraites" | "sante" | "social" | "education" | "economi
 export interface Stream {
   id: StreamId;
   label: string;
+  short: string;    // where the label has no room
+  color: string;    // identifies the stream, and nothing else
+  ink: string;      // text on that colour
+  edge: string;     // outline of its dots: 3:1 on white
   to: string;       // "on consacre plus … " + to
   covers: string;
   plus: string[];   // COFOG codes added up
@@ -17,26 +21,36 @@ export type StreamValues = Record<StreamId, number>;
 // Ten streams, each a sum of published whole-euro amounts: together they total 1 000 €.
 export const STREAMS: Stream[] = [
   { id: "retraites", label: "Retraites et vieillesse", to: "aux retraites", plus: ["GF1002"],
+    short: "Retraites", color: "#003ca6", ink: "#ffffff", edge: "#003ca6",
     covers: "Pensions de retraite et prise en charge du grand âge.",
     elsewhere: { code: "GF1003", text: (euros) => `Les pensions de réversion (${euros}) sont comptées dans «\u00a0Autres aides sociales\u00a0».` } },
   { id: "sante", label: "Santé", to: "à la santé", plus: ["GF07"],
+    short: "Santé", color: "#ff7e2e", ink: "#0b1f4b", edge: "#d9600f",
     covers: "Hôpitaux, consultations, médicaments.",
     elsewhere: { code: "GF1001", text: (euros) => `Les aides liées à la maladie et au handicap (${euros}), dont les arrêts de travail, sont comptées dans «\u00a0Autres aides sociales\u00a0».` } },
   { id: "social", label: "Autres aides sociales", to: "aux autres aides sociales", plus: ["GF10"], minus: ["GF1002"],
+    short: "Social", color: "#ffcd00", ink: "#0b1f4b", edge: "#a07f00",
     covers: "Famille, chômage, maladie, handicap, pensions de réversion, logement, exclusion." },
   { id: "education", label: "Éducation", to: "à l’éducation", plus: ["GF09"],
+    short: "Éducation", color: "#007852", ink: "#ffffff", edge: "#007852",
     covers: "De la maternelle à l’université." },
   { id: "economie", label: "Économie et transports", to: "à l’économie", plus: ["GF04"],
+    short: "Économie", color: "#cf009e", ink: "#ffffff", edge: "#cf009e",
     covers: "Transports, énergie, agriculture, soutien aux entreprises." },
   { id: "administration", label: "Administration générale", to: "à l’administration générale", plus: ["GF01"], minus: ["GF0107"],
+    short: "Admin.", color: "#756c00", ink: "#ffffff", edge: "#756c00",
     covers: "Pouvoirs exécutif et législatif, services financiers, affaires étrangères, recherche fondamentale." },
   { id: "dette", label: "Intérêts de la dette", to: "aux intérêts de la dette", plus: ["GF0107"],
+    short: "Dette", color: "#62259d", ink: "#ffffff", edge: "#62259d",
     covers: "Ce que coûte l’argent déjà emprunté, sans le remboursement du capital." },
   { id: "defense", label: "Défense", to: "à la défense", plus: ["GF02"],
+    short: "Défense", color: "#704b1c", ink: "#ffffff", edge: "#704b1c",
     covers: "Armées, aide militaire à l’étranger, recherche de défense." },
   { id: "securite", label: "Police, justice, secours", to: "à la police, à la justice et aux secours", plus: ["GF03"],
+    short: "Sécurité", color: "#fa9aba", ink: "#0b1f4b", edge: "#d9527f",
     covers: "Police, gendarmerie, tribunaux, prisons, pompiers." },
   { id: "cadre-de-vie", label: "Cadre de vie et culture", to: "au cadre de vie", plus: ["GF05", "GF06", "GF08"],
+    short: "Cadre de vie", color: "#6eca97", ink: "#0b1f4b", edge: "#2f9a63",
     covers: "Environnement, eau, équipements collectifs, culture, sport." },
 ];
 
@@ -45,9 +59,17 @@ export function hasDetail(y: SpendingYear | undefined): y is SpendingYear {
   return !!y && "GF1002" in y.values && "GF0107" in y.values;
 }
 
+// `unit`: 0 for Md€, 1 for whole euros per 1 000 €.
+function amount(s: Stream, y: SpendingYear, unit: 0 | 1): number {
+  const sum = (codes: string[] = []) => codes.reduce((total, code) => total + (y.values[code]?.[unit] ?? 0), 0);
+  return sum(s.plus) - sum(s.minus);
+}
 export function streamValues(y: SpendingYear): StreamValues {
-  const sum = (codes: string[] = []) => codes.reduce((total, code) => total + (y.values[code]?.[1] ?? 0), 0);
-  return Object.fromEntries(STREAMS.map((s) => [s.id, sum(s.plus) - sum(s.minus)])) as StreamValues;
+  return Object.fromEntries(STREAMS.map((s) => [s.id, amount(s, y, 1)])) as StreamValues;
+}
+// In % of GDP; null when the GDP share of the whole is not published.
+export function streamEffort(s: Stream, y: SpendingYear): number | null {
+  return y.pct_gdp === null ? null : (amount(s, y, 0) / y.total_eur_bn) * y.pct_gdp;
 }
 
 // What a stream contains: its five largest sub-functions, then the rest, so that the lines add up to
