@@ -12,7 +12,7 @@
 
 ## Start here (new conversation, no earlier context needed)
 
-Fiscoscope is a live public dashboard about French public money (https://fiscoscope.pages.dev). The owner found the front end bland and split into unrelated sections. They approved a redesign on 2026-12-30, after mockups and a clickable prototype. Nothing of it is built.
+Fiscoscope is a live public dashboard about French public money (https://fiscoscope.pages.dev). The owner found the front end bland and split into unrelated sections. They approved a redesign on 2026-12-30, after mockups and a clickable prototype. Step 1 is built, on `dev` only; the rest is not.
 
 **Read, in this order:** the spec (it wins over the prototype); this plan; `CLAUDE.md` (loaded automatically). Then open the prototype in a browser for the feel, and read its source when a visual detail is missing: `.superpowers/brainstorm/28030-1798650659/content/lens-v5.html`. It is one standalone file, is not committed, and must not be. It has no dashboard and no "Près de chez vous".
 
@@ -20,11 +20,24 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 
 **One point still open:** grouping the dashboard by the four views removes the section title "Efficacité administrative", which the owner had asked to keep. They were told and have not answered. Ask before Task 9; without an answer, use the four views.
 
-**How to run it:** the owner has not chosen a method. The recommended one is `superpowers:executing-plans`: build everything in one session. Do not start other agents, including a final reviewer, unless the owner asks.
+**How to run it:** `superpowers:executing-plans`, in the main conversation, directly on `dev` (no worktree, no new branch). Do not start other agents, including a final reviewer, unless the owner asks. That skill says not to pause between tasks: here the owner reviews below win. Its ledger already exists on the owner's machine, `.superpowers/sdd/2026-12-30-lens-redesign/progress.md`: continue it.
 
 **Owner reviews:** there are seven. At each one, take Playwright screenshots at 1 440 and 390 px and check them yourself. Then leave `npm run dev` running, give the owner http://localhost:5173 and the pages to look at, and **wait for their answer** before the next task.
 
-**Before Task 1:** copy this file over `docs/superpowers/plans/2026-12-30-lens-redesign.md` (it replaces that older draft). Run `git status --short` and `npx vitest run`, and compare with the baseline below. Add the spec and the plan to Task 1's commit.
+## Where things stand
+
+- **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
+- **Next: step 2 (Tasks 3 to 6)**, then stop at owner review 2. If the owner asks you to start step 2, they have accepted step 1.
+- **Before Task 3:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed, and this plan if its last update is not committed yet (add it to Task 3's commit); `npx vitest run` passes 207 tests.
+
+What step 1 left, where it differs from the text of Tasks 1 and 2:
+
+- Verdicts round as the page does: `wage_ratio` reads "50 € contre 54 €". A deficit compared with its own past is worded as a deficit. A gap of exactly 6 % is not comparable.
+- `num` in `format.ts` writes thousands with `\u00a0`, no longer U+202F.
+- `--ink-soft` is a soft navy (`#424d6e`), `--taupe` is the grey of averages (`#6d6a60`), `--sand` and `--rule-strong` are the same colour.
+- `body`, links and the focus outline use `--fg`. A dark panel sets `--fg: var(--cream); color: var(--fg)` on itself (see `.entry--featured`). Most other text uses `--ink` or `--ink-soft`, which stay navy on any background.
+- The chart's vertical axis is 76 px wide: narrower cuts the minus signs off.
+- `side`, `areaVerdict`, `yardstick`, `streamEffort` and the area colours exist and are tested. No page uses them yet.
 
 ## Traps in this codebase
 
@@ -55,7 +68,7 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - Existing addresses keep working (spec section 9): `/`, `/questions`, `/questions/:slug`, `/indicateurs`, `/kpi/:slug` with `?vue=habitant`, `/finances-locales?niveau=&code=`, `/depenses`, `/performance`, `/methodologie`. `/?flux=<id>` redirects.
 - Work on `dev`. Stage files by path, never `git add -A` or `git add .`: `frontend-redesign/`, `.superpowers/`, `.claude/` and `.impeccable/critique/` must not be committed. Do not push and do not touch `main`: pushing `main` publishes the site. The repo is public: never commit private paths, server access or the owner's email.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
-- Baseline: 195 tests pass; ESLint has 11 existing errors. Add none.
+- Baseline after step 1: 207 unit tests and 2 Playwright tests pass; ESLint has 11 existing errors. Add none.
 - Test and build commands run from `frontend/`; git paths below are relative to `frontend/` too.
 - Each task ends with all unit tests passing and `npm run build` succeeding. When a task changes a page, it also updates that page's existing tests and any test elsewhere that quotes its text.
 
@@ -127,7 +140,7 @@ Values, in the order short name, `color`, `ink`, `edge` (the outline of the dots
 - `securite`: Sécurité, `#fa9aba`, `#0b1f4b`, `#d9527f`
 - `cadre-de-vie`: Cadre de vie, `#6eca97`, `#0b1f4b`, `#2f9a63`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // verdict.test.ts — `plain` turns non-breaking spaces into spaces, as in questions.test.ts
@@ -183,10 +196,10 @@ it("has readable text on every colour, and visible dots", () => {
 
 In these tests `of(kpiId)` builds the view from the fixture, sets `unit` to the question's, and calls `yardstick(view, question.figure ?? (v => fmtValue(v, question.unit)))`.
 
-- [ ] **Step 2: Run** `npx vitest run src/data/verdict.test.ts src/data/streams.test.ts` — expected: FAIL, `verdict` not found.
-- [ ] **Step 3: Implement.** `yardstick` order: `view.comparison` at the latest year ≤ `view.latest.year` present in both series; else France ten years before `latest.year`; else the first point. Names: `OECD_REP` "la moyenne de l’OCDE", `EU27_AVG` "la moyenne de l’UE à 27", `OECD_AVG` "la moyenne de six pays européens". Openings: "Au-dessus de", "Comparable à", "En dessous de"; deficits "Un déficit plus élevé que / comparable à / plus faible que"; past "Plus / À peu près autant / Moins qu’en {year}". Streams' share uses whole euros (`streamValues`), effort uses `values[code][0] / total_eur_bn × pct_gdp`.
-- [ ] **Step 4: Run** the same command — expected: PASS. Then `npx vitest run` — 195 earlier tests still pass.
-- [ ] **Step 5: Commit** `feat: verdict rules and area colours`
+- [x] **Step 2: Run** `npx vitest run src/data/verdict.test.ts src/data/streams.test.ts` — expected: FAIL, `verdict` not found.
+- [x] **Step 3: Implement.** `yardstick` order: `view.comparison` at the latest year ≤ `view.latest.year` present in both series; else France ten years before `latest.year`; else the first point. Names: `OECD_REP` "la moyenne de l’OCDE", `EU27_AVG` "la moyenne de l’UE à 27", `OECD_AVG` "la moyenne de six pays européens". Openings: "Au-dessus de", "Comparable à", "En dessous de"; deficits "Un déficit plus élevé que / comparable à / plus faible que"; past "Plus / À peu près autant / Moins qu’en {year}". Streams' share uses whole euros (`streamValues`), effort uses `values[code][0] / total_eur_bn × pct_gdp`.
+- [x] **Step 4: Run** the same command — expected: PASS. Then `npx vitest run` — 195 earlier tests still pass.
+- [x] **Step 5: Commit** `feat: verdict rules and area colours`
 
 ### Task 2: Fonts, colours, header
 
@@ -196,7 +209,7 @@ In these tests `of(kpiId)` builds the view from the fixture, sets `unit` to the 
 
 **Interfaces — Produces** (CSS custom properties used by every later task): `--cream #f4f1ea`, `--navy #0b1f4b`, `--coral #cc785c`, `--sand #d3cab4` (it exists with another value), `--bg`, `--fg` (page colour and its text, default cream and navy), `--area` (area colour, default navy), `--font-display "Gloock"`, `--font-body "Albert Sans"`, `--ease-out cubic-bezier(.16,1,.3,1)`.
 
-- [ ] **Step 1: Change the header test**
+- [x] **Step 1: Change the header test**
 
 ```ts
 expect(links).toEqual([["Explorer", "/"], ["Toutes les questions", "/questions"],
@@ -204,13 +217,13 @@ expect(links).toEqual([["Explorer", "/"], ["Toutes les questions", "/questions"]
 expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Explorer");
 ```
 
-- [ ] **Step 2: Run** `npx vitest run src/components/AppShell.test.tsx` — expected: FAIL on "Le trajet".
-- [ ] **Step 3: Implement.** Google Fonts: `Gloock` and `Albert+Sans:wght@400;600;700`; remove Lora and Inter. `--ink` becomes navy; `--bleu`, `--rouge` and `--coral-ink` are replaced by navy at each use, then removed. Gloock has one weight: set `font-weight: 400` where headings used 600. Text and links inherit `--fg`; links are underlined, not coloured. Remove the coral line at the top of the page. In charts, France is `#0b1f4b` and the average `#6d6a60`, dashed.
-- [ ] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS except tests naming "Le trajet" in the header, updated here. `grep -rnE "Lora|\"Inter\"|--bleu|--rouge|--coral-ink" src/styles src/components src/pages index.html` prints nothing.
-- [ ] **Step 5: Look** at `/indicateurs`, `/depenses` and `/methodologie` at 1 440 and 360 px: no text lower than 4.5:1, nothing overflowing.
-- [ ] **Step 6: Commit** `feat: navy, Gloock and Albert Sans, new header`
+- [x] **Step 2: Run** `npx vitest run src/components/AppShell.test.tsx` — expected: FAIL on "Le trajet".
+- [x] **Step 3: Implement.** Google Fonts: `Gloock` and `Albert+Sans:wght@400;600;700`; remove Lora and Inter. `--ink` becomes navy; `--bleu`, `--rouge` and `--coral-ink` are replaced by navy at each use, then removed. Gloock has one weight: set `font-weight: 400` where headings used 600. Text and links inherit `--fg`; links are underlined, not coloured. Remove the coral line at the top of the page. In charts, France is `#0b1f4b` and the average `#6d6a60`, dashed.
+- [x] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS except tests naming "Le trajet" in the header, updated here. `grep -rnE "Lora|\"Inter\"|--bleu|--rouge|--coral-ink" src/styles src/components src/pages index.html` prints nothing.
+- [x] **Step 5: Look** at `/indicateurs`, `/depenses` and `/methodologie` at 1 440 and 360 px: no text lower than 4.5:1, nothing overflowing.
+- [x] **Step 6: Commit** `feat: navy, Gloock and Albert Sans, new header`
 
-**Owner review 1** (spec step 1).
+**Owner review 1** (spec step 1): shown on 2026-12-30.
 
 ### Task 3: Where am I
 
@@ -249,6 +262,8 @@ it("links every level it can reach", () => {
 });
 ```
 
+In these tests `question` is `{ slug: "combien-coute-la-dette", kpiId: "debt_service" }`. An unknown `poste` or area id is ignored, never an error.
+
 Labels: "L’ensemble", "Un poste", "Une question", "Les données". `ViewId = "ou" | "dou" | "qui" | "quoi"` is declared here and re-used by Task 6.
 
 - [ ] **Step 2: Run** `npx vitest run src/data/where.test.ts` — expected: FAIL, module not found.
@@ -277,6 +292,8 @@ export function resetDots(): void;                                     // tests
 // Lens.tsx
 export function Lens(props: { scene: Scene | null; loading?: boolean; children?: ReactNode }): JSX.Element; // children: the plate
 ```
+
+The prototype (`lens-v5.html`, about 300 lines) already draws this. Useful functions: `pack` (line 149), `at` and the first positions of the dots (just after), `target` (170), `aim` and `draw` (180), `spots` for the labels (189). In `spots`, a label sits at `50 + x × 50 %` of the lens and is as wide as its circle. Rewrite them in TypeScript with the interfaces above; the numbers in the steps below win.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -314,15 +331,15 @@ it("says it is loading", () => { /* loading: text "Chargement…", no link */ })
 ```
 
 - [ ] **Step 2: Run** `npx vitest run src/components/lens` — expected: FAIL, modules not found.
-- [ ] **Step 3: Implement `pack.ts`.** For each of 40 starts: place circles of radius `√size` on a spiral, run 350 rounds of pull to the centre (× 0.98) and pairwise separation, find the smallest enclosing circle by moving towards the farthest one (300 steps of `1/(k+1)`), keep the tightest result, and scale it to 0.95. Finish with one separation pass so the no-overlap test holds. Dots follow a sunflower spiral: angle `j × 2.39996`, distance `r × 0.95 × √((j + 0.5) / n)`.
-- [ ] **Step 4: Implement `dots.ts`.** Move for 1 000 ms, ease `1 − (1 − t)⁴`, from current positions. Leaving dots move 2.4 radii outwards from their position. Then drift by up to 15 % of a dot's radius, fading out by 5 000 ms after `aim`. `settled` once at rest.
+- [ ] **Step 3: Implement `pack.ts`.** For each of 40 starts: place circles of radius `√size` on a spiral, run 350 rounds of pull to the centre (× 0.98) and pairwise separation, find the smallest enclosing circle by moving towards the farthest one (300 steps of `1/(k+1)`), keep the tightest result, and scale it to 0.95. Finish with one separation pass so the no-overlap test holds. Dots follow a sunflower spiral: angle `j × 2.39996`, dot radius `d = min(0.66 × r / √n, 0.12)`, distance `(r − d) × √((j + 0.5) / n)`. Every dot of a scene then has the same size, up to that cap. Do not copy the prototype's sizes (`0.74`, `r × 0.95`): in small groups its dots stick out and fail the test. These values were measured on the four test cases: no dot leaves its circle, and neighbours touch at most slightly.
+- [ ] **Step 4: Implement `dots.ts`.** Move for 1 000 ms, ease `1 − (1 − t)⁴`, from current positions. Before the first scene, the 1 000 dots are grey and spread over the whole lens. Leaving dots move outwards by 2.4 lens radii from their position, and are not `visible` once arrived. Then drift by up to 15 % of a dot's radius, fading out by 5 000 ms after `aim`. `settled` once at rest.
 - [ ] **Step 5: Implement `Lens.tsx` and its CSS.** Canvas is `aria-hidden`, device pixel ratio capped at 2, one `requestAnimationFrame` loop that stops when `settled` or when the tab is hidden, and restarts on `aim` or resize. White circle, 9 px navy rim (6 px on phones), width `min(48vw, 100vh − 190px)`, on phones `min(90vw, 520px)`. With a plate: radius 26 px, 0.8 s. 6 px blur for 0.35 s when the scene key changes. Labels appear after the move, but links work at once. Groups under 100 dots show their name below the group, and on phones only their amount.
 - [ ] **Step 6: Run** the same tests — expected: PASS.
 - [ ] **Step 7: Commit** `feat: the lens`
 
 ### Task 5: Page layout, spreading colour, area bar
 
-**Files:** Create `src/components/lens/Scale.tsx`, `src/components/lens/LensPage.tsx`, `src/components/Flood.tsx`, `src/components/AreaBar.tsx`; Modify `src/components/AppShell.tsx`, `src/App.tsx`; Test `src/components/AreaBar.test.tsx`, `src/App.test.tsx`
+**Files:** Create `src/components/lens/Scale.tsx`, `src/components/lens/LensPage.tsx`, `src/components/Flood.tsx`, `src/components/AreaBar.tsx`; Modify `src/components/AppShell.tsx`, `src/App.tsx`, `src/pages/KpiDetail.tsx`, `src/styles/global.css`, `src/styles/lens.css`; Test `src/components/AreaBar.test.tsx`, `src/App.test.tsx`
 
 **Interfaces:**
 - Consumes: `where`, `scaleLinks`, `Lens`, `Scene`, `Stream`.
@@ -356,12 +373,19 @@ it("moves focus to the title on a new page", async () => {
 
 - [ ] **Step 2: Run** `npx vitest run src/App.test.tsx src/components/AreaBar.test.tsx` — expected: FAIL.
 - [ ] **Step 3: Implement.** `AppShell` calls `where(pathname, search)` and sets `--bg`, `--fg`, `--area` (cream/navy/navy; navy/white/navy; area colour/ink/colour). `Flood` is a fixed layer behind the page: a new colour grows as a `clip-path` circle for 0.85 s from the last pointer position, or from the centre for the keyboard; nothing animates on first load or with reduced motion. A link of the bar goes to `/postes/<id>`. Every page has its `h1` from the first render, before its data: on the homepage "1\u00a0000\u00a0€ d’argent public", on an area its label, on a question the question. Focus goes to `h1` (`tabIndex={-1}`, `preventScroll`) in the existing effect of `App.tsx`, on new paths only. `Scale`: `<nav aria-label="Grossissement">`, current level `aria-current="step"`, unreachable levels as plain text. The bar is fixed at the bottom, 58 px high, widths in proportion with a 62 px minimum, current area raised 14 px; on phones it scrolls sideways with 44 px targets and brings the current area into view. The page keeps enough bottom padding for it.
-- [ ] **Step 4: Run** the same tests — expected: PASS.
-- [ ] **Step 5: Commit** `feat: page colour, magnification scale and area bar`
+
+  Four things the current code makes easy to miss:
+  - `body` reads `--bg` and `--fg` from `:root`, so values set on `.app-shell` do not reach it. `.app-shell` needs its own `color: var(--fg)`, and `Flood` paints the colour.
+  - The footer keeps its cream band: give it `--fg: var(--navy); color: var(--fg)`, or its text turns white on cream.
+  - **Question and KPI pages keep their old design until Task 8**, with navy text that would vanish on a navy page. Until then, at levels 3 and 4, `<main>` gets a class `is-sheet`: cream background, `--fg: var(--navy)`, rounded corners, padding. Task 8 removes it.
+  - `KpiDetail` has no `h1` while it loads or when it fails: show `bySlug(slug)?.title` from the first render. Its unknown addresses keep today's message. A title focused by the script shows no outline (`h1:focus { outline: none }`).
+- [ ] **Step 4: Run** the same tests, then `npx vitest run && npm run build` — expected: PASS.
+- [ ] **Step 5: Look** at `/questions/combien-coute-la-dette`, `/kpi/debt_service?poste=dette` and `/indicateurs` at 1 440 and 360 px: all text readable, footer included, and the bar hides nothing at the bottom.
+- [ ] **Step 6: Commit** `feat: page colour, magnification scale and area bar`
 
 ### Task 6: Homepage and its four views
 
-**Files:** Create `src/data/views.ts`, `src/pages/Home.tsx`; Modify `src/data/questions.ts`, `src/App.tsx`; Test `src/data/views.test.ts`, `src/pages/Home.test.tsx`, `src/data/questions.test.ts`
+**Files:** Create `src/data/views.ts`, `src/pages/Home.tsx`; Modify `src/data/questions.ts`, `src/App.tsx`, `src/pages/Questions.tsx`, `src/pages/QuestionPage.tsx`; Test `src/data/views.test.ts`, `src/pages/Home.test.tsx`, `src/data/questions.test.ts`, `src/App.test.tsx`, `src/pages/Questions.test.tsx`, `src/pages/QuestionPage.test.tsx`
 
 **Interfaces — Produces:**
 
@@ -422,17 +446,20 @@ it("lists the ten areas under the lens", ...);         // list named "Les dix po
   - `outcomes` has views `["ou", "quoi"]`; every other question has one view.
   - `friction_ratio` has streams `["defense", "securite", "administration"]`, `productive_spend` `["economie", "cadre-de-vie"]`, `sustainability` `["dette"]`.
   - `questionsOf(view)`: questions whose first view it is, in file order, then the others. `questionsAbout(id)`: the same rule with the first area. The tests above depend on it.
-  - `Questions.tsx` and `QuestionPage.tsx` read `theme`: switch them to `views[0]` here, without redesigning them.
+  - `Questions.tsx` and `QuestionPage.tsx` read `theme`: switch them to `views[0]` here, without redesigning them. The headings of `/questions` become the labels of `VIEWS`, and `THEMES` leaves `questions.ts` now. `FEATURED` stays until Task 9. The `THEMES` of `registry.ts` is another list, used by `/indicateurs`: leave it until Task 9.
+  - The entries with `kpiId: null` (`Pending`, never shown) also have a `theme`: give them `views` too.
+  - `questionForStream` is still used by the old homepage files until Task 7. Make it `questionsAbout(id)[0]`; otherwise "administration" would lead to `friction_ratio`, now that it lists that area.
+  - Existing tests that change: in `questions.test.ts`, the count per theme becomes 6, 5, 4, 3 in the order of `VIEWS`, and `cadre-de-vie` now leads to `productive_spend`; in `Questions.test.tsx`, the headings; in `QuestionPage.test.tsx`, the neighbours of the debt question (it is now last of "Où il va", after `friction_ratio`).
 - [ ] **Step 4: Copy of the views.** Figures come from the latest year; `{…}` are computed:
   - *Où il va*: headline "Sur 1 000 € d’argent public, {montant} partent {to du premier poste}." Text: "C’est {écart} € de plus|de moins qu’en {première année}. Chaque point est un euro. Choisissez un groupe pour le regarder de plus près."
   - *D’où il vient*: "Sur 1 000 € dépensés, {n} sont empruntés." Text: "La moyenne de l’Union européenne est de {n} €. La France finance donc une plus grande|plus petite part de ses dépenses par l’emprunt." The second sentence is left out when comparable, both when Europe is missing. Groups: "Impôts, cotisations, autres recettes", "Emprunt". When `borrowed` is null, the view shows its error message.
   - *Qui il paie*: "{n} € sur 1 000 paient les agents publics." Text: "C’est comparable à|plus que|moins que la moyenne de six pays européens : {n} €. On y compte les enseignants, les soignants et les policiers." Groups: "Agents publics", "Toutes les autres dépenses".
   - *Ce qu’il donne*: "L’État atteint {n} de ses objectifs sur 100." Text: "Ici, un point n’est plus un euro : il représente 1 % des objectifs que l’État s’est fixés. Le repère est donc le sien." Groups, amounts without "€": "Atteints", "En progrès", "Sans progrès", "Sans résultat publié".
-- [ ] **Step 5: Home page.** Buttons follow the visible words "L’argent public :", use `aria-pressed`, and write `?vue=` with `replace` (none for the default). "Où il va" has no question list; the others list theirs with `questionsOf`. Largest remainder for the 100 dots. View colours: navy with coral (borrowing), navy with sand (staff); results use navy, `#7f9bd6` with edge `#5f7fc4`, coral, and sand with edge `#9a8f73`. `App.test.tsx`: the first test expects the new headline; the scroll test clicks a view button instead of "Santé". `/?flux=` comes in Task 7.
-- [ ] **Step 6: Run** `npx vitest run` — expected: PASS, with `Trajet.test.tsx` no longer reached by a route but still present.
+- [ ] **Step 5: Home page.** Buttons follow the visible words "L’argent public :", use `aria-pressed`, and write `?vue=` with `replace` (none for the default). "Où il va" has no question list; the others list theirs with `questionsOf`. Largest remainder for the 100 dots. View colours: navy with coral (borrowing), navy with sand (staff); results use navy, `#7f9bd6` with edge `#5f7fc4`, coral, and sand with edge `#9a8f73`. Document title: `usePageTitle("Où vont 1\u00a0000\u00a0€ d’argent public\u00a0?")`, as today. `App.test.tsx`: the first test waits for the new headline; the scroll test clicks a view button instead of "Santé". `/?flux=` comes in Task 7.
+- [ ] **Step 6: Run** `npx vitest run && npm run build && npx playwright test` — expected: PASS. No route leads to `Trajet.tsx` any more, but its files stay until Task 7.
 - [ ] **Step 7: Commit** `feat: homepage with four views of the same money`
 
-**Owner review 2** (spec step 2).
+**Owner review 2** (spec step 2). Show `/`, `/?vue=dou`, `/?vue=qui`, `/?vue=quoi`, and `/kpi/debt_service?poste=dette` for the coloured bar. Check the motion yourself too: first visit, change of view, fast clicks, reduced motion. Tell the owner what is unfinished on purpose: a click on an area, in the lens or in the bar, gives "Page introuvable" until step 3 (`/postes/:id`), and question and KPI pages sit on a cream sheet in their old design until step 4. Update "Where things stand" above, then wait.
 
 ### Task 7: Area pages
 
@@ -498,7 +525,7 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 ```
 
 - [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.3 and 6.4. The question is the small first line of the `h1`; the answer is its large text. The KPI page keeps its "← Tous les indicateurs" link. Block titles: "À regarder ensuite", "Ce que ce chiffre ne dit pas". The chart is the plate; on the question page `compare={false}` with the average shown, `fill` = `--area`. `VisualFigure` colours: `on` navy, or the area's colour when its edge reaches 3:1; sand otherwise. On phones the order is answer, chart, references, next questions: put the plate after the text's first block with CSS grid areas, keeping the reading order in the DOM the same. While loading, the `h1` shows the question alone.
+- [ ] **Step 3: Implement** spec 6.3 and 6.4. The question is the small first line of the `h1`; the answer is its large text. The KPI page keeps its "← Tous les indicateurs" link. Block titles: "À regarder ensuite", "Ce que ce chiffre ne dit pas". The chart is the plate; on the question page `compare={false}` with the average shown, `fill` = `--area`. `VisualFigure` colours: `on` navy, or the area's colour when its edge reaches 3:1; sand otherwise. On phones the order is answer, chart, references, next questions: put the plate after the text's first block with CSS grid areas, keeping the reading order in the DOM the same. While loading, the `h1` shows the question alone. Remove the temporary `is-sheet` class of Task 5 and its CSS.
 - [ ] **Step 4: Run** `npx vitest run` — expected: PASS.
 - [ ] **Step 5: Commit** `feat: questions and their data inside the lens`
 
@@ -518,7 +545,7 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 ```
 
 - [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.5 and 6.6. Order and grouping come from `questionsOf`, so `theme` and `THEMES` leave `registry.ts`, and `FEATURED` and `THEMES` leave `questions.ts`. The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict"), `registry.test.ts` and the first test of `e2e/smoke.spec.ts`, which looks for "Efficacité administrative".
+- [ ] **Step 3: Implement** spec 6.5 and 6.6. Order and grouping come from `questionsOf`, so `theme` and `THEMES` leave `registry.ts`, and `FEATURED` leaves `questions.ts`. The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict"), `registry.test.ts` and the first test of `e2e/smoke.spec.ts`, which looks for "Efficacité administrative".
 - [ ] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS.
 - [ ] **Step 5: Commit** `feat: index of questions and dashboard by view`
 
