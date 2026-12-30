@@ -58,7 +58,7 @@ export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: st
         <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E7E2D6" />
           <XAxis dataKey="x" />
-          <YAxis width={64} tickFormatter={(v: number) => fmtAxis(v, view.unit)} />
+          <YAxis width={76} tickFormatter={(v: number) => fmtAxis(v, view.unit)} />
           <Tooltip formatter={(v, _name, item) => {
             const note = item.payload?.[`${String(item.dataKey)}__note`];
             return note ? `${fmtValue(Number(v), view.unit)} (${note})` : fmtValue(Number(v), view.unit);

@@ -44,7 +44,7 @@ export function YearBars({ years, first, last, year, onYear, selected, onSelect 
           </button>
         ))}
       </div>
-      <p className="trajet__note">Le trait noir marque le niveau de {first}. L’écart affiché est calculé par rapport à cette année-là.</p>
+      <p className="trajet__note">Le trait vertical marque le niveau de {first}. L’écart affiché est calculé par rapport à cette année-là.</p>
     </>
   );
 }

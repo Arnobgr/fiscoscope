@@ -315,7 +315,7 @@ const ENTRIES: (Question | Pending)[] = [
       return {
         kind: "bars", outOf: 100, rows: [{ label: String(year), value, text: euros(value), on: true, tick: first.y }],
         alt: `${per100(value)} en ${year}, ${euros(first.y)} en ${first.x}.`,
-        note: `Le trait noir marque le niveau de ${first.x}\u00a0: ${euros(first.y)}.`,
+        note: `Le trait vertical marque le niveau de ${first.x}\u00a0: ${euros(first.y)}.`,
       };
     },
     chartTitle: "Rémunération des agents publics, en € pour 100\u00a0€ de dépense publique",
