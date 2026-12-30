@@ -1,4 +1,5 @@
-import { Routes, Route } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { useMeta } from "./data/useData";
 import { Overview } from "./pages/Overview";
@@ -8,14 +9,24 @@ import { PerformanceDetail } from "./pages/PerformanceDetail";
 import { LocalFinances } from "./pages/LocalFinances";
 import { NotFound } from "./pages/NotFound";
 import { Trajet } from "./pages/Trajet";
+import { QuestionPage } from "./pages/QuestionPage";
 import { SpendingBreakdown } from "./pages/SpendingBreakdown";
 
 export default function App() {
   const meta = useMeta();
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  const shown = useRef(pathname);
+  // A new page opens at the top; Back and Forward (POP) keep the browser's own position.
+  useEffect(() => {
+    if (pathname !== shown.current && navigation !== "POP") window.scrollTo(0, 0);
+    shown.current = pathname;
+  }, [pathname, navigation]);
   return (
     <AppShell lastUpdated={meta?.last_run}>
       <Routes>
         <Route path="/" element={<Trajet />} />
+        <Route path="/questions/:slug" element={<QuestionPage />} />
         <Route path="/indicateurs" element={<Overview />} />
         <Route path="/kpi/:slug" element={<KpiDetail />} />
         <Route path="/methodologie" element={<Methodology />} />

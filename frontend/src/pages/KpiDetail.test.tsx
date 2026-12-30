@@ -42,6 +42,10 @@ describe("KpiDetail", () => {
     expect(await screen.findByText(/^Pour septembre 2026, le total des recettes publié/)).toBeInTheDocument();
     expect(screen.getByText(/Méthodologie & sources/i)).toBeInTheDocument();
   });
+  it("links to its question, when it has one", async () => {
+    renderAt("debt_service");
+    expect(await screen.findByRole("link", { name: /^Combien coûte la dette\s\?$/ })).toHaveAttribute("href", "/questions/combien-coute-la-dette");
+  });
   it("shows no view switch on a KPI without euro amounts", async () => {
     renderAt("overhead_rate");
     await screen.findByRole("heading", { name: /Part de la masse salariale publique/ });

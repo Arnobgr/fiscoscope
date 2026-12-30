@@ -30,8 +30,8 @@ function merge(seriesList: ViewSeries[]): Record<string, number | string | null>
   return [...byX.values()].sort((a, b) => String(a.x).localeCompare(String(b.x)));
 }
 
-export function TimeSeriesChart({ view }: { view: KpiView }) {
-  const [shown, setShown] = useState<Set<string>>(new Set());
+export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: string[] }) {
+  const [shown, setShown] = useState<Set<string>>(new Set(initial));
   const options = [...(view.comparison ? [view.comparison] : []), ...(view.peers ?? [])];
   const toggle = (id: string) => setShown((prev) => {
     const next = new Set(prev);

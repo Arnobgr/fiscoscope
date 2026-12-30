@@ -67,7 +67,7 @@ export function perCapitaView(pc: PerCapitaRaw | undefined, ratioLabel: string, 
   })).filter((block) => block.series.length > 0);
   const head = pc.series[blocks[0]?.lines[0]?.[0]] ?? [];
   if (out.length === 0 || head.length === 0) return undefined;
-  return { label: `€ par habitant (euros ${pc.base_year})`, ratioLabel, blocks: out, latest: latestFrom(head, "eur_hab") };
+  return { label: `€ par habitant (euros ${pc.base_year})`, baseYear: pc.base_year, ratioLabel, blocks: out, latest: latestFrom(head, "eur_hab") };
 }
 export const withPerCapita = <R extends { per_capita?: PerCapitaRaw }>(
   adapt: (raw: R, b: AdaptBase) => KpiView, ratioLabel: string, blocks: PerCapitaBlocks,

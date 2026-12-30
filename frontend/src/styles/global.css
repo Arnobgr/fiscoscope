@@ -699,9 +699,6 @@ ul {
   font-family: var(--font-body);
   font-size: 0.8rem;
 }
-.recharts-cartesian-axis-tick text {
-  fill: var(--ink-faint);
-}
 .recharts-cartesian-axis-line,
 .recharts-cartesian-axis-tick-line {
   stroke: var(--rule-strong);

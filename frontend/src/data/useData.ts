@@ -11,12 +11,14 @@ export function useMeta() {
 export function useKpiView(slug: string) {
   const [view, setView] = useState<KpiView | null>(null);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     getKpi(`kpi_${slug}`)
       .then((raw) => live && setView(buildView(slug, raw)))
       .catch(() => live && setError(true));
     return () => { live = false; };
-  }, [slug]);
-  return { view, error };
+  }, [slug, attempt]);
+  const retry = () => { setError(false); setAttempt(attempt + 1); };
+  return { view, error, retry };
 }

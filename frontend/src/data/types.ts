@@ -131,7 +131,7 @@ export interface SpendingBreakdownData {
 }
 
 // ---- Normalized view model (what components consume) --------------------
-export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed";
+export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed" | "per100"; // per100: a percentage written as euros out of 100 €
 export type XKind = "year" | "month";
 export interface ViewPoint { x: number | string; y: number | null; note?: string } // null: a gap in the line; note: shown in the tooltip
 export interface ViewSeries { id: string; label: string; role: "france" | "oecd" | "peer" | "secondary"; points: ViewPoint[] }
@@ -142,6 +142,7 @@ export interface TableBlock { title: string; note?: string; columns: string[]; r
 // Replaces the ratio charts when the reader picks "€ par habitant": France only.
 export interface PerCapitaView {
   label: string;        // toggle label, e.g. "€ par habitant (euros 2025)"
+  baseYear: number;     // the euros of that year
   ratioLabel: string;   // label of the default view, e.g. "% du PIB"
   blocks: SecondaryBlock[];
   latest?: LatestStat;

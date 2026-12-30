@@ -1,6 +1,7 @@
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useKpiView } from "../data/useData";
 import { bySlug } from "../data/registry";
+import { questionForKpi } from "../data/questions";
 import { TimeSeriesChart } from "../components/TimeSeriesChart";
 import { StatCallout } from "../components/StatCallout";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
@@ -52,6 +53,7 @@ function Table({ table, index }: { table: TableBlock; index: number }) {
 export function KpiDetail() {
   const { slug = "" } = useParams();
   usePageTitle(bySlug(slug)?.title);
+  const question = questionForKpi(slug);
   const [params, setParams] = useSearchParams();
   const { view, error } = useKpiView(slug);
   if (error) return <p className="state">Cet indicateur n’a pas pu être chargé. <Link to="/indicateurs">Tous les indicateurs</Link></p>;
@@ -64,6 +66,7 @@ export function KpiDetail() {
       <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
       <h1>{view.title}</h1>
       <p className="kpi-detail__explainer">{view.explainer}</p>
+      {question && <p className="kpi-detail__note">La question : <Link to={`/questions/${question.slug}`}>{question.question}</Link></p>}
       {view.perCapita && (
         <fieldset className="chart__compare kpi-detail__view">
           <legend className="chart__compare-label">Afficher</legend>

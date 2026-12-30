@@ -40,6 +40,7 @@ export function fmtValue(v: number, unit: string): string {
     case "eur_bn": return fmtEurBn(v);
     case "eur": return fmtEurBn(v / 1e9);
     case "eur_hab": return fmtEurHab(v);
+    case "per100": return `${num(v, 2, 2)}\u00a0€`;
     case "years": return fmtYears(v);
     case "ratio": return fmtRatio(v);
     case "pp": return fmtPp(v);
@@ -53,6 +54,7 @@ export function fmtAxis(v: number, unit: string): string {
     case "eur_bn": return `${num(v, 0, 0)}\u00a0Md€`;
     case "eur": return `${num(v / 1e9, 0, 0)}\u00a0Md€`;
     case "eur_hab": return Math.abs(v) >= 10000 ? `${num(v / 1000, 0, 1)}\u00a0k€` : `${num(v, 0, 0)}\u00a0€`;
+    case "per100": return `${num(v, 0, 1)}\u00a0€`;
     case "years": return `${num(v, 0, 0)}\u00a0ans`;
     case "ratio": return `${num(v, 0, 1)}×`;
     case "pp": return `${num(v, 0, 1)}\u00a0pt`;

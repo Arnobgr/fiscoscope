@@ -21,6 +21,13 @@ describe("TimeSeriesChart", () => {
     await userEvent.click(toggle);
     expect(toggle).toBeChecked();
   });
+  it("can start with a comparison shown, still removable", async () => {
+    render(<TimeSeriesChart view={view} initial={["oecd"]} />);
+    const toggle = screen.getByRole("checkbox", { name: /moyenne des 6 pays/i });
+    expect(toggle).toBeChecked();
+    await userEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+  });
   it("offers one toggle per peer country alongside the peer average", async () => {
     render(<TimeSeriesChart view={{ ...view, peers: [
       { id: "DEU", label: "Allemagne", role: "peer", points: [{ x: 2018, y: 1.2 }] },
