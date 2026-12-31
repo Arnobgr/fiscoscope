@@ -1,6 +1,6 @@
 # Lens Redesign Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn Fiscoscope's front end into one microscope: a lens of 1 000 dots that zooms from the whole budget to an area, a question and its data, with verdicts against visible yardsticks.
 
@@ -12,25 +12,25 @@
 
 ## Start here (new conversation, no earlier context needed)
 
-Fiscoscope is a live public dashboard about French public money (https://fiscoscope.pages.dev). The owner found the front end bland and split into unrelated sections. They approved a redesign on 2026-12-30, after mockups and a clickable prototype. Step 1 is built, on `dev` only; the rest is not.
+Fiscoscope is a live public dashboard about French public money (https://fiscoscope.pages.dev). The owner found the front end bland and split into unrelated sections. They approved a redesign on 2026-12-30, after mockups and a clickable prototype. It is built in seven steps, on `dev`; "Where things stand" says which are done.
 
 **Read, in this order:** the spec (it wins over the prototype); this plan; `CLAUDE.md` (loaded automatically). Then open the prototype in a browser for the feel, and read its source when a visual detail is missing: `.superpowers/brainstorm/28030-1798650659/content/lens-v5.html`. It is one standalone file, is not committed, and must not be. It has no dashboard and no "Près de chez vous".
 
 **Decided by the owner, not to be reopened:** the examiner's tone (verdicts, always with a yardstick); the lens of dots; today's cream and coral with the ten area colours, no purple theme; no coloured bar on the homepage; the name "Le trajet" goes; the page with all KPIs stays at `/indicateurs`; two education questions; one release at the end. The word "efficacité" stays in the dashboard introduction and on `/methodologie`.
 
-**Decided on 2026-12-31:** the dashboard keeps the section title "Efficacité administrative" for now, so `/indicateurs` keeps its three sections instead of the four views. `/questions` is still grouped by the four views.
+**Decided on 2026-12-31:** the dashboard keeps the section title "Efficacité administrative" for now, so `/indicateurs` keeps its three sections instead of the four views. `/questions` is still grouped by the four views. Close figures are "comparables", never "la même part".
 
 **How to run it:** `superpowers:executing-plans`, in the main conversation, directly on `dev` (no worktree, no new branch). Do not start other agents, including a final reviewer, unless the owner asks. That skill says not to pause between tasks: here the owner reviews below win. Its ledger already exists on the owner's machine, `.superpowers/sdd/2026-12-30-lens-redesign/progress.md`: continue it.
 
-**Owner reviews:** there are seven. At each one, take Playwright screenshots at 1 440 and 390 px and check them yourself. Then leave `npm run dev` running, give the owner http://localhost:5173 and the pages to look at, and **wait for their answer** before the next task.
+**Owner reviews:** there are seven. At each one, take Playwright screenshots at 1 440 and 390 px and check them yourself. Take them window by window while scrolling: the page colour is fixed to the window, so a full-page picture cuts it, which is not a defect. Update "Where things stand" here and `STATUS.md`, and commit. Then leave `npm run dev` running, give the owner http://localhost:5173 and the pages to look at, and **wait for their answer** before the next task.
 
 ## Where things stand
 
 - **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
 - **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Step 3 (Task 7): done**, commit `b21a0ce`. On `dev`, not pushed. Waiting for owner review 3.
-- **Next: step 4 (Tasks 8 and 9)**, then stop at owner review 4. If the owner accepts step 3, start step 4.
-- **Before Task 8:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; `npx vitest run` passes 283 tests; ESLint reports no error (the 11 older ones are fixed: add none).
+- **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
+- **Next: step 4 (Tasks 8 and 9)**, then stop at owner review 4. The owner has accepted everything before it, so nothing blocks it.
+- **Before Task 8:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 283 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -39,7 +39,7 @@ What step 1 left, where it differs from the text of Tasks 1 and 2:
 - `--ink-soft` is a soft navy (`#424d6e`), `--taupe` is the grey of averages (`#6d6a60`), `--sand` and `--rule-strong` are the same colour.
 - `body`, links and the focus outline use `--fg`. A dark panel sets `--fg: var(--cream); color: var(--fg)` on itself (see `.entry--featured`). Most other text uses `--ink` or `--ink-soft`, which stay navy on any background.
 - The chart's vertical axis is 76 px wide: narrower cuts the minus signs off.
-- `side`, `areaVerdict`, `yardstick`, `streamEffort` and the area colours exist and are tested. No page uses them yet.
+- `side`, `areaVerdict`, `yardstick`, `streamEffort` and the area colours exist and are tested. Only `yardstick` is not used by a page yet: Task 8 does it.
 
 What step 2 left, where it differs from the text of Tasks 3 to 6:
 
@@ -58,6 +58,8 @@ What step 3 left, where it differs from the text of Task 7:
 - `streamParts` also gives a `short` name. In the lens, a full name over 24 characters gives way to it. A group takes at least 3 % of the lens.
 - `TimeSeriesChart` accepts a block of a `KpiView` directly.
 - The area bar must have no vertical overflow: it would scroll when a link takes the focus. The current area is taller, not moved.
+- An area page names every provisional year it shows, and gives an error message when no year has the detail (`detailedYears` is empty).
+- In `Lens`, the drawing loop keeps the canvas in a variable: React clears the ref before the last frame. A browser test covers it.
 
 ## Traps in this codebase
 
@@ -66,6 +68,7 @@ What step 3 left, where it differs from the text of Task 7:
 - `getKpi(name)` in `src/data/api.ts` caches every payload in memory, so several components may ask for the same one.
 - jsdom has no canvas, `matchMedia`, `ResizeObserver` or `Element.animate`. Components must work without them (`window.matchMedia?.(…)`, `getContext` returning null).
 - Every KPI has exactly one question and every question has one KPI: 18 today, 20 after Task 10.
+- On the owner's machine, a check meant for `git push` also stops long shell commands that push nothing. Write files with the file tools and keep commands short.
 - `KpiView.series[0]` is read without a check in several places. `education_levels` has no series (Task 10).
 
 ## Words used in the tests
@@ -88,7 +91,7 @@ What step 3 left, where it differs from the text of Task 7:
 - Existing addresses keep working (spec section 9): `/`, `/questions`, `/questions/:slug`, `/indicateurs`, `/kpi/:slug` with `?vue=habitant`, `/finances-locales?niveau=&code=`, `/depenses`, `/performance`, `/methodologie`. `/?flux=<id>` redirects.
 - Work on `dev`. Stage files by path, never `git add -A` or `git add .`: `frontend-redesign/`, `.superpowers/`, `.claude/` and `.impeccable/critique/` must not be committed. Do not push and do not touch `main`: pushing `main` publishes the site. The repo is public: never commit private paths, server access or the owner's email.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
-- Baseline after step 1: 207 unit tests and 2 Playwright tests pass; ESLint has 11 existing errors. Add none.
+- ESLint reports no error: add none. Test counts are in "Where things stand".
 - Test and build commands run from `frontend/`; git paths below are relative to `frontend/` too.
 - Each task ends with all unit tests passing and `npm run build` succeeding. When a task changes a page, it also updates that page's existing tests and any test elsewhere that quotes its text.
 
@@ -176,9 +179,9 @@ it("words the nine cases", () => {
   expect(areaVerdict(-1, 1)).toBe("Une plus petite part qu’en Europe, mais un effort plus grand.");
   expect(areaVerdict(-1, 0)).toBe("Une plus petite part qu’en Europe, pour un effort comparable.");
   expect(areaVerdict(-1, -1)).toBe("Une plus petite part qu’en Europe, et un effort plus faible.");
-  expect(areaVerdict(0, 1)).toBe("La même part qu’en Europe, mais un effort plus grand.");
-  expect(areaVerdict(0, 0)).toBe("La même part qu’en Europe, et le même effort.");
-  expect(areaVerdict(0, -1)).toBe("La même part qu’en Europe, mais un effort plus faible.");
+  expect(areaVerdict(0, 1)).toBe("Une part comparable à l’Europe, mais un effort plus grand.");
+  expect(areaVerdict(0, 0)).toBe("Une part et un effort comparables à l’Europe.");
+  expect(areaVerdict(0, -1)).toBe("Une part comparable à l’Europe, mais un effort plus faible.");
   expect(areaVerdict(1, 1)).toBe("Une plus grande part qu’en Europe, et un effort plus grand.");
   expect(areaVerdict(1, 0)).toBe("Une plus grande part qu’en Europe, pour un effort comparable.");
   expect(areaVerdict(1, -1)).toBe("Une plus grande part qu’en Europe, mais un effort plus faible.");
@@ -520,7 +523,7 @@ it("sends old links to the area", ...);     // "/?flux=dette" → path /postes/d
 
 ### Task 8: Question and data pages
 
-**Files:** Modify `src/pages/QuestionPage.tsx`, `src/pages/KpiDetail.tsx`, `src/data/questions.ts`, `src/styles/questions.css`; Create `src/components/ValuesTable.tsx`; Test the two pages' test files
+**Files:** Modify `src/pages/QuestionPage.tsx`, `src/pages/KpiDetail.tsx`, `src/data/questions.ts`, `src/components/AppShell.tsx`, `src/components/questions/VisualFigure.tsx`, `src/styles/questions.css`, `lens.css`, `global.css`; Create `src/components/ValuesTable.tsx`; Test the two pages' test files, `src/data/questions.test.ts`, `src/App.test.tsx`
 
 **Interfaces — Produces:**
 
@@ -531,6 +534,18 @@ export function verdictOf(q: Question, view: KpiView): string | undefined;
 export function nextQuestions(q: Question, area?: Stream): Question[]; // up to 2: same area first, then same view
 <ValuesTable view={KpiView} />  // newest first, one column per series and average, "n.d." for gaps
 ```
+
+**What the code looks like today (checked 2026-12-31):**
+
+- `QuestionPage` and `KpiDetail` are one-column pages. `AppShell` puts them on a cream sheet: `level > 2` gives `main` the class `is-sheet`. Remove it there and in its two blocks of `global.css`; every page with a level then takes `is-wide`.
+- Model to follow: `pages/Area.tsx`. `const { area } = where(pathname, search)`; `<LensPage scene={null} loading={…} plate={…} scale={scaleLinks({ level: 3, area, question })} below={…}>`. Give `plate` only once the KPI is loaded: without a plate, `Lens` shows the grey waiting dots, which spec 11 wants while loading and after a failure. With one, the dots leave.
+- The plate is white, fills the square lens and scrolls inside. `TimeSeriesChart` is 360 px high whatever the room.
+- Without `?poste=`, both pages are **navy with white text**. `--ink` and `--ink-soft` stay navy, so text outside the plate must use `--fg`. `questions.css` uses the two navy ones about fifteen times. `.lens-page__sheet` is the cream sheet for what cannot sit on a colour (secondary charts, tables, method).
+- `yardstick(view, show)` is in `data/verdict.ts`. `verdictOf` is `q.yardstick` when it is set, else `yardstick(view, q.figure ?? ((v) => fmtValue(v, q.unit)))`, as `verdict.test.ts` does. `performance` and `forecast_errors` have their own sentence; `monthly_execution` and `deficit_subsector` have `null`. The private `verdictOf` of `Area.tsx` is another function.
+- "À regarder ensuite" replaces the previous and next links. A link keeps `?poste=` (`withArea`) only if the next question is about that area (`streams`): otherwise its page would wear the wrong colour.
+- Spec 6.3 does not list "← Toutes les questions"; the header has that link. Remove it.
+- Every `edge` colour of `streams.ts` reaches 3:1 on white. The `color` of some areas does not.
+- Keep: the `h1` before the data and the same element after it (`App.test.tsx`); the "€ par habitant" switch, which keeps `?poste=`; the text version of the chart (`sr-only`, in `QuestionPage`); `notice` on both pages.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -555,6 +570,15 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 
 **Interfaces — Produces:** `<AreaDots streams={StreamId[]} />`: one dot per area, with the names as visually hidden text ("Postes : Défense, Sécurité").
 
+**What the code looks like today (checked 2026-12-31):**
+
+- `questionsOf("quoi")` also returns `outcomes`, whose first view is "ou". The index must keep only those with `views[0] === view`, or that question appears twice.
+- `Questions.tsx` draws `question.visual` for every entry, and puts `FEATURED` first. The new index has no drawings (spec 6.5). The five questions with `page: "line"` and `procurement_competition` then have a `visual` that nothing draws: remove it, with its tests, and let the type ask for one of the two.
+- Each entry loads its own KPI (`useKpiView`), so one failure leaves the others alone. Keep it.
+- `KpiCard`: `BADGES` goes. The verdict is `verdictOf(questionForKpi(view.slug)!, view)`, from Task 8; the areas are that question's `streams`.
+- `/questions` and `/indicateurs` have no level: cream page, no lens, no scale.
+- Tests to update, besides those named in Step 3: `Overview.test.tsx` ("10 KPI cards" in its title, 18 in its body; the teaser link goes to "/"), `Questions.test.tsx` (counts drawings, expects the debt first), `KpiCard.test.tsx`. The page title "Les questions" becomes "Toutes les questions".
+
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
@@ -565,11 +589,11 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 ```
 
 - [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.5 and 6.6. The order and grouping of `/questions` come from `questionsOf`, and `FEATURED` leaves `questions.ts`. The dashboard keeps `theme` and `THEMES` of `registry.ts` (owner, 2026-12-31). The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict").
+- [ ] **Step 3: Implement** spec 6.5 and 6.6. The order of `/questions` is that of `questionsOf`, first view only, and `FEATURED` leaves `questions.ts`. The dashboard keeps `theme` and `THEMES` of `registry.ts` (owner, 2026-12-31). The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict").
 - [ ] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS.
 - [ ] **Step 5: Commit** `feat: index of questions by view, restyled dashboard`
 
-**Owner review 4** (spec step 4).
+**Owner review 4** (spec step 4). Pages to look at, and to give the owner: `/questions`; `/questions/combien-coute-la-dette?poste=dette` and the same without `?poste=` (navy); `/questions/l-etat-atteint-il-ses-propres-objectifs` (a drawing, not a line); `/questions/d-ou-vient-le-deficit` (no yardstick); `/kpi/debt_service?poste=dette`; `/kpi/debt_service?vue=habitant`; `/kpi/procurement_competition` (tables); `/indicateurs`.
 
 ### Task 10: The two education questions
 
@@ -678,7 +702,7 @@ test("works with reduced motion", ...);   // page.emulateMedia({ reducedMotion: 
 - [ ] **Step 4: Share image.** A 1 200 × 630 capture of the lens at 2×, no figure in it that could go out of date; update its `alt` texts.
 - [ ] **Step 5: Accessibility pass** at 1 280, 768 and 360 px on every address: contrast on the ten area colours, keyboard path, visible focus, 200 % zoom.
 - [ ] **Step 6: Read** the 20 answers, 10 area verdicts, 4 views and 3 territories against the live API (`VITE_API_BASE=https://fisc.159-69-91-118.sslip.io npm run dev`). List any sentence that is false or awkward.
-- [ ] **Step 7: Documentation.** Rewrite `DESIGN.md` from the shipped CSS. In `README.md`, replace the "Le trajet" homepage with the lens. In `PRODUCT.md`, replace the no-verdict position with spec section 8. Update status, page list and copy locations in `CLAUDE.md`, the roadmap, and add Session R to `runtime-discoveries.md`.
+- [ ] **Step 7: Documentation.** Rewrite `DESIGN.md` from the shipped CSS. In `README.md`, replace the "Le trajet" homepage with the lens, and the paragraph saying the project does not judge a number with spec section 8. In `PRODUCT.md`, replace the no-verdict position with spec section 8. Update status, page list and copy locations in `CLAUDE.md`, the roadmap, and add Session R to `runtime-discoveries.md`.
 - [ ] **Step 8: Run** `npx vitest run && npm run build && npx eslint . && npx playwright test` — expected: all pass.
 - [ ] **Step 9: Commit** `docs: lens redesign, accessibility pass and share image`
 
