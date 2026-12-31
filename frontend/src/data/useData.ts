@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getKpi, getMeta } from "./api";
-import { buildView } from "./registry";
+import { buildView, bySlug } from "./registry";
 import type { KpiView, Meta } from "./types";
 
 export function useMeta() {
@@ -29,7 +29,7 @@ export function useKpiView(slug: string) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
-    getKpi(`kpi_${slug}`)
+    getKpi(bySlug(slug)!.apiId)
       .then((raw) => live && setView(buildView(slug, raw)))
       .catch(() => live && setError(true));
     return () => { live = false; };

@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { KpiCard } from "./KpiCard";
 import debt from "../fixtures/kpi_debt_service.json";
 import monthly from "../fixtures/kpi_monthly_execution.json";
+import spending from "../fixtures/spending_breakdown.json";
 import overhead from "../fixtures/kpi_overhead_rate.json";
 import { buildView } from "../data/registry";
 
@@ -31,6 +32,14 @@ describe("KpiCard", () => {
   it("shows neither yardstick nor area when there is none", () => {
     renderCard(monthly, "monthly_execution");
     expect(screen.getByRole("link")).not.toHaveTextContent(/moyenne|Repère|Plus qu’en|Moins qu’en|Poste/);
+  });
+  it("shows no curve for a KPI without a series, and keeps one unit", () => {
+    renderCard(spending, "education_levels");
+    expect(screen.getByTestId("kpi-latest").textContent).toMatch(/^42,91\s%$/);
+    expect(screen.queryByTestId("kpi-yoy")).toBeNull();
+    expect(screen.getByRole("link").querySelector("svg")).toBeNull();
+    expect(screen.getByRole("link")).toHaveTextContent("Plus qu’en Europe pour le collège et le lycée (42,91 % contre 36,29 %), moins pour");
+    expect(screen.getByRole("link")).toHaveTextContent("Poste : Éducation");
   });
   it("renders a YoY direction indicator, without judging it", () => {
     renderCard(overhead, "overhead_rate");

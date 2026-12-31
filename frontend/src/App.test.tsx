@@ -17,7 +17,7 @@ describe("routes", () => {
   });
   it("keeps the dashboard at /indicateurs, without judging", async () => {
     const { container } = renderAt("/indicateurs");
-    await waitFor(() => expect(container.querySelectorAll("a.kpi-card")).toHaveLength(18));
+    await waitFor(() => expect(container.querySelectorAll("a.kpi-card")).toHaveLength(20));
     expect(container.textContent).not.toMatch(/favorable|friction/i);
     expect(document.title).toBe("Tous les indicateurs | Fiscoscope");
   });

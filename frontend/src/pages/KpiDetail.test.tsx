@@ -67,6 +67,22 @@ describe("KpiDetail", () => {
     renderAt("debt_service");
     expect((await screen.findByRole("checkbox", { name: "Allemagne" })).closest(".lens__plate")).not.toBeNull();
   });
+  it("puts the table in the lens for a KPI without a series", async () => {
+    renderAt("education_levels", "?poste=education");
+    const table = await screen.findByRole("table", { name: /^Dépense d’éducation par niveau, 2024/ });
+    expect(table.closest(".lens__plate")).not.toBeNull();
+    expect(screen.getAllByRole("table")).toEqual([table]);
+    expect(screen.queryByRole("heading", { name: "Toutes les valeurs" })).toBeNull();
+    expect(document.querySelector(".chart")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Réessayer" })).toBeNull();
+    expect(screen.getByText(/^L’enseignement supérieur est à comparer avec prudence\s: la recherche/)).toBeInTheDocument();
+    expect(screen.getByText(/Méthodologie & sources/i)).toBeInTheDocument();
+  });
+  it("shows the effort on education by year, the provisional ones marked", async () => {
+    renderAt("education_effort");
+    const table = await screen.findByRole("table", { name: "Toutes les valeurs" });
+    expect(within(table).getAllByRole("row")[1]).toHaveTextContent(/^20245,09 % \(provisoire\)4,74 %$/);
+  });
   it("offers to retry when the data fails to load", async () => {
     vi.spyOn(api, "getKpi").mockRejectedValueOnce(new Error("down"));
     renderAt("debt_service");

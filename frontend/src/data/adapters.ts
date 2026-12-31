@@ -3,9 +3,10 @@ import type {
   OutcomesKpi, TaxExpenditureKpi, MonthlyKpi, PensionsKpi, DeficitSubsectorKpi, ForecastErrorsKpi,
   ProcurementKpi, ProcurementPoint, ProcurementRates,
   PerformanceKpi, PerfStatus, PerCapitaRaw, PerCapitaView, SecondaryBlock,
-  LocalFinancesKpi, LocalEntity,
+  LocalFinancesKpi, LocalEntity, SpendingBreakdownData, SpendingYear,
 } from "./types";
 import { fmtAxis, fmtContext, fmtNumber, fmtPercent, fmtValue } from "./format";
+import { STREAMS, streamEffort } from "./streams";
 
 export interface AdaptBase { slug: string; title: string; explainer: string; unit: Unit }
 
@@ -358,6 +359,67 @@ export function adaptMonthly(raw: MonthlyKpi, b: AdaptBase): KpiView {
     notice: raw.discrepancies?.map((d) =>
       `Pour ${monthFr(d.month)}, le total des recettes publié par le ministère (${fmtValue(d.published, "eur")}) ne correspond pas à la somme de ses propres lignes (${fmtValue(d.computed, "eur")}). Nous affichons cette somme.`,
     ).join(" ") || undefined,
+    ...meta(raw),
+  };
+}
+
+// ---- Education: two KPIs read from the payload of "Où vont 1 000 €".
+const EDUCATION = STREAMS.find((s) => s.id === "education")!;
+export function adaptEducationEffort(raw: SpendingBreakdownData, b: AdaptBase): KpiView {
+  const effort = (iso: string) => Object.keys(raw.years).sort().flatMap((year) => {
+    const y = raw.years[year][iso], value = y && streamEffort(EDUCATION, y);
+    return value == null ? [] : [{ year: Number(year), value, provisional: y.provisional }];
+  });
+  const line = (rows: ReturnType<typeof effort>): ViewPoint[] =>
+    rows.map((r) => ({ x: r.year, y: r.value, ...(r.provisional && { note: "provisoire" }) }));
+  const france = effort("FRA"), europe = effort("EU27_AVG");
+  const latest = latestFrom(france, "percent")!;
+  const then = france.find((r) => r.year === latest.year - 10);
+  return {
+    slug: b.slug, apiId: "spending_breakdown", title: b.title, explainer: b.explainer,
+    unit: "percent", xKind: "year",
+    series: [{ id: "france", label: "France", role: "france", points: line(france) }],
+    comparison: europe.length ? { id: "EU27_AVG", label: "Moyenne UE à 27", role: "oecd", points: line(europe) } : undefined,
+    latest,
+    context: then && fmtContext({ change_10y: { from_year: then.year, change: latest.value - then.value } }, "percent"),
+    ...meta(raw),
+  };
+}
+
+const LEVELS = [
+  { id: "secondary", label: "Collège et lycée", codes: ["GF0902"] },
+  { id: "primary", label: "Maternelle et primaire", codes: ["GF0901"] },
+  { id: "services", label: "Services annexes (cantines, transports…)", codes: ["GF0906"] },
+  { id: "higher", label: "Enseignement supérieur", codes: ["GF0904"] },
+  { id: "other", label: "Autres", codes: ["GF0903", "GF0905", "GF0907", "GF0908"] },
+] as const;
+export type LevelId = (typeof LEVELS)[number]["id"];
+// Each level in % of the spending on education, in the last year that is split by level.
+export function educationLevels({ years }: SpendingBreakdownData) {
+  const isSplit = (y?: SpendingYear) => !!y && "GF0902" in y.values;
+  const year = Object.keys(years).filter((y) => isSplit(years[y].FRA)).sort().at(-1)!;
+  const { FRA: france, EU27_AVG: europe } = years[year];
+  const share = ({ values }: SpendingYear, codes: readonly string[]) =>
+    (codes.reduce((sum, code) => sum + (values[code]?.[0] ?? 0), 0) / values.GF09[0]) * 100; // zero amounts are absent
+  const rows = LEVELS.map(({ id, label, codes }) => (
+    { id, label, france: share(france, codes), average: isSplit(europe) ? share(europe, codes) : undefined }));
+  return { year: Number(year), rows };
+}
+export function adaptEducationLevels(raw: SpendingBreakdownData, b: AdaptBase): KpiView {
+  const { year, rows } = educationLevels(raw);
+  const [secondary, primary] = rows;
+  return {
+    slug: b.slug, apiId: "spending_breakdown", title: b.title, explainer: b.explainer,
+    unit: "percent", xKind: "year",
+    series: [], // a single year: a table, no curve
+    tables: [{
+      title: `Dépense d’éducation par niveau, ${year} (% du total)`,
+      note: "L’enseignement supérieur est à comparer avec prudence\u00a0: la recherche universitaire n’est pas toujours comptée ici.",
+      columns: ["Niveau", "France", "Moyenne UE à 27"],
+      rows: rows.map((r) => [r.label, fmtPercent(r.france), r.average === undefined ? "n.d." : fmtPercent(r.average)]),
+    }],
+    latest: { year, value: secondary.france, unit: "percent" },
+    context: `${primary.label}\u00a0: ${fmtPercent(primary.france)}.`,
     ...meta(raw),
   };
 }

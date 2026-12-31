@@ -71,12 +71,13 @@ function Page({ entry: { slug, title } }: { entry: Entry }) {
   const { view, error, retry } = useKpiView(slug);
   const question = questionForKpi(slug);
   const perCapita = params.get("vue") === PER_CAPITA_PARAM ? view?.perCapita : undefined;
+  const tableInLens = view?.series.length === 0 ? view.tables?.[0] : undefined; // no curve to draw
   const blocks = perCapita ? perCapita.blocks.slice(1) // the first one is in the lens
     : [view?.secondary, ...(view?.panels ?? [])].filter((block): block is SecondaryBlock => !!block);
   return (
     <LensPage scene={null} loading={!view && !error}
       scale={scaleLinks({ level: 4, view: area ? undefined : question?.views[0], area, question })}
-      plate={view && (perCapita ? <Block block={perCapita.blocks[0]} /> : <Chart view={view} />)}
+      plate={view && (perCapita ? <Block block={perCapita.blocks[0]} /> : tableInLens ? <Table table={tableInLens} index={0} /> : <Chart view={view} />)}
       below={view && (
         <>
           <div className="lens-page__more">
@@ -87,8 +88,8 @@ function Page({ entry: { slug, title } }: { entry: Entry }) {
           </div>
           <div className="lens-page__sheet">
             {blocks.map((block) => <Block key={block.title} block={block} />)}
-            {!perCapita && view.tables?.map((table, i) => <Table key={table.title} table={table} index={i} />)}
-            <ValuesTable view={perCapita ? perCapita.blocks[0] : view} />
+            {!perCapita && view.tables?.map((table, i) => table !== tableInLens && <Table key={table.title} table={table} index={i} />)}
+            {!tableInLens && <ValuesTable view={perCapita ? perCapita.blocks[0] : view} />}
             <MethodologyDisclosure source={view.source} methodology={view.methodology} />
           </div>
         </>

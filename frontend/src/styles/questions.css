@@ -204,6 +204,46 @@
   font-weight: 600;
 }
 
+.visual--pairs {
+  display: grid;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.visual--pairs .visual-key {
+  margin-top: 2px;
+}
+.visual-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 14px;
+  align-items: center;
+}
+.visual-pair > div {
+  margin-right: 50px; /* room for the figure beside the longest bar */
+}
+.visual-pair > div > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.visual-pair i {
+  flex: none;
+  height: 16px;
+  border-radius: 0 3px 3px 0;
+}
+.visual-pair .is-outline {
+  border: 2px solid var(--on);
+}
+.visual-pair strong {
+  white-space: nowrap;
+}
+.visual-pair > p {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
 .visual-parts {
   display: flex;
   gap: 4px;

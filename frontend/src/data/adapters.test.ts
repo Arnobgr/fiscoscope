@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { adaptProcurement, adaptStandard, adaptSustainability, perCapitaView, withPerCapita } from "./adapters";
+import { adaptEducationEffort, adaptEducationLevels, adaptProcurement, adaptStandard, adaptSustainability, perCapitaView, withPerCapita } from "./adapters";
 import procurement from "../fixtures/kpi_procurement_competition.json";
-import type { MonthlyKpi, OutcomesKpi, ProcurementKpi, TaxExpenditureKpi } from "./types";
+import type { MonthlyKpi, OutcomesKpi, ProcurementKpi, SpendingBreakdownData, TaxExpenditureKpi } from "./types";
 import overhead from "../fixtures/kpi_overhead_rate.json";
 import sustainability from "../fixtures/kpi_sustainability.json";
+import spending from "../fixtures/spending_breakdown.json";
 import debtService from "../fixtures/kpi_debt_service.json";
 
 const base = { slug: "overhead_rate", title: "T", explainer: "E", unit: "percent" as const };
@@ -236,5 +237,51 @@ describe("adaptProcurement (roadmap 5.1)", () => {
     expect(v.secondary?.breaks?.[0]).toEqual({ x: 2026, label: "avril 2026 : seuil relevé" });
     expect(v.tables?.map((t) => t.rows[0][0])).toEqual(["France entière", "France entière"]);
     expect(v.tables?.[1].rows.some((r) => r[1] === "—")).toBe(true);
+  });
+});
+
+describe("education, read from the spending breakdown", () => {
+  const raw = () => structuredClone(spending) as unknown as SpendingBreakdownData;
+  const plain = (s?: string) => s?.replace(/\s/g, " ");
+  it("gives the effort in % of GDP since 1995, and Europe since 2010", () => {
+    const v = adaptEducationEffort(raw(), base);
+    expect(v.series[0].points[0]).toMatchObject({ x: 1995, y: expect.closeTo(5.76, 2) });
+    expect(v.comparison).toMatchObject({ id: "EU27_AVG", label: "Moyenne UE à 27" });
+    expect(v.comparison!.points[0].x).toBe(2010);
+    expect(v.latest).toMatchObject({ year: 2024, value: expect.closeTo(5.09, 2), unit: "percent", yoy: expect.closeTo(0.08, 2) });
+    expect(plain(v.context)).toBe("−0,2 point en dix ans (2014–2024).");
+    expect(v.source).toMatch(/^Eurostat/);
+  });
+  it("marks the provisional years", () => {
+    expect(adaptEducationEffort(raw(), base).series[0].points.filter((p) => p.note).map((p) => [p.x, p.note])).toEqual([[2023, "provisoire"], [2024, "provisoire"]]);
+  });
+  it("leaves out the years without GDP, and Europe when no year has it", () => {
+    const d = raw();
+    d.years["2024"].FRA.pct_gdp = null;
+    for (const year of Object.values(d.years)) delete (year as Record<string, unknown>).EU27_AVG;
+    const v = adaptEducationEffort(d, base);
+    expect(v.latest?.year).toBe(2023);
+    expect(v.comparison).toBeUndefined();
+  });
+  it("gives the levels as a table, with no series", () => {
+    const v = adaptEducationLevels(raw(), base);
+    expect(v.series).toEqual([]);
+    expect(v.latest).toEqual({ year: 2024, value: expect.closeTo(42.91, 2), unit: "percent" });
+    expect(plain(v.context)).toBe("Maternelle et primaire : 28,38 %.");
+    expect(v.tables![0].columns).toEqual(["Niveau", "France", "Moyenne UE à 27"]);
+    expect(v.tables![0].rows.map((r) => r.map(plain))).toEqual([
+      ["Collège et lycée", "42,91 %", "36,29 %"], ["Maternelle et primaire", "28,38 %", "34,69 %"],
+      ["Services annexes (cantines, transports…)", "13,47 %", "6,83 %"], ["Enseignement supérieur", "8,28 %", "15,96 %"], ["Autres", "6,96 %", "6,22 %"],
+    ]);
+  });
+  it("writes n.d. for Europe when it is missing", () => {
+    const d = raw();
+    delete (d.years["2024"] as Record<string, unknown>).EU27_AVG;
+    expect(adaptEducationLevels(d, base).tables![0].rows.map((r) => r[2])).toEqual(Array(5).fill("n.d."));
+  });
+  it("takes the last year split by level when a newer one is not", () => {
+    const d = raw();
+    d.years["2025"] = { FRA: { ...d.years["2024"].FRA, values: { GF09: [150, 89] } } };
+    expect(adaptEducationLevels(d, base).latest).toMatchObject({ year: 2024, value: expect.closeTo(42.91, 2) });
   });
 });

@@ -2,7 +2,7 @@ import type { KpiView, Unit } from "./types";
 import {
   type AdaptBase, adaptStandard, adaptSustainability, adaptOutcomes,
   adaptTaxExpenditure, adaptMonthly, adaptPensions, adaptDeficitSubsector, adaptPerformance, adaptForecastErrors,
-  adaptProcurement,
+  adaptProcurement, adaptEducationEffort, adaptEducationLevels,
   withPerCapita,
 } from "./adapters";
 
@@ -55,6 +55,12 @@ export const REGISTRY: Entry[] = [
     "Dépenses publiques consacrées à la vieillesse — pensions de retraite, y compris celles des fonctionnaires, et aides à l’autonomie des personnes âgées — en part de la dépense publique totale, puis en % du PIB. Les pensions de réversion (fonction « survivants ») n’y sont pas comprises. Le niveau dépend aussi de la démographie : la part des personnes âgées dans la population diffère d’un pays à l’autre.", adaptPensions),
   e("outcomes", "depenses", "mixed", "% du PIB, dépense de santé", "Dépenses de santé vs espérance de vie",
     "Dépenses publiques de santé (% du PIB) et espérance de vie à la naissance, présentées comme deux séries parallèles. L’espérance de vie dépend de l’ensemble du système de santé et de facteurs hors santé : à chacun d’apprécier comment les résultats accompagnent la dépense.", adaptOutcomes),
+  { ...e("education_effort", "depenses", "percent", "% du PIB", "Dépenses d’éducation (% du PIB)",
+    "Dépense publique d’enseignement, de la maternelle à l’université, rapportée à la richesse produite dans l’année (fonction 09 de la nomenclature internationale COFOG). Cette part dépend aussi de la croissance du PIB : elle peut baisser quand le budget augmente.", adaptEducationEffort),
+    apiId: "spending_breakdown" },
+  { ...e("education_levels", "depenses", "percent", "% de la dépense d’éducation, collège et lycée", "Dépenses d’éducation par niveau",
+    "Répartition de la dépense publique d’enseignement entre les niveaux de la nomenclature COFOG. Les services annexes regroupent notamment les cantines et les transports scolaires.", adaptEducationLevels),
+    apiId: "spending_breakdown" },
   e("tax_expenditure", "depenses", "eur_bn", "de recettes non perçues par an", "Dépenses fiscales (niches)",
     "Coût des dépenses fiscales (« niches ») — recettes auxquelles l’État renonce via exonérations, taux réduits et crédits d’impôt — d’après l’estimation GTED. Les deux dernières années sont des prévisions.", adaptTaxExpenditure),
   e("performance", "depenses", "percent", "% des indicateurs", "Part des cibles de performance atteintes",

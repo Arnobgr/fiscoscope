@@ -59,6 +59,19 @@ describe("QuestionPage", () => {
     await screen.findByRole("figure");
     expect(container).not.toHaveTextContent(/Repère|moyenne|qu’en \d{4}\s:/);
   });
+  it("draws the levels of education in pairs, the warning beside its bar", async () => {
+    const { container } = renderAt("/questions/a-quel-niveau-va-l-argent-de-l-education?poste=education");
+    const drawing = await screen.findByRole("img", { name: /Collège et lycée\s: France 43\s€, UE à 27 36\s€/ });
+    expect(drawing.querySelectorAll(".visual-pair")).toHaveLength(5);
+    const higher = [...drawing.querySelectorAll(".visual-pair")].find((p) => p.textContent!.startsWith("Enseignement supérieur"))!;
+    expect(higher).toHaveTextContent(/8 €.*16 €.*À comparer avec prudence/);
+    expect(container).toHaveTextContent("Plus qu’en Europe pour le collège et le lycée (43 € contre 36 €)");
+    expect(container.querySelector(".references")).toBeNull();
+  });
+  it("writes the effort on education with one decimal, in words too", async () => {
+    renderAt("/questions/depense-t-on-moins-qu-avant-pour-l-education");
+    expect(await screen.findByRole("figure")).toHaveTextContent(/France : 5,8\s% en 1995, .*5,1\s% en 2024\./);
+  });
   it("opens another question, whose data loads in its own page", async () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {}); // not in jsdom
     renderAt("/questions/combien-preleve-t-on-en-impots-et-cotisations");

@@ -47,6 +47,9 @@
   margin-bottom: 14px;
   font-size: 15px;
 }
+.lens__plate .perf-table {
+  min-width: 0; /* few columns: no sideways scroll */
+}
 .lens__plate .chart {
   padding: 0;
   background: none;

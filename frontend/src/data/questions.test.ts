@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { QUESTIONS, nextQuestions, questionForKpi, questionsAbout, questionsOf, referencesOf, verdictOf } from "./questions";
-import { REGISTRY, buildView } from "./registry";
+import { REGISTRY, buildView, bySlug } from "./registry";
 import { STREAMS } from "./streams";
 import type { Visual } from "./types";
 import { VIEWS } from "./views";
@@ -41,9 +41,9 @@ describe("Combien coûte la dette ?", () => {
 });
 
 // The fixture of a KPI, with changes made to a copy.
-const fixtures = import.meta.glob("../fixtures/kpi_*.json", { eager: true, import: "default" });
+const fixtures = import.meta.glob("../fixtures/{kpi_*,spending_breakdown}.json", { eager: true, import: "default" });
 const viewOf = (kpiId: string, change: (raw: any) => void = () => {}) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-  const raw = structuredClone(fixtures[`../fixtures/kpi_${kpiId}.json`]);
+  const raw = structuredClone(fixtures[`../fixtures/${bySlug(kpiId)!.apiId}.json`]);
   change(raw);
   return buildView(kpiId, raw);
 };
@@ -51,8 +51,8 @@ const say = (kpiId: string, change?: Parameters<typeof viewOf>[1]) => {
   const { lead, rest } = questionForKpi(kpiId)!.answer(viewOf(kpiId, change));
   return plain([lead, rest].filter(Boolean).join(" "));
 };
-const verdict = (kpiId: string) => {
-  const sentence = verdictOf(questionForKpi(kpiId)!, viewOf(kpiId));
+const verdict = (kpiId: string, change?: Parameters<typeof viewOf>[1]) => {
+  const sentence = verdictOf(questionForKpi(kpiId)!, viewOf(kpiId, change));
   return sentence && plain(sentence);
 };
 const DRAWN = QUESTIONS.flatMap((q) => (q.visual === "line" ? [] : [{ q, visual: q.visual }])); // the others show their KPI's curve
@@ -131,6 +131,67 @@ describe("verdicts", () => {
       expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}`).not.toMatch(/\b(bon|mauvais|trop|seulement|dérapage)\b|!|undefined|NaN/i);
   });
 });
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+describe("education", () => {
+  const france = (r: any) => r.years["2024"].FRA.values;
+  const noEurope = (r: any) => { delete r.years["2024"].EU27_AVG; };
+  const rows = (change?: (r: any) => void) => of(visual("education_levels", change), "pairs").rows;
+
+  it("compares the effort with 1995 and with Europe", () => {
+    expect(say("education_effort")).toBe("Oui, en part de la richesse produite : 5,1 % du PIB en 2024, contre 5,8 % en 1995. En euros courants, la dépense est pourtant passée de 70 à 149 milliards.");
+    expect(verdict("education_effort")).toBe("Au-dessus de la moyenne de l’UE à 27 : 5,1 % contre 4,7 % en 2024.");
+  });
+  it("reverses its answer if the share rises above 1995", () => {
+    expect(say("education_effort", (r) => { france(r).GF09[0] = 180; }))
+      .toBe("Non, en part de la richesse produite : 6,2 % du PIB en 2024, contre 5,8 % en 1995. En euros courants, la dépense est passée de 70 à 180 milliards.");
+  });
+  it("says so if both shares read the same", () => {
+    expect(say("education_effort", (r) => { france(r).GF09[0] = 168; }))
+      .toMatch(/^Non, en part de la richesse produite : 5,8 % du PIB en 2024, comme en 1995\. En euros courants, la dépense est passée/);
+  });
+  it("splits 100 € between the levels, and compares only the schools", () => {
+    expect(say("education_levels")).toBe("Surtout au collège et au lycée : 43 € sur 100 € d’éducation. La maternelle et le primaire en reçoivent 28 €.");
+    expect(verdict("education_levels")).toBe("Plus qu’en Europe pour le collège et le lycée (43 € contre 36 €), moins pour la maternelle et le primaire (28 € contre 35 €), en 2024.");
+    expect(rows().map((r) => [r.label, r.france, r.average])).toEqual([
+      ["Collège et lycée", 43, 36], ["Maternelle et primaire", 28, 35], ["Services annexes (cantines, transports…)", 13, 7],
+      ["Enseignement supérieur", 8, 16], ["Autres", 7, 6],
+    ]);
+    expect(plain(visual("education_levels").note!)).toBe("En 2024. Parts arrondies : leur total est de 99 € pour la France.");
+  });
+  it("warns about higher education beside its bar and in words, and never judges it", () => {
+    const warning = "À comparer avec prudence : la recherche universitaire n’est pas toujours comptée ici.";
+    expect(rows().flatMap((r) => (r.warning ? [[r.label, plain(r.warning)]] : []))).toEqual([["Enseignement supérieur", warning]]);
+    expect(plain(visual("education_levels").alt)).toContain(warning);
+    expect(verdict("education_levels")).not.toMatch(/supérieur/i);
+  });
+  it("changes its words if another level comes first", () => {
+    expect(say("education_levels", (r) => { france(r).GF0901[0] = 70; })).toMatch(/^Surtout à la maternelle et au primaire : 47 € .* Le collège et le lycée en reçoivent 43 €\.$/);
+    expect(say("education_levels", (r) => { france(r).GF0904[0] = 50; })).toMatch(/L’enseignement supérieur en reçoit 34 €\.$/);
+  });
+  it("words the verdict for each combination", () => {
+    const europe = (secondary: number, primary: number) => (r: any) => {
+      const { values } = r.years["2024"].EU27_AVG;
+      values.GF0902[0] = values.GF09[0] * secondary; values.GF0901[0] = values.GF09[0] * primary;
+    };
+    expect(verdict("education_levels", europe(0.43, 0.28))).toBe("Comparable à l’Europe pour le collège et le lycée (43 € contre 43 €) et pour la maternelle et le primaire (28 € contre 28 €), en 2024.");
+    expect(verdict("education_levels", europe(0.5, 0.28))).toBe("Moins qu’en Europe pour le collège et le lycée (43 € contre 50 €), comparable pour la maternelle et le primaire (28 € contre 28 €), en 2024.");
+    expect(verdict("education_levels", europe(0.5, 0.2))).toBe("Plus qu’en Europe pour la maternelle et le primaire (28 € contre 20 €), moins pour le collège et le lycée (43 € contre 50 €), en 2024.");
+  });
+  it("answers without Europe when it, or its detail, is missing", () => {
+    const noDetail = (r: any) => { const { values } = r.years["2024"].EU27_AVG; for (const code in values) if (code.startsWith("GF09") && code !== "GF09") delete values[code]; };
+    for (const change of [noEurope, noDetail]) {
+      expect(verdict("education_levels", change)).toBeUndefined();
+      expect(rows(change).map((r) => r.average)).toEqual(Array(5).fill(undefined));
+      expect(say("education_levels", change) + JSON.stringify(visual("education_levels", change))).not.toMatch(/NaN|undefined|null|Europe|UE/);
+    }
+    expect(verdict("education_effort", noEurope)).toBe("Au-dessus de la moyenne de l’UE à 27 : 5 % contre 4,7 % en 2023."); // the last year both have
+  });
+  it("reads a missing code as zero", () => {
+    expect(rows((r) => expect(france(r)).not.toHaveProperty("GF0907")).at(-1)).toMatchObject({ label: "Autres", france: 7 });
+  });
+});
+/* eslint-enable @typescript-eslint/no-explicit-any */
 
 describe("next questions", () => {
   const next = (kpiId: string, area?: string) =>
@@ -216,22 +277,23 @@ describe("questions config", () => {
     expect(QUESTIONS.map((q) => q.kpiId).sort()).toEqual(REGISTRY.map((e) => e.slug).sort());
     expect(new Set(QUESTIONS.map((q) => q.slug)).size).toBe(QUESTIONS.length);
     for (const q of QUESTIONS) expect(q.limits).not.toBe("");
-    expect(VIEWS.map((v) => QUESTIONS.filter((q) => q.views[0] === v.id).length)).toEqual([6, 5, 4, 3]);
+    expect(VIEWS.map((v) => QUESTIONS.filter((q) => q.views[0] === v.id).length)).toEqual([8, 5, 4, 3]);
   });
-  it("places every question in a view and gives every area but education a question", () => {
+  it("places every question in a view and gives every area a question", () => {
     const ids = (questions: typeof QUESTIONS) => questions.map((q) => q.kpiId);
-    expect(ids(questionsOf("ou"))).toEqual(["pensions", "outcomes", "pension_investment", "productive_spend", "friction_ratio", "debt_service"]);
+    expect(ids(questionsOf("ou"))).toEqual(["pensions", "outcomes", "pension_investment", "education_effort", "education_levels", "productive_spend", "friction_ratio", "debt_service"]);
     expect(ids(questionsOf("dou"))).toEqual(["tax_burden", "tax_expenditure", "sustainability", "deficit_subsector", "forecast_errors"]);
     expect(ids(questionsOf("qui"))).toEqual(["overhead_rate", "public_employment", "admin_overhead", "wage_ratio"]);
     expect(ids(questionsOf("quoi"))).toEqual(["performance", "procurement_competition", "monthly_execution", "outcomes"]);
     expect(ids(questionsAbout("dette"))).toEqual(["debt_service", "sustainability"]);
     expect(ids(questionsAbout("administration"))).toEqual(["admin_overhead", "friction_ratio"]);
-    for (const s of STREAMS) if (s.id !== "education") expect(questionsAbout(s.id).length, s.id).toBeGreaterThan(0);
+    expect(ids(questionsAbout("education"))).toEqual(["education_effort", "education_levels"]);
+    for (const s of STREAMS) expect(questionsAbout(s.id).length, s.id).toBeGreaterThan(0);
   });
   it("gives a stream the question closest to it", () => {
     expect((["retraites", "sante", "dette", "administration", "economie", "social", "defense", "securite", "education", "cadre-de-vie"] as const)
       .map((id) => questionsAbout(id).at(0)?.kpiId))
-      .toEqual(["pensions", "outcomes", "debt_service", "admin_overhead", "productive_spend", "pension_investment", "friction_ratio", "friction_ratio", undefined, "productive_spend"]);
+      .toEqual(["pensions", "outcomes", "debt_service", "admin_overhead", "productive_spend", "pension_investment", "friction_ratio", "friction_ratio", "education_effort", "productive_spend"]);
   });
   it("puts a space that cannot break before units and double punctuation", () => {
     const written = QUESTIONS.flatMap((q) => {

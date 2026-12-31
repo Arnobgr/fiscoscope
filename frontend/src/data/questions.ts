@@ -1,11 +1,11 @@
-import { yearsFr } from "./adapters";
+import { educationLevels, yearsFr, type LevelId } from "./adapters";
 import { fmtAxis, fmtEurHab, fmtNumber, fmtPercent, fmtValue } from "./format";
 import { billions, compare, per100, risingSince } from "./sentences";
 import type { Stream, StreamId } from "./streams";
 import type {
-  Column, ForecastErrorsKpi, KpiView, ProcurementKpi, TaxExpenditureKpi, Unit, ViewPoint, ViewSeries, Visual, VisualLine,
+  Column, ForecastErrorsKpi, KpiView, ProcurementKpi, SpendingBreakdownData, TaxExpenditureKpi, Unit, ViewPoint, ViewSeries, Visual, VisualLine,
 } from "./types";
-import { yardstick } from "./verdict";
+import { side, yardstick } from "./verdict";
 import type { ViewId } from "./where";
 
 type Reference = "latest" | "tenYearsAgo" | "seriesStart" | "average" | "perCapita" | "debtPerCapita";
@@ -22,7 +22,7 @@ export interface Question {
   figure?: (v: number) => string; // the same for its reference points, when they are rounded differently
   of: string;              // what these figures are a share of
   references: Reference[]; // shown only when the data has them
-  yardstick?: ((view: KpiView) => string) | null; // overrides the general rule (data/verdict.ts); null: no fair yardstick, no verdict
+  yardstick?: ((view: KpiView, show: (v: number) => string) => string | undefined) | null; // overrides the general rule (data/verdict.ts); null: no fair yardstick, no verdict
   limits: string;
   source: string;          // in plain words; the exact series are on the KPI page
 }
@@ -74,6 +74,28 @@ function balances(view: KpiView) {
   const [central, local, social, total] = view.secondary!.series.map((s) => known(s.points).at(-1)!);
   const parts = [central, local, social].map((p) => p.y);
   return { year: central.x, parts, total: total.y, allDeficits: parts.every((v) => v <= 0) };
+}
+
+// The levels of education in a sentence; "Autres" is never named.
+const LEVEL_WORDS: Record<Exclude<LevelId, "other">, { at: string; name: string; receive: string }> = {
+  secondary: { at: "au collège et au lycée", name: "le collège et le lycée", receive: "reçoivent" },
+  primary: { at: "à la maternelle et au primaire", name: "la maternelle et le primaire", receive: "reçoivent" },
+  services: { at: "dans les services annexes", name: "les services annexes", receive: "reçoivent" },
+  higher: { at: "dans l’enseignement supérieur", name: "l’enseignement supérieur", receive: "reçoit" },
+};
+const HIGHER_WARNING = "À comparer avec prudence\u00a0: la recherche universitaire n’est pas toujours comptée ici.";
+const levelsOf = (view: KpiView) => educationLevels(view.raw as SpendingBreakdownData);
+
+// Compares the schools only: university research is not counted in the same place everywhere.
+function schoolsVerdict(view: KpiView, show: (v: number) => string): string | undefined {
+  const { year, rows } = levelsOf(view);
+  const schools = rows.flatMap(({ id, france, average }) => ((id === "secondary" || id === "primary") && average !== undefined
+    ? [{ side: side(france, average, show), text: `pour ${LEVEL_WORDS[id].name} (${show(france)} contre ${show(average)})` }] : []));
+  if (!schools.length) return undefined;
+  const words = { 1: ["Plus qu’en Europe", "plus"], [-1]: ["Moins qu’en Europe", "moins"], 0: ["Comparable à l’Europe", "comparable"] };
+  const parts = ([1, -1, 0] as const).map((s) => ({ words: words[s], texts: schools.filter((x) => x.side === s).map((x) => x.text) }))
+    .filter((p) => p.texts.length);
+  return `${parts.map((p, i) => `${p.words[i ? 1 : 0]} ${p.texts.join(" et ")}`).join(", ")}, en ${year}.`;
 }
 
 const NUMBERS = ["", "", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
@@ -166,6 +188,72 @@ const ENTRIES: (Question | Pending)[] = [
     source: "Source\u00a0: Eurostat.",
   },
   {
+    kpiId: "education_effort",
+    slug: "depense-t-on-moins-qu-avant-pour-l-education",
+    views: ["ou"],
+    streams: ["education"],
+    question: "Dépense-t-on moins qu’avant pour l’éducation\u00a0?",
+    answer: (view) => {
+      const { year, value, first } = read(view);
+      const { years } = view.raw as SpendingBreakdownData;
+      const [before, now] = [first.x, year].map((y) => years[y].FRA.values.GF09[0]);
+      const change = compare(value, first.y, 1);
+      return {
+        lead: `${change === "moins" ? "Oui" : "Non"}, en part de la richesse produite\u00a0: ${fmtAxis(value, "percent")} du PIB en ${year},`,
+        rest: `${change === "autant" ? "comme" : `contre ${fmtAxis(first.y, "percent")}`} en ${first.x}. `
+          + `En euros courants, la dépense est ${change === "moins" && now > before ? "pourtant " : ""}passée de ${fmtNumber(before)} à ${fmtNumber(now)}\u00a0milliards.`,
+      };
+    },
+    visual: "line",
+    chartTitle: "Dépense publique d’éducation, en % du PIB",
+    unit: "percent",
+    figure: (v) => fmtAxis(v, "percent"),
+    of: "du PIB",
+    references: ["tenYearsAgo", "average"],
+    limits: "Une part qui baisse n’est pas un budget qui baisse\u00a0: il suffit que le PIB augmente plus vite. Ce chiffre ne tient pas compte du nombre d’élèves, et ne dit rien de leurs résultats.",
+    source: "Source\u00a0: Eurostat.",
+  },
+  {
+    kpiId: "education_levels",
+    slug: "a-quel-niveau-va-l-argent-de-l-education",
+    views: ["ou"],
+    streams: ["education"],
+    question: "À quel niveau va l’argent de l’éducation\u00a0?",
+    answer: (view) => {
+      const [first, second] = levelsOf(view).rows.flatMap(({ id, france }) => (id === "other" ? [] : [{ ...LEVEL_WORDS[id], france }]))
+        .sort((a, b) => b.france - a.france);
+      return {
+        lead: `Surtout ${first.at}\u00a0: ${fmtEurHab(first.france)} sur 100\u00a0€ d’éducation.`,
+        rest: `${second.name[0].toUpperCase()}${second.name.slice(1)} en ${second.receive} ${fmtEurHab(second.france)}.`,
+      };
+    },
+    visual: (view) => {
+      const { year, rows } = levelsOf(view);
+      const pairs = rows.map(({ id, label, france, average }) => ({
+        label, france: Math.round(france), average: average === undefined ? undefined : Math.round(average),
+        warning: id === "higher" && average !== undefined ? HIGHER_WARNING : undefined,
+      }));
+      const totals = [
+        { name: "la France", sum: pairs.reduce((total, p) => total + p.france, 0) },
+        { name: "l’UE à 27", sum: pairs.reduce((total, p) => total + (p.average ?? 0), 0) }, // 0 without Europe
+      ].filter(({ sum }) => sum !== 0 && sum !== 100).map(({ name, sum }) => `${fmtEurHab(sum)} pour ${name}`);
+      const inWords = pairs.map((p) =>
+        `${p.label}\u00a0: France ${fmtEurHab(p.france)}${p.average === undefined ? "" : `, UE à 27 ${fmtEurHab(p.average)}`}.${p.warning ? ` ${p.warning}` : ""}`);
+      return {
+        kind: "pairs", rows: pairs, alt: `En ${year}. ${inWords.join(" ")}`,
+        note: `En ${year}.${totals.length ? ` Parts arrondies\u00a0: leur total est de ${totals.join(" et ")}.` : ""}`,
+      };
+    },
+    chartTitle: "Répartition de 100\u00a0€ de dépense publique d’éducation",
+    unit: "percent",
+    figure: fmtEurHab,
+    of: "",
+    references: [],
+    yardstick: schoolsVerdict,
+    limits: "Les pays ne découpent pas tous la scolarité aux mêmes âges. L’enseignement supérieur se compare mal\u00a0: la recherche universitaire n’est pas toujours comptée dans l’éducation.",
+    source: "Source\u00a0: Eurostat.",
+  },
+  {
     kpiId: "productive_spend",
     slug: "combien-pour-l-economie-l-environnement-et-le-logement",
     views: ["ou"],
@@ -227,7 +315,6 @@ const ENTRIES: (Question | Pending)[] = [
     limits: "Il compte les intérêts, pas le remboursement du capital. Il ne dit pas non plus à quoi l’argent emprunté a servi, ni si cet usage était utile.",
     source: "Sources\u00a0: INSEE pour la France, Eurostat pour les autres pays.",
   },
-  { kpiId: null, views: ["ou"], question: "Que dépense-t-on pour l’école\u00a0?" },
   { kpiId: null, views: ["ou"], question: "Combien coûtent la défense, la police et la justice\u00a0?" },
   { kpiId: null, views: ["ou"], question: "À qui vont les autres aides sociales\u00a0?" },
   { kpiId: null, views: ["ou"], question: "Que dépense-t-on pour la culture et l’environnement\u00a0?" },
@@ -607,13 +694,14 @@ export function nextQuestions(q: Question, area?: Stream): Question[] {
 
 // The figure against its yardstick, written as the answer is unless `show` says otherwise.
 export function verdictOf(q: Question, view: KpiView, show = q.figure ?? ((v: number) => fmtValue(v, q.unit))): string | undefined {
-  return q.yardstick === undefined ? yardstick(view, show) : q.yardstick?.(view);
+  return q.yardstick === undefined ? yardstick(view, show) : q.yardstick?.(view, show);
 }
 
 export interface ReferencePoint { label: string; value: string; of?: string }
 export function referencesOf(question: Question, view: KpiView): ReferencePoint[] {
   const year = Number(view.latest!.year);
   const figure = (v: number) => ({ value: question.figure?.(v) ?? fmtValue(v, question.unit), of: question.of });
+  if (!question.references.length) return []; // the KPI may have no series
   const { points } = view.series[0];
   const find: Record<Reference, () => ReferencePoint | undefined> = {
     latest: () => ({ label: `En ${year}`, ...figure(view.latest!.value) }),

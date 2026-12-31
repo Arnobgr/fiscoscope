@@ -150,7 +150,7 @@ export interface PerCapitaView {
 export interface LatestStat { year: number | string; value: number; unit: Unit; yoy?: number }
 export interface KpiView {
   slug: string;            // route slug, e.g. "overhead_rate"
-  apiId: string;           // file/api id, e.g. "kpi_overhead_rate"
+  apiId: string;           // file/api id, e.g. "kpi_overhead_rate"; several KPIs may read the same one
   title: string;           // French label (from registry)
   explainer: string;       // French explainer (from registry)
   unit: Unit;
@@ -184,4 +184,5 @@ export type Visual = { alt: string; note?: string } & (
   | { kind: "columns"; columns: Column[] }                           // on either side of a zero line
   | { kind: "grid"; groups: GridGroup[]; total?: number; square?: boolean }
   | { kind: "lines"; charts: { lines: VisualLine[]; zoom?: boolean; gap?: string }[] } // zoom: the scale does not start at zero
+  | { kind: "pairs"; rows: { label: string; france: number; average?: number; warning?: string }[] } // whole euros
   | { kind: "parts"; parts: { label: string; value: number; text: string }[] });

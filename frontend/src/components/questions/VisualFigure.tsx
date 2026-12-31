@@ -1,3 +1,4 @@
+import { fmtEurHab } from "../../data/format";
 import type { BarRow, Column, GridGroup, Visual, VisualLine } from "../../data/types";
 
 // The picture of an answer. Assistive tech reads `alt` instead of the shapes.
@@ -16,6 +17,7 @@ function draw(visual: Visual) {
     case "columns": return <Columns {...visual} />;
     case "grid": return <Grid {...visual} />;
     case "lines": return visual.charts.map((chart) => <Lines key={chart.lines[0].text} {...chart} />);
+    case "pairs": return <Pairs {...visual} />;
     case "parts": return <Parts {...visual} />;
   }
 }
@@ -102,6 +104,32 @@ function Lines({ lines, zoom, gap }: { lines: VisualLine[]; zoom?: boolean; gap?
         {lines.map((l) => <span key={l.text}><i className={l.on ? "is-line is-on" : "is-line"} />{l.text}</span>)}
       </div>
     </div>
+  );
+}
+
+// France, filled, above the average, outlined, on one scale.
+function Pairs({ rows }: Extract<Visual, { kind: "pairs" }>) {
+  const max = Math.max(...rows.flatMap((r) => [r.france, r.average ?? 0]));
+  const bar = (value: number, tone: string) => (
+    <div><i className={tone} style={{ width: percent(value / max) }} /><strong>{fmtEurHab(value)}</strong></div>
+  );
+  return (
+    <>
+      {rows.map((r) => (
+        <div key={r.label} className="visual-pair">
+          <span>{r.label}</span>
+          <div>
+            {bar(r.france, "is-on")}
+            {r.average !== undefined && bar(r.average, "is-outline")}
+          </div>
+          {r.warning && <p>{r.warning}</p>}
+        </div>
+      ))}
+      <div className="visual-key">
+        <span><i className="is-on" />France</span>
+        {rows.some((r) => r.average !== undefined) && <span><i className="is-outline" />Moyenne UE à 27</span>}
+      </div>
+    </>
   );
 }
 
