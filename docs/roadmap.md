@@ -16,10 +16,10 @@ built (2026-12-15): 17 KPIs. 5.1 (competition in public procurement,
 Part 9, Session N) is done and live since 2026-12-18: 18 KPIs. Communes
 are postponed again (owner, 2026-12-18: too hard data-wise for now). 2.2
 ("Où vont 1 000 €", Part 10, Session O) is done and live since
-2026-12-29. A first front-end redesign (Session Q) is live since 2026-12-30.
-The lens redesign that replaces it (Session R, 2026-12-31: one lens from the
-whole budget to the data, verdicts against a yardstick, two education
-questions, 20 KPIs) is built on `dev` and waits for its release; its spec is
+2026-12-29. A first front-end redesign (Session Q) went live on 2026-12-30.
+The lens redesign that replaced it (Session R: one lens from the whole budget
+to the data, verdicts against a yardstick, two education questions, 20 KPIs)
+is done and live since 2026-12-31; its spec is
 `docs/superpowers/specs/2026-12-30-lens-redesign-design.md`. **The next items, easiest first, are 5.2, 2.5 and 2.3** (Part 3); 6.1 (CSV
 download) is a nice-to-have, kept for the very end.
 

@@ -57,8 +57,6 @@ each step. Bias toward caution over speed.
 One milestone at a time, each on its own branch from `dev`. A milestone is a roadmap item or a step
 of a plan. These rules override the superpowers skills:
 
-- **Exception, the lens redesign:** its plan says to build directly on `dev`, with a review by the
-  owner after each step. That plan wins until the redesign is released; remove this line then.
 - **Read the spec before writing code:** the item's brief in `docs/roadmap.md`, or the spec that
   `STATUS.md` names. Decisions that change it go in it, with the reason.
 - **No spec yet, or an idea it doesn't cover:** use `superpowers:brainstorming`, and write the result
@@ -122,7 +120,7 @@ roadmap 3.2 (2026-12-15) a planned vs actual deficit KPI from Eurostat's EDP not
 roadmap 5.1 (2026-12-18) a public procurement competition KPI from the DECP consolidation —
 roadmap 2.2 (2026-12-29) a "Où vont 1 000 €" page, spending by COFOG function and sub-function —
 front-end redesign (2026-12-30, Session Q) plain questions, dashboard moved to `/indicateurs` —
-lens redesign (2026-12-31, Session R, on `dev`, not released yet) one lens of 1 000 dots from the whole budget to an area (`/postes/:id`), a question and its data, verdicts against a yardstick, two education questions (20 in all) —
+lens redesign (2026-12-31, Session R) one lens of 1 000 dots from the whole budget to an area (`/postes/:id`), a question and its data, verdicts against a yardstick, two education questions (20 in all) —
 see `docs/roadmap.md` (next items, easiest first: 5.2, 2.5, 2.3; communes 4.4–4.5 postponed; CSV download 6.1 last); the France Travail and PLRG fetchers are kept but
 not run (`docs/known-gaps.md` §A). Output is served by `backend/api.py` (FastAPI; the old R2 upload
 was retired in Session E).

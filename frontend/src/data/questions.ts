@@ -159,6 +159,10 @@ const ENTRIES: (Question | Pending)[] = [
     figure: (v) => fmtAxis(v, "percent"),
     of: "du PIB pour la santé",
     references: ["tenYearsAgo", "perCapita"],
+    yardstick: (view, show) => { // its subject: the answer is about life expectancy too
+      const past = yardstick(view, show);
+      return past && `La dépense de santé pèse ${past[0].toLowerCase()}${past.slice(1)}`;
+    },
     limits: "L’un ne prouve pas l’autre. L’espérance de vie dépend aussi du mode de vie, des revenus et de l’environnement.",
     source: "Sources\u00a0: Eurostat pour la dépense, OCDE pour l’espérance de vie, INSEE pour le montant par habitant.",
   },

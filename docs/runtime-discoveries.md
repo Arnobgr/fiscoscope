@@ -1214,7 +1214,9 @@ section below, then commit.
       8.9 % (Eurostat's published figure). The effort is amount ÷ total × `pct_gdp`, and Eurostat
       publishes that last share with one decimal: 57.3 gives 8.951. Dividing the amount by nominal
       GDP, or using Eurostat's own share per function, would fix it (backend change).
-    - **Another gap in time.** The 38 % of State targets met is for 2024, the last year of the
-      ministry's summary; `/performance` opens on 2025, whose report is already published.
+    - **Two years for the State's targets.** The 38 % is for 2024, the last year of the ministry's
+      summary, while the 2025 report is already published (35 % when counted by the same rule).
+      `/performance` opens on the year of the summary, and 2025 is in its menu.
     - **Read against the live API** on 2026-12-31: 20 answers, 10 areas, 4 views, 3 territories and
       the two lists of places. Not tested: Safari, Firefox, a real phone.
+    - **Deploy** (2026-12-31): `main` pushed. Frontend only: no new output file, no pipeline run.

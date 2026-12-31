@@ -117,6 +117,9 @@ describe("verdicts", () => {
     expect(verdict("debt_service")).toBe("Comparable à la moyenne de l’UE à 27 : 4,20 € contre 4,08 € en 2025.");
     expect(verdict("wage_ratio")).toBe("Moins qu’en 2015 : 50 € contre 54 €.");
   });
+  it("say that health compares the spending, not life expectancy", () => {
+    expect(verdict("outcomes")).toBe("La dépense de santé pèse plus qu’en 2014 : 8,9 % contre 8,3 %.");
+  });
   it("name the State's own targets and forecasts", () => {
     expect(verdict("performance")).toBe("Repère : les objectifs que l’État s’est fixés.");
     expect(verdict("forecast_errors")).toBe("Repère : la prévision du gouvernement lui-même.");

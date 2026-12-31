@@ -128,8 +128,8 @@ export function PerformanceDetail() {
   const [filter, setFilter] = useState<Filter>("all");
 
   const years = data?.detail_years;
-  const asked = Number(params.get("annee"));
-  const year = years?.length ? (years.includes(asked) ? asked : years[years.length - 1]) : null;
+  // Without ?annee=, the year of the share shown elsewhere: its series can be a year behind the reports.
+  const year = [Number(params.get("annee")), data?.latest?.year].find((y) => y != null && years?.includes(y)) ?? years?.at(-1) ?? null;
 
   return (
     <article className="perf-page">
