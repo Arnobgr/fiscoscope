@@ -69,14 +69,6 @@ ul {
   max-width: 1600px;
   padding: var(--space-5) 40px var(--space-7);
 }
-.app-shell > main.is-sheet {
-  --fg: var(--navy);
-  width: calc(100% - 2 * var(--space-4));
-  margin: var(--space-4) auto var(--space-7);
-  color: var(--fg);
-  background: var(--cream);
-  border-radius: var(--radius-lg);
-}
 .app-shell.has-bar {
   padding-bottom: 58px; /* the area bar */
 }
@@ -337,11 +329,6 @@ h1:focus {
 }
 .local-page__note {
   margin-top: 0;
-}
-
-.kpi-detail__drilldown {
-  margin-top: var(--space-4);
-  font-weight: 600;
 }
 
 /* ---- Où vont 1 000 € -------------------------------------------------- */
@@ -661,6 +648,9 @@ h1:focus {
   border-radius: var(--radius-lg);
   padding: var(--space-5) var(--space-5) var(--space-4);
 }
+.chart__plot {
+  height: 360px;
+}
 .chart__compare {
   display: flex;
   flex-wrap: wrap;
@@ -931,10 +921,6 @@ h1:focus {
   }
   .app-shell > main.is-wide {
     padding: var(--space-4) var(--space-4) var(--space-7);
-  }
-  .app-shell > main.is-sheet {
-    width: calc(100% - 2 * var(--space-2));
-    margin-top: var(--space-2);
   }
   .app-header,
   .app-footer p,

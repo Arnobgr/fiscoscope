@@ -10,6 +10,7 @@
   --bg: var(--cream);
   --fg: var(--navy);
   --area: var(--navy);
+  --edge: var(--navy); /* the same at 3:1 on white */
 
   /* Surfaces & text on them */
   --cream-deep: #ece7db; /* recessed bands */

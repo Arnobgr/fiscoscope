@@ -21,11 +21,50 @@
   width: 100%;
   height: 100%;
 }
+/* The plate: what it holds fills it, and scrolls when it cannot */
 .lens__plate {
+  --fg: var(--navy);
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
   padding: 26px 28px;
   overflow: auto;
+}
+.lens__plate > *,
+.lens__plate .chart {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.lens__plate h2 {
+  margin-bottom: 14px;
+  font: 700 17px/1.3 var(--font-body);
+  letter-spacing: 0;
+}
+.lens__plate h2 + p:not(.sr-only) {
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+.lens__plate .chart {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.lens__plate .chart__plot {
+  position: relative;
+  flex: 1 0 260px;
+}
+.lens__plate .chart__plot > * {
+  position: absolute; /* takes the height left by the title and the choices */
+  inset: 0;
+}
+.lens__plate .recharts-xAxis-tick-labels {
+  transform: translateY(6px); /* clear of the "0 €" label */
+}
+.lens__plate .visual {
+  margin-block: auto;
 }
 .lens__loading {
   position: absolute;
@@ -135,7 +174,16 @@
     width: min(90vw, 520px);
     border-width: 6px;
   }
+  /* The plate is as tall as what it holds */
+  .lens.is-plate {
+    aspect-ratio: auto;
+  }
+  .lens.is-plate canvas {
+    height: auto;
+    aspect-ratio: 1;
+  }
   .lens__plate {
+    position: static;
     padding: 16px;
   }
   .lens__groups .is-small .lens__short {
@@ -200,9 +248,138 @@
 .lens-page__more > p {
   max-width: 60ch;
 }
-.lens-page__more > p + * {
+.lens-page__more > * + * {
   margin-top: 16px;
 }
+.lens-page__text h1.is-answer {
+  font-size: clamp(26px, 2.5vw, 37px);
+  line-height: 1.16;
+}
+.lens-page__text .skeleton-line {
+  height: 120px;
+  margin-top: 16px;
+  opacity: 0.35;
+}
+.lens-page .state {
+  padding: 20px 0 0;
+  color: inherit;
+}
+.lens-page__notice {
+  padding: 12px 16px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-lg);
+  font-size: 16px;
+}
+.lens-page__button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 99px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lens-page__button:hover {
+  text-decoration: underline;
+}
+.lens-page__more > h2 {
+  margin-top: 26px;
+  font: 700 17px/1.3 var(--font-body);
+  letter-spacing: 0;
+}
+.lens-page__more > h2 + * {
+  margin-top: 8px;
+}
+.lens-page__limits {
+  max-width: 75ch;
+  margin-top: 22px;
+}
+.lens-page__limits h2 {
+  font-size: clamp(26px, 2.4vw, 34px);
+}
+.lens-page__limits p {
+  margin-top: 10px;
+}
+
+/* ---- The reference points of an answer ---- */
+.references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+}
+.references dt {
+  font-size: 15px;
+}
+.references dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.2;
+}
+.references dd span {
+  font: 15px var(--font-body);
+}
+
+/* ---- The key figure and the switch of a KPI, on the page's colour ---- */
+.lens-page .stat-callout {
+  gap: 6px 16px;
+  margin: 20px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.lens-page .stat-callout > *,
+.lens-page__text .chart__compare-label,
+.lens-page__text .chart__toggle {
+  color: inherit;
+}
+.lens-page__text .chart__compare {
+  margin: 14px 0 0;
+}
+.lens-page__text .chart__toggle {
+  min-height: 44px;
+  font-size: 16px;
+}
+.lens-page__text .chart__compare-label {
+  line-height: 44px;
+  font-size: 16px;
+}
+.lens-page__text .chart__toggle input {
+  accent-color: var(--fg);
+}
+
+/* ---- Every value, by period ---- */
+.values {
+  max-width: 760px; /* close enough to read a row across */
+  max-height: 460px;
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+}
+.values table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.values :is(th, td) {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+.values th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.values thead th {
+  position: sticky;
+  top: 0;
+  background: var(--cream-deep);
+}
+
 /* A cream sheet on the page's colour, for charts */
 .lens-page__sheet {
   --bg: var(--cream);
@@ -220,6 +397,13 @@
 }
 .lens-page__sheet .chart {
   margin-top: 16px;
+}
+.lens-page__sheet h2 + p {
+  max-width: var(--measure);
+  margin-bottom: 16px;
+}
+.lens-page__sheet > * {
+  min-width: 0; /* a wide table scrolls inside its box */
 }
 
 /* ---- France and its yardsticks ---- */

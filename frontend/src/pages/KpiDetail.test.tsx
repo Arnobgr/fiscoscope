@@ -1,7 +1,10 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import * as api from "../data/api";
 import { KpiDetail } from "./KpiDetail";
+
+afterEach(() => vi.restoreAllMocks());
 
 function renderAt(slug: string, query = "") {
   render(
@@ -45,6 +48,35 @@ describe("KpiDetail", () => {
   it("links to its question, when it has one", async () => {
     renderAt("debt_service");
     expect(await screen.findByRole("link", { name: /^Combien coûte la dette\s\?$/ })).toHaveAttribute("href", "/questions/combien-coute-la-dette");
+  });
+  it("keeps its area on the way to its question", async () => {
+    renderAt("debt_service", "?poste=dette");
+    expect(await screen.findByRole("link", { name: /^Combien coûte la dette\s\?$/ })).toHaveAttribute("href", "/questions/combien-coute-la-dette?poste=dette");
+    expect(within(screen.getByRole("navigation", { name: "Grossissement" })).getByRole("link", { name: /100 Une question$/ }))
+      .toHaveAttribute("href", "/questions/combien-coute-la-dette?poste=dette");
+  });
+  it("lists the values by year, newest first, in the view chosen", async () => {
+    renderAt("debt_service");
+    const table = () => within(screen.getByRole("table", { name: "Toutes les valeurs" })).getAllByRole("row")[1];
+    await screen.findByRole("heading", { name: "Toutes les valeurs" });
+    expect(table()).toHaveTextContent(/^20254,20 %4,08 %$/);
+    fireEvent.click(screen.getByRole("radio", { name: /€ par habitant/ }));
+    expect(table()).toHaveTextContent(/^2025953 €$/);
+  });
+  it("draws the main chart in the lens, with its comparisons", async () => {
+    renderAt("debt_service");
+    expect((await screen.findByRole("checkbox", { name: "Allemagne" })).closest(".lens__plate")).not.toBeNull();
+  });
+  it("offers to retry when the data fails to load", async () => {
+    vi.spyOn(api, "getKpi").mockRejectedValueOnce(new Error("down"));
+    renderAt("debt_service");
+    fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByRole("heading", { name: "Toutes les valeurs" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Réessayer" })).toBeNull();
+  });
+  it("shows the 404 page for an unknown indicator", () => {
+    renderAt("inconnu");
+    expect(screen.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeInTheDocument();
   });
   it("shows no view switch on a KPI without euro amounts", async () => {
     renderAt("overhead_rate");

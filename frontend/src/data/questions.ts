@@ -1,10 +1,11 @@
 import { yearsFr } from "./adapters";
 import { fmtAxis, fmtEurHab, fmtNumber, fmtPercent, fmtValue } from "./format";
 import { billions, compare, per100, risingSince } from "./sentences";
-import type { StreamId } from "./streams";
+import type { Stream, StreamId } from "./streams";
 import type {
   Column, ForecastErrorsKpi, KpiView, ProcurementKpi, TaxExpenditureKpi, Unit, ViewPoint, ViewSeries, Visual, VisualLine,
 } from "./types";
+import { yardstick } from "./verdict";
 import type { ViewId } from "./where";
 
 type Reference = "latest" | "tenYearsAgo" | "seriesStart" | "average" | "perCapita" | "debtPerCapita";
@@ -22,6 +23,7 @@ export interface Question {
   figure?: (v: number) => string; // the same for its reference points, when they are rounded differently
   of: string;              // what these figures are a share of
   references: Reference[]; // shown only when the data has them
+  yardstick?: ((view: KpiView) => string) | null; // overrides the general rule (data/verdict.ts); null: no fair yardstick, no verdict
   limits: string;
   source: string;          // in plain words; the exact series are on the KPI page
 }
@@ -357,6 +359,7 @@ const ENTRIES: (Question | Pending)[] = [
     figure: (v) => fmtAxis(v, "percent"),
     of: "du PIB, pour l’État",
     references: ["latest", "tenYearsAgo"],
+    yardstick: null,
     limits: "L’État finance une partie des deux autres\u00a0: son déficit reflète donc aussi leurs dépenses.",
     source: "Source\u00a0: Eurostat.",
   },
@@ -389,6 +392,7 @@ const ENTRIES: (Question | Pending)[] = [
     unit: "pp",
     of: "de PIB",
     references: [],
+    yardstick: () => "Repère\u00a0: la prévision du gouvernement lui-même.",
     limits: "Certaines prévisions datent d’avril, d’autres d’octobre\u00a0: elles ne sont pas aussi difficiles à faire. Les crises pèsent lourd dans ces écarts.",
     source: "Sources\u00a0: Eurostat et INSEE.",
   },
@@ -433,7 +437,7 @@ const ENTRIES: (Question | Pending)[] = [
       const { year, value } = read(view);
       const peers = (view.peers ?? []).flatMap((s) => { const p = at(s.points, year); return p ? [{ label: s.label, y: p.y }] : []; }).sort((a, b) => a.y - b.y);
       return {
-        kind: "grid", total: 100, perRow: 20, groups: [{ count: Math.round(value), tone: "on" }],
+        kind: "grid", total: 100, perRow: 10, groups: [{ count: Math.round(value), tone: "on" }],
         alt: `${fmtNumber(value)} points sur 100 sont en bleu.`,
         note: peers.length > 1 ? `Parmi les pays comparés, de ${fmtNumber(peers[0].y)} (${peers[0].label}) à ${fmtNumber(peers.at(-1)!.y)} (${peers.at(-1)!.label}).` : undefined,
       };
@@ -523,7 +527,7 @@ const ENTRIES: (Question | Pending)[] = [
       }));
       const sum = groups.reduce((total, g) => total + g.count, 0);
       return {
-        kind: "grid", perRow: 20, square: true, groups,
+        kind: "grid", perRow: 10, square: true, groups,
         alt: `Sur 100 objectifs\u00a0: ${groups.map((g) => `${g.label.toLowerCase()} ${g.count}`).join(", ")}.`,
         note: sum === 100 ? undefined : `Parts arrondies\u00a0: leur total est de ${sum}.`,
       };
@@ -533,6 +537,7 @@ const ENTRIES: (Question | Pending)[] = [
     figure: fmtNumber,
     of: "objectifs atteints sur 100",
     references: ["tenYearsAgo", "seriesStart"],
+    yardstick: () => "Repère\u00a0: les objectifs que l’État s’est fixés.",
     limits: "L’administration fixe elle-même ses objectifs, et leur liste change chaque année.",
     source: "Source\u00a0: ministère de l’Économie et des Finances.",
   },
@@ -599,6 +604,7 @@ const ENTRIES: (Question | Pending)[] = [
     unit: "eur",
     of: "",
     references: [],
+    yardstick: null,
     limits: "C’est le budget de l’État seul, en cours d’année, et non le déficit public annuel. Les sommes reversées aux collectivités locales et à l’Union européenne ne sont pas comprises.",
     source: "Source\u00a0: ministère de l’Économie et des Finances.",
   },
@@ -615,6 +621,21 @@ export const questionsOf = (view: ViewId) => having(view, (q) => q.views);
 export const questionsAbout = (id: StreamId) => having(id, (q) => q.streams);
 export const questionForKpi = (kpiId?: string) => QUESTIONS.find((q) => q.kpiId === kpiId);
 export const questionBySlug = (slug?: string) => QUESTIONS.find((q) => q.slug === slug);
+
+// Up to two questions to look at next: about the same area, then from the same view, starting after
+// this one and back to the first, so that every question is linked.
+export function nextQuestions(q: Question, area?: Stream): Question[] {
+  const after = (list: Question[]) => { const i = list.indexOf(q) + 1; return [...list.slice(i), ...list.slice(0, i)]; };
+  const found = new Set([...(area ? after(questionsAbout(area.id)) : []), ...after(questionsOf(q.views[0]))]);
+  found.delete(q);
+  return [...found].slice(0, 2);
+}
+
+// The figure against its yardstick, written as the answer is.
+export function verdictOf(q: Question, view: KpiView): string | undefined {
+  if (q.yardstick !== undefined) return q.yardstick?.(view);
+  return yardstick(view, q.figure ?? ((v) => fmtValue(v, q.unit)));
+}
 
 export interface ReferencePoint { label: string; value: string; of?: string }
 export function referencesOf(question: Question, view: KpiView): ReferencePoint[] {

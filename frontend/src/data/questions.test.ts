@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { QUESTIONS, questionForKpi, questionsAbout, questionsOf, referencesOf } from "./questions";
+import { QUESTIONS, nextQuestions, questionForKpi, questionsAbout, questionsOf, referencesOf, verdictOf } from "./questions";
 import { REGISTRY, buildView } from "./registry";
 import { STREAMS } from "./streams";
 import type { Visual } from "./types";
@@ -50,6 +50,10 @@ const viewOf = (kpiId: string, change: (raw: any) => void = () => {}) => { // es
 const say = (kpiId: string, change?: Parameters<typeof viewOf>[1]) => {
   const { lead, rest } = questionForKpi(kpiId)!.answer(viewOf(kpiId, change));
   return plain([lead, rest].filter(Boolean).join(" "));
+};
+const verdict = (kpiId: string) => {
+  const sentence = verdictOf(questionForKpi(kpiId)!, viewOf(kpiId));
+  return sentence && plain(sentence);
 };
 const visual = (kpiId: string, change?: Parameters<typeof viewOf>[1]) => questionForKpi(kpiId)!.visual(viewOf(kpiId, change));
 const of = <K extends Visual["kind"]>(v: Visual, kind: K) => {
@@ -104,6 +108,45 @@ describe("answers", () => {
     expect(say("productive_spend", (r) => { r.peers.EU27_AVG.pop(); })).toMatch(/La moyenne européenne est de [\d,]+ € \(en 2023\)\.$/);
     for (const kpi of ["tax_burden", "productive_spend", "pension_investment", "admin_overhead"])
       expect(say(kpi, (r) => { r.peers = {}; })).not.toMatch(/moyenne|undefined|NaN/);
+  });
+});
+
+describe("verdicts", () => {
+  it("compare with the general yardstick, written as the answer is", () => {
+    expect(verdict("debt_service")).toBe("Comparable à la moyenne de l’UE à 27 : 4,20 € contre 4,08 € en 2025.");
+    expect(verdict("wage_ratio")).toBe("Moins qu’en 2015 : 50 € contre 54 €.");
+  });
+  it("name the State's own targets and forecasts", () => {
+    expect(verdict("performance")).toBe("Repère : les objectifs que l’État s’est fixés.");
+    expect(verdict("forecast_errors")).toBe("Repère : la prévision du gouvernement lui-même.");
+  });
+  it("are missing where there is no fair yardstick", () => {
+    expect(verdict("monthly_execution")).toBeUndefined();
+    expect(verdict("deficit_subsector")).toBeUndefined();
+  });
+  it("never judge", () => {
+    for (const { kpiId } of QUESTIONS)
+      expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}`).not.toMatch(/\b(bon|mauvais|trop|seulement|dérapage)\b|!|undefined|NaN/i);
+  });
+});
+
+describe("next questions", () => {
+  const next = (kpiId: string, area?: string) =>
+    nextQuestions(questionForKpi(kpiId)!, STREAMS.find((s) => s.id === area)).map((q) => q.kpiId);
+  it("are about the same area first, then from the same view", () => {
+    expect(next("debt_service", "dette")).toEqual(["sustainability", "pensions"]);
+    expect(next("friction_ratio", "administration")).toEqual(["admin_overhead", "debt_service"]);
+  });
+  it("follow the order of the view, back to its start, so that each one is linked", () => {
+    expect(next("tax_burden")).toEqual(["tax_expenditure", "sustainability"]);
+    expect(next("forecast_errors")).toEqual(["tax_burden", "tax_expenditure"]);
+    expect(new Set(QUESTIONS.flatMap((q) => next(q.kpiId))).size).toBe(QUESTIONS.length);
+  });
+  it("never repeat a question, nor the one on the page", () => {
+    for (const q of QUESTIONS) for (const area of [undefined, ...STREAMS.map((s) => s.id)]) {
+      const found = next(q.kpiId, area);
+      expect(new Set([q.kpiId, ...found]).size, `${q.kpiId} ${area}`).toBe(3);
+    }
   });
 });
 

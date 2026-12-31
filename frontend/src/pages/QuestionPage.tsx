@@ -1,8 +1,11 @@
-import { Link, useParams } from "react-router-dom";
-import { QUESTIONS, questionBySlug, referencesOf, type Question } from "../data/questions";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { nextQuestions, questionBySlug, referencesOf, verdictOf, type Question } from "../data/questions";
 import { fmtValue } from "../data/format";
+import type { Stream } from "../data/streams";
 import { useKpiView } from "../data/useData";
 import type { KpiView } from "../data/types";
+import { scaleLinks, where, withArea } from "../data/where";
+import { LensPage } from "../components/lens/LensPage";
 import { TimeSeriesChart } from "../components/TimeSeriesChart";
 import { QuestionTitle } from "../components/questions/QuestionTitle";
 import { VisualFigure } from "../components/questions/VisualFigure";
@@ -18,73 +21,74 @@ export function QuestionPage() {
 
 function Page({ question }: { question: Question }) {
   usePageTitle(question.question);
+  const { pathname, search } = useLocation();
+  const { area } = where(pathname, search);
   const { view, error, retry } = useKpiView(question.kpiId);
-  const sameView = QUESTIONS.filter((q) => q.views[0] === question.views[0]);
-  const at = sameView.indexOf(question);
-  const [previous, next] = [sameView[at - 1], sameView[at + 1]];
+  const title = <QuestionTitle text={question.question} />;
+  const answer = view && question.answer(view);
+  const verdict = view && verdictOf(question, view);
   return (
-    <article className="question">
-      <Link className="question__back" to="/questions">← Toutes les questions</Link>
-      <h1><QuestionTitle text={question.question} /></h1>
-      {view ? <Answer question={question} view={view} /> : error ? (
+    <LensPage scene={null} loading={!view && !error}
+      scale={scaleLinks({ level: 3, view: area ? undefined : question.views[0], area, question })}
+      plate={view && (
+        <figure aria-labelledby="question-chart">
+          <h2 id="question-chart">{question.chartTitle}</h2>
+          {question.page === "line" ? <LineChart question={question} view={view} />
+            : <VisualFigure visual={(question.page ?? question.visual)(view)} />}
+        </figure>
+      )}
+      below={
+        <>
+          <div className="lens-page__more">
+            {view && <References question={question} view={view} area={area} />}
+            <h2>À regarder ensuite</h2>
+            <ul className="next-list">
+              {nextQuestions(question, area).map((q) => (
+                <li key={q.slug}>
+                  <Link to={withArea(`/questions/${q.slug}`, area && q.streams.includes(area.id) ? area : undefined)}>{q.question}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <section className="lens-page__limits">
+            <h2>Ce que ce chiffre ne dit pas</h2>
+            <p>{question.limits}</p>
+            <p>{question.source}</p>
+          </section>
+        </>
+      }>
+      <h1 className="is-answer">
+        {error ? title : <><small>{title}</small>{answer && ` ${[answer.lead, answer.rest].filter(Boolean).join(" ")}`}</>}
+      </h1>
+      {verdict && <p className="lens-page__lead"><strong>{verdict}</strong></p>}
+      {error ? (
         <div className="state state--error">
           <p>Les données de cette question n’ont pas pu être chargées.</p>
           <button type="button" className="link-button" onClick={retry}>Réessayer</button>
         </div>
-      ) : (
-        <div className="question-skeleton">
-          <p className="sr-only">Chargement…</p>
-          <div className="skeleton-line" /><div className="skeleton-line" />
-        </div>
-      )}
-      {(previous || next) && (
-        <nav className="question__nav" aria-label="Questions du même thème">
-          {previous && <Link to={`/questions/${previous.slug}`}><span>Question précédente</span> {previous.question}</Link>}
-          {next && <Link className="question__next" to={`/questions/${next.slug}`}><span>Question suivante</span> {next.question}</Link>}
-        </nav>
-      )}
-    </article>
+      ) : !view && <div className="skeleton-line" aria-hidden="true" />}
+    </LensPage>
   );
 }
 
-function Answer({ question, view }: { question: Question; view: KpiView }) {
-  const { lead, rest } = question.answer(view);
+function References({ question, view, area }: { question: Question; view: KpiView; area?: Stream }) {
   const references = referencesOf(question, view);
   return (
     <>
-      <p className="question__answer">{lead} {rest}</p>
-      <figure aria-labelledby="question-chart">
-        <h2 id="question-chart">{question.chartTitle}</h2>
-        {question.page === "line" ? <LineChart question={question} view={view} />
-          : <VisualFigure visual={(question.page ?? question.visual)(view)} />}
-      </figure>
-      {view.notice && <p className="question__notice">{view.notice}</p>}
+      {view.notice && <p className="lens-page__notice">{view.notice}</p>}
       {references.length > 0 && (
-        <section>
-          <h2>Pour situer ce chiffre</h2>
-          <dl className="question__references">
-            {references.map(({ label, value, of }) => (
-              <div key={label}><dt>{label}</dt><dd>{value}{of && <span> {of}</span>}</dd></div>
-            ))}
-          </dl>
-        </section>
+        <dl className="references">
+          {references.map(({ label, value, of }) => (
+            <div key={label}><dt>{label}</dt><dd>{value}{of && <span> {of}</span>}</dd></div>
+          ))}
+        </dl>
       )}
-      <div className="question__checks">
-        <section>
-          <h2>Ce que ce chiffre ne dit pas</h2>
-          <p>{question.limits}</p>
-        </section>
-        <section>
-          <h2>Vérifier par soi-même</h2>
-          <p>{question.source}</p>
-          <Link className="question__button" to={`/kpi/${question.kpiId}`}>Données et méthode</Link>
-        </section>
-      </div>
+      <Link className="lens-page__button" to={withArea(`/kpi/${question.kpiId}`, area)}>Voir les données et la méthode</Link>
     </>
   );
 }
 
-// The full chart of the KPI page, preceded by its key figures in words.
+// The curve of the KPI page with its average alone, preceded by its key figures in words.
 function LineChart({ question, view }: { question: Question; view: KpiView }) {
   const inWords = [...view.series, ...(view.comparison ? [view.comparison] : [])].map(({ label, points }) => {
     const known = points.filter((p) => p.y != null);
@@ -95,7 +99,7 @@ function LineChart({ question, view }: { question: Question; view: KpiView }) {
   return (
     <>
       <p className="sr-only">{inWords}</p>
-      <TimeSeriesChart view={{ ...view, unit: question.unit }} initial={view.comparison && [view.comparison.id]} />
+      <TimeSeriesChart view={{ ...view, unit: question.unit, peers: undefined }} compare={false} fill="var(--area)" />
     </>
   );
 }

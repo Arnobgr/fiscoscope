@@ -58,34 +58,36 @@ export function TimeSeriesChart({ view, initial, fill, compare = true }: {
           ))}
         </fieldset>
       )}
-      <ResponsiveContainer width="100%" height={360}>
-        <Chart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E7E2D6" />
-          <XAxis dataKey="x" />
-          <YAxis width={76} tickFormatter={(v: number) => fmtAxis(v, view.unit)} />
-          <Tooltip formatter={(v, _name, item) => {
-            const note = item.payload?.[`${String(item.dataKey)}__note`];
-            return note ? `${fmtValue(Number(v), view.unit)} (${note})` : fmtValue(Number(v), view.unit);
-          }} />
-          {view.breaks?.map((b) => (
-            <ReferenceLine key={b.x} x={b.x} stroke="#8A8576" strokeDasharray="4 4"
-              label={{ value: b.label, position: "insideTopRight", fill: "#4A4740", fontSize: 14 }} />
-          ))}
-          <Legend />
-          {fill && <Area type="monotone" dataKey={view.series[0].id} fill={fill} fillOpacity={0.35} stroke="none"
-            legendType="none" tooltipType="none" activeDot={false} isAnimationActive={false} />}
-          {active.map((s) => {
-            // A series with gaps (null values) keeps them visible and shows its
-            // points, so a year standing alone after a gap is not lost.
-            const gaps = s.points.some((p) => p.y == null);
-            return <Line key={s.id} type="monotone" dataKey={s.id} name={s.label}
-              stroke={SERIES_COLORS[s.id] ?? COLORS[s.role]}
-              strokeWidth={s.role === "france" ? 2.5 : s.role === "peer" ? 1.25 : 1.75}
-              strokeDasharray={s.role === "oecd" ? "6 4" : undefined}
-              dot={gaps ? { r: 3 } : false} isAnimationActive={false} connectNulls={!gaps} />;
-          })}
-        </Chart>
-      </ResponsiveContainer>
+      <div className="chart__plot">
+        <ResponsiveContainer width="100%" height="100%">
+          <Chart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#E7E2D6" />
+            <XAxis dataKey="x" />
+            <YAxis width={76} tickFormatter={(v: number) => fmtAxis(v, view.unit)} />
+            <Tooltip formatter={(v, _name, item) => {
+              const note = item.payload?.[`${String(item.dataKey)}__note`];
+              return note ? `${fmtValue(Number(v), view.unit)} (${note})` : fmtValue(Number(v), view.unit);
+            }} />
+            {view.breaks?.map((b) => (
+              <ReferenceLine key={b.x} x={b.x} stroke="#8A8576" strokeDasharray="4 4"
+                label={{ value: b.label, position: "insideTopRight", fill: "#4A4740", fontSize: 14 }} />
+            ))}
+            <Legend />
+            {fill && <Area type="monotone" dataKey={view.series[0].id} fill={fill} fillOpacity={0.35} stroke="none"
+              legendType="none" tooltipType="none" activeDot={false} isAnimationActive={false} />}
+            {active.map((s) => {
+              // A series with gaps (null values) keeps them visible and shows its
+              // points, so a year standing alone after a gap is not lost.
+              const gaps = s.points.some((p) => p.y == null);
+              return <Line key={s.id} type="monotone" dataKey={s.id} name={s.label}
+                stroke={SERIES_COLORS[s.id] ?? COLORS[s.role]}
+                strokeWidth={s.role === "france" ? 2.5 : s.role === "peer" ? 1.25 : 1.75}
+                strokeDasharray={s.role === "oecd" ? "6 4" : undefined}
+                dot={gaps ? { r: 3 } : false} isAnimationActive={false} connectNulls={!gaps} />;
+            })}
+          </Chart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

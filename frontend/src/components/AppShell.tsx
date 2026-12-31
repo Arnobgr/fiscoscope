@@ -6,7 +6,7 @@ import { AreaBar } from "./AreaBar";
 import { Flood } from "./Flood";
 
 function colorsOf({ tone, area }: Where) {
-  if (area) return { "--bg": area.color, "--fg": area.ink, "--area": area.color };
+  if (area) return { "--bg": area.color, "--fg": area.ink, "--area": area.color, "--edge": area.edge };
   return tone === "navy" ? { "--bg": "var(--navy)", "--fg": "#ffffff", "--area": "var(--navy)" }
     : { "--bg": "var(--cream)", "--fg": "var(--navy)", "--area": "var(--navy)" };
 }
@@ -15,8 +15,6 @@ export function AppShell({ lastUpdated, children }: { lastUpdated?: string; chil
   const { pathname, search } = useLocation();
   const here = where(pathname, search);
   const colors = colorsOf(here);
-  // is-sheet: question and KPI pages keep their old design, on cream, until they move into the lens
-  const layout = !here.level ? undefined : here.level > 2 ? "is-sheet" : "is-wide";
   return (
     <div className={here.area ? "app-shell has-bar" : "app-shell"} style={colors as CSSProperties}>
       <Flood color={colors["--bg"]} />
@@ -29,7 +27,7 @@ export function AppShell({ lastUpdated, children }: { lastUpdated?: string; chil
           <NavLink to="/finances-locales">Près de chez vous</NavLink>
         </nav>
       </header>
-      <main className={layout}>{children}</main>
+      <main className={here.level ? "is-wide" : undefined}>{children}</main>
       <footer className="app-footer">
         <p>
           Sources&nbsp;: INSEE, Eurostat, OCDE (Government at a Glance), GTED (CC-BY-4.0), OFGL, DECP consolidées (data.gouv.fr). Données publiques.{" "}

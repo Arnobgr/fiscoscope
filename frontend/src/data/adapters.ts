@@ -336,7 +336,7 @@ export function adaptTaxExpenditure(raw: TaxExpenditureKpi, b: AdaptBase): KpiVi
 }
 
 // "2026-09" → "septembre 2026"
-function monthFr(ym: string): string {
+export function monthFr(ym: string): string {
   const [y, m] = ym.split("-").map(Number);
   return new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(new Date(y, m - 1));
 }

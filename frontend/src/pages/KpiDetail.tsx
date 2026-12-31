@@ -1,22 +1,31 @@
-import { useParams, useSearchParams, Link } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useKpiView } from "../data/useData";
-import { bySlug } from "../data/registry";
+import { bySlug, type Entry } from "../data/registry";
 import { questionForKpi } from "../data/questions";
+import { scaleLinks, where, withArea } from "../data/where";
+import { LensPage } from "../components/lens/LensPage";
 import { TimeSeriesChart } from "../components/TimeSeriesChart";
 import { StatCallout } from "../components/StatCallout";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
+import { ValuesTable } from "../components/ValuesTable";
 import type { KpiView, SecondaryBlock, TableBlock } from "../data/types";
 import { usePageTitle } from "../components/usePageTitle";
+import { NotFound } from "./NotFound";
 
 // ?vue=habitant switches to the "€ par habitant" view (roadmap 2.1), so the view can be linked.
 const PER_CAPITA_PARAM = "habitant";
 
+// The area under the curve is filled when there is only one.
+function Chart({ view }: { view: KpiView | SecondaryBlock }) {
+  return <TimeSeriesChart view={view} fill={view.series.length === 1 ? "var(--area)" : undefined} />;
+}
+
 function Block({ block }: { block: SecondaryBlock }) {
   return (
-    <section className="kpi-detail__secondary">
+    <section>
       <h2>{block.title}</h2>
-      {block.note && <p className="kpi-detail__note">{block.note}</p>}
-      <TimeSeriesChart view={block} />
+      {block.note && <p>{block.note}</p>}
+      <Chart view={block} />
     </section>
   );
 }
@@ -24,9 +33,9 @@ function Block({ block }: { block: SecondaryBlock }) {
 function Table({ table, index }: { table: TableBlock; index: number }) {
   const id = `kpi-table-${index}`;
   return (
-    <section className="kpi-detail__secondary">
+    <section>
       <h2 id={id}>{table.title}</h2>
-      {table.note && <p className="kpi-detail__note">{table.note}</p>}
+      {table.note && <p>{table.note}</p>}
       <div className="perf-table__scroll">
         <table className="perf-table" aria-labelledby={id}>
           <thead>
@@ -50,50 +59,64 @@ function Table({ table, index }: { table: TableBlock; index: number }) {
 
 export function KpiDetail() {
   const { slug = "" } = useParams();
-  const title = bySlug(slug)?.title;
-  usePageTitle(title);
-  const { view, error } = useKpiView(slug);
-  return (
-    <article className="kpi-detail">
-      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
-      {title && <h1>{title}</h1>}
-      {view ? <Detail view={view} />
-        : <p className="state">{error ? "Cet indicateur n’a pas pu être chargé." : "Chargement…"}</p>}
-    </article>
-  );
+  const entry = bySlug(slug);
+  return entry ? <Page key={slug} entry={entry} /> : <NotFound />;
 }
 
-function Detail({ view }: { view: KpiView }) {
-  const question = questionForKpi(view.slug);
+function Page({ entry: { slug, title } }: { entry: Entry }) {
+  usePageTitle(title);
+  const { pathname, search } = useLocation();
+  const { area } = where(pathname, search);
   const [params, setParams] = useSearchParams();
-  const perCapita = params.get("vue") === PER_CAPITA_PARAM ? view.perCapita : undefined;
-  const blocks = perCapita ? perCapita.blocks
-    : [view.secondary, ...(view.panels ?? [])].filter((block): block is SecondaryBlock => !!block);
+  const { view, error, retry } = useKpiView(slug);
+  const question = questionForKpi(slug);
+  const perCapita = params.get("vue") === PER_CAPITA_PARAM ? view?.perCapita : undefined;
+  const blocks = perCapita ? perCapita.blocks.slice(1) // the first one is in the lens
+    : [view?.secondary, ...(view?.panels ?? [])].filter((block): block is SecondaryBlock => !!block);
   return (
-    <>
-      <p className="kpi-detail__explainer">{view.explainer}</p>
-      {question && <p className="kpi-detail__note">La question&nbsp;: <Link to={`/questions/${question.slug}`}>{question.question}</Link></p>}
-      {view.perCapita && (
-        <fieldset className="chart__compare kpi-detail__view">
-          <legend className="chart__compare-label">Afficher</legend>
-          {[[view.perCapita.ratioLabel, ""], [view.perCapita.label, PER_CAPITA_PARAM]].map(([label, value]) => (
-            <label key={value} className="chart__toggle">
-              <input type="radio" name="vue" checked={(perCapita ? PER_CAPITA_PARAM : "") === value}
-                onChange={() => setParams((p) => { if (value) p.set("vue", value); else p.delete("vue"); return p; }, { replace: true })} />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-      )}
-      <StatCallout view={perCapita ? { ...view, latest: perCapita.latest, context: undefined } : view} />
-      {view.notice && <p className="kpi-detail__note">{view.notice}</p>}
-      {!perCapita && <TimeSeriesChart view={view} />}
-      {view.drilldown && (
-        <p className="kpi-detail__drilldown"><Link to={view.drilldown.to}>{view.drilldown.label} →</Link></p>
-      )}
-      {blocks.map((block) => <Block key={block.title} block={block} />)}
-      {!perCapita && view.tables?.map((table, i) => <Table key={table.title} table={table} index={i} />)}
-      <MethodologyDisclosure source={view.source} methodology={view.methodology} />
-    </>
+    <LensPage scene={null} loading={!view && !error}
+      scale={scaleLinks({ level: 4, view: area ? undefined : question?.views[0], area, question })}
+      plate={view && (perCapita ? <Block block={perCapita.blocks[0]} /> : <Chart view={view} />)}
+      below={view && (
+        <>
+          <div className="lens-page__more">
+            <p>{view.explainer}</p>
+            {view.notice && <p className="lens-page__notice">{view.notice}</p>}
+            {question && <p>La question&nbsp;: <Link to={withArea(`/questions/${question.slug}`, area)}>{question.question}</Link></p>}
+            {view.drilldown && <p><Link to={view.drilldown.to}>{view.drilldown.label} →</Link></p>}
+          </div>
+          <div className="lens-page__sheet">
+            {blocks.map((block) => <Block key={block.title} block={block} />)}
+            {!perCapita && view.tables?.map((table, i) => <Table key={table.title} table={table} index={i} />)}
+            <ValuesTable view={perCapita ? perCapita.blocks[0] : view} />
+            <MethodologyDisclosure source={view.source} methodology={view.methodology} />
+          </div>
+        </>
+      )}>
+      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
+      <h1>{title}</h1>
+      {view ? (
+        <>
+          <StatCallout view={perCapita ? { ...view, latest: perCapita.latest, context: undefined } : view} />
+          {view.perCapita && (
+            <fieldset className="chart__compare">
+              <legend className="chart__compare-label">Afficher</legend>
+              {[[view.perCapita.ratioLabel, ""], [view.perCapita.label, PER_CAPITA_PARAM]].map(([label, value]) => (
+                <label key={value} className="chart__toggle">
+                  <input type="radio" name="vue" checked={(perCapita ? PER_CAPITA_PARAM : "") === value}
+                    onChange={() => setParams((p) => { if (value) p.set("vue", value); else p.delete("vue"); return p; }, { replace: true })} />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </>
+      ) : error ? (
+        <div className="state state--error">
+          <p>Cet indicateur n’a pas pu être chargé.</p>
+          <button type="button" className="link-button" onClick={retry}>Réessayer</button>
+        </div>
+      ) : <div className="skeleton-line" aria-hidden="true" />}
+    </LensPage>
   );
 }
