@@ -8,7 +8,7 @@ export function Scale({ links }: { links: ReturnType<typeof scaleLinks> }) {
   return (
     <nav className="scale" aria-label="Grossissement">
       {links.map(({ level, label, to }) => {
-        const text = <><b>×{10 ** (level - 1)}</b> {label}</>;
+        const text = <><b><span>×</span>{10 ** (level - 1)}</b> {label}</>;
         return to
           ? <Link key={level} to={to} aria-current={level === current ? "step" : undefined}>{text}</Link>
           : <span key={level}>{text}</span>;

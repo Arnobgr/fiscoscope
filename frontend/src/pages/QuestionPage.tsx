@@ -19,9 +19,9 @@ export function QuestionPage() {
 function Page({ question }: { question: Question }) {
   usePageTitle(question.question);
   const { view, error, retry } = useKpiView(question.kpiId);
-  const theme = QUESTIONS.filter((q) => q.theme === question.theme);
-  const at = theme.indexOf(question);
-  const [previous, next] = [theme[at - 1], theme[at + 1]];
+  const sameView = QUESTIONS.filter((q) => q.views[0] === question.views[0]);
+  const at = sameView.indexOf(question);
+  const [previous, next] = [sameView[at - 1], sameView[at + 1]];
   return (
     <article className="question">
       <Link className="question__back" to="/questions">← Toutes les questions</Link>

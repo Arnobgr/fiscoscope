@@ -1,7 +1,7 @@
 import { pack, placeDot, type Circle } from "./pack";
 
 // The 1 000 dots. Their positions live here, outside React, so they carry on when the page changes.
-export interface Group { id: string; label: string; amount: string; count: number; color: string; edge?: string; to?: string }
+export interface Group { id: string; label: string; short?: string; amount: string; count: number; color: string; edge?: string; to?: string }
 export interface Scene { key: string; offset: number; groups: Group[] } // the groups take dots offset, offset + 1, …; no group: waiting, in grey
 export interface Dot { x: number; y: number; r: number; color: string; edge: string; visible: boolean }
 

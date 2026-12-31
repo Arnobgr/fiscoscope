@@ -81,7 +81,7 @@ export function Lens({ scene, loading, children }: { scene: Scene | null; loadin
               const text = (
                 <>
                   <span className="sr-only">{g.label}, {g.amount}</span>
-                  <span className="lens__label" aria-hidden="true"><b>{g.amount}</b> <span>{g.label}</span></span>
+                  <span className="lens__label" aria-hidden="true"><b>{g.amount}</b> <span className="lens__full">{g.label}</span><span className="lens__short">{g.short ?? g.label}</span></span>
                 </>
               );
               return (

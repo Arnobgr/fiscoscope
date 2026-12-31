@@ -3,6 +3,7 @@
   position: relative;
   width: max(280px, min(48vw, 100vh - 190px));
   aspect-ratio: 1;
+  container: lens / inline-size;
   overflow: hidden;
   background: #fff;
   color: var(--navy);
@@ -72,7 +73,12 @@
   font-weight: 400;
   white-space: nowrap;
 }
-.lens__groups .is-small .lens__label > span {
+.lens__short,
+.lens__groups .is-small .lens__full {
+  display: none;
+}
+.lens__groups .is-small .lens__short {
+  display: block;
   position: absolute;
   top: calc(100% - 9px);
   left: 50%;
@@ -83,7 +89,7 @@
   white-space: nowrap;
 }
 .lens__groups a:hover .lens__label,
-.lens__groups .is-small a:hover .lens__label > span {
+.lens__groups .is-small a:hover .lens__short {
   background: var(--navy);
   color: #fff;
 }
@@ -108,7 +114,23 @@
   }
 }
 
-@media (max-width: 960px) {
+/* A small lens has small labels, whatever the window */
+@container lens (max-width: 540px) {
+  .lens__label {
+    padding: 1px 4px;
+  }
+  .lens__label b {
+    font-size: 16px;
+  }
+  .lens__full {
+    display: none;
+  }
+  .lens__short {
+    display: block;
+  }
+}
+
+@media (max-width: 1200px) {
   .lens {
     width: min(90vw, 520px);
     border-width: 6px;
@@ -116,13 +138,7 @@
   .lens__plate {
     padding: 16px;
   }
-  .lens__label {
-    padding: 1px 4px;
-  }
-  .lens__label b {
-    font-size: 16px;
-  }
-  .lens__groups .is-small .lens__label > span {
+  .lens__groups .is-small .lens__short {
     display: none; /* listed under the lens */
   }
 }
@@ -147,7 +163,131 @@
   min-width: 0;
 }
 .lens-page__below {
+  display: contents;
+}
+.lens-page__below > * {
   grid-column: 1 / -1;
+}
+/* Questions go under the text; on narrow screens, after the lens */
+@media (min-width: 1201px) {
+  .lens-page:has(> .lens-page__below > .next-list) {
+    row-gap: 22px;
+  }
+  .lens-page:has(> .lens-page__below > .next-list) .lens-page__text {
+    align-self: end;
+  }
+  .lens-page:has(> .lens-page__below > .next-list) .lens-page__lens {
+    grid-area: 1 / 2 / span 2;
+  }
+  .lens-page__below > .next-list {
+    grid-column: 1;
+    align-self: start;
+  }
+}
+.lens-page__lead {
+  max-width: 46ch;
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* ---- The four views ---- */
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+.views > span {
+  width: 100%;
+  font-weight: 600;
+}
+.views button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: none;
+  color: inherit;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.views button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.views button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ---- Where to go next ---- */
+.next-list {
+  list-style: none;
+  max-width: 560px;
+  padding: 0;
+}
+.next-list li {
+  border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.next-list li:last-child {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.next-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 8px 2px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.next-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.next-list a::after {
+  content: "→" / "";
+  flex: none;
+}
+
+/* ---- The areas by name, on phones ---- */
+.areas {
+  display: none;
+}
+.areas h2 {
+  margin-bottom: 10px;
+  font-size: 26px;
+}
+.areas ul {
+  list-style: none;
+  padding: 0;
+}
+.areas li {
+  border-top: 1px solid var(--rule-strong);
+}
+.areas a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  text-decoration: none;
+}
+.areas i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.areas b {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 /* ---- The magnification scale ---- */
@@ -172,8 +312,11 @@
   font-size: 21px;
   font-weight: 400;
 }
+.scale b span {
+  font-family: var(--font-body); /* Gloock's × is tiny */
+}
 .scale > span {
-  opacity: 0.72; /* out of reach from here, still 4.5:1 */
+  opacity: 0.72; /* inactive: out of reach from here */
 }
 .scale a:hover {
   text-decoration: underline;
@@ -226,13 +369,16 @@
   outline-offset: -5px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1200px) {
   .lens-page {
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
   }
   .lens-page__lens {
     flex-direction: column;
+  }
+  .areas {
+    display: block;
   }
   .scale {
     flex-direction: row;

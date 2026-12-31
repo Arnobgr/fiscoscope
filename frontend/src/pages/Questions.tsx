@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { FEATURED, QUESTIONS, THEMES, type Question } from "../data/questions";
+import { FEATURED, QUESTIONS, type Question } from "../data/questions";
 import { useKpiView } from "../data/useData";
+import { VIEWS } from "../data/views";
 import { QuestionTitle } from "../components/questions/QuestionTitle";
 import { VisualFigure } from "../components/questions/VisualFigure";
 import { usePageTitle } from "../components/usePageTitle";
@@ -13,11 +14,11 @@ export function Questions() {
       <h1>Vos questions sur l’argent public</h1>
       <p className="questions__intro">Une réponse en une phrase, une image, et les données pour vérifier.</p>
       <Entry question={QUESTIONS.find((q) => q.kpiId === FEATURED)!} featured />
-      {THEMES.map((theme) => (
-        <section key={theme.id}>
-          <h2>{theme.label}</h2>
+      {VIEWS.map((view) => (
+        <section key={view.id}>
+          <h2>{view.label}</h2>
           <div className="questions__grid">
-            {QUESTIONS.filter((q) => q.theme === theme.id && q.kpiId !== FEATURED).map((q) => <Entry key={q.slug} question={q} />)}
+            {QUESTIONS.filter((q) => q.views[0] === view.id &&q.kpiId !== FEATURED).map((q) => <Entry key={q.slug} question={q} />)}
           </div>
         </section>
       ))}

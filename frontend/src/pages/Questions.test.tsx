@@ -12,15 +12,14 @@ const questionLinks = () => screen.getAllByRole("link").filter((a) => a.getAttri
 afterEach(() => vi.restoreAllMocks());
 
 describe("Questions", () => {
-  it("lists the 18 questions once each, under five themes, with the debt first", async () => {
+  it("lists the 18 questions once each, under the four views, with the debt first", async () => {
     open();
     expect(screen.getByRole("heading", { level: 1, name: "Vos questions sur l’argent public" })).toBeInTheDocument();
     expect(await screen.findAllByRole("img")).not.toHaveLength(0);
     expect(questionLinks().map((a) => a.getAttribute("href")).sort()).toEqual(QUESTIONS.map((q) => `/questions/${q.slug}`).sort());
     expect(questionLinks()[0]).toHaveAttribute("href", "/questions/combien-coute-la-dette");
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/\s/g, " "))).toEqual([
-      "Combien coûte la dette ?", "D’où vient l’argent ?", "À quoi sert-il ?", "Qui travaille pour le public ?",
-      "Le déficit et la dette", "Le budget et les objectifs, suivis de près", "Et près de chez moi ?",
+      "Combien coûte la dette ?", "Où il va", "D’où il vient", "Qui il paie", "Ce qu’il donne", "Et près de chez moi ?",
     ]);
     expect(screen.getByRole("link", { name: /Trouver/ })).toHaveAttribute("href", "/finances-locales");
   });

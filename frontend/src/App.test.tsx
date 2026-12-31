@@ -10,9 +10,10 @@ function renderAt(path: string) {
 }
 
 describe("routes", () => {
-  it("opens on the 1 000 €", () => {
+  it("opens on a finding about the 1 000 €", async () => {
     renderAt("/");
-    expect(screen.getByRole("heading", { level: 1 }).textContent?.replace(/\s/g, " ")).toBe("Où vont 1 000 € d’argent public ?");
+    expect(await screen.findByRole("heading", { level: 1, name: /^Sur 1\s000\s€ d’argent public, 235 partent aux retraites\.$/ })).toBeInTheDocument();
+    expect(document.title.replace(/\s/g, " ")).toBe("Où vont 1 000 € d’argent public ? | Fiscoscope");
   });
   it("keeps the dashboard at /indicateurs, without any verdict", async () => {
     const { container } = renderAt("/indicateurs");
@@ -29,7 +30,7 @@ describe("routes", () => {
   it("opens a new page at the top, but stays in place within a page", async () => {
     const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     renderAt("/");
-    await userEvent.click((await screen.findAllByRole("button", { name: /Santé/ }))[0]);
+    await userEvent.click(screen.getByRole("button", { name: "D’où il vient" }));
     expect(scroll).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("link", { name: "Tous les indicateurs" }));
     expect(scroll).toHaveBeenCalledExactlyOnceWith(0, 0);

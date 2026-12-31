@@ -401,7 +401,7 @@ export const questionsOf: (view: ViewId) => Question[];
 export const questionsAbout: (id: StreamId) => Question[];
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it("adds up", () => {
@@ -440,8 +440,8 @@ it("keeps the other views when performance is down", ...); // getKpi rejects kpi
 it("lists the ten areas under the lens", ...);         // list named "Les dix postes": "Éducation 89 €", linking to /postes/education
 ```
 
-- [ ] **Step 2: Run** the three test files — expected: FAIL.
-- [ ] **Step 3: Questions.** Set `views` and `streams` from the two tables of spec 5.3 (education comes in Task 10):
+- [x] **Step 2: Run** the three test files — expected: FAIL.
+- [x] **Step 3: Questions.** Set `views` and `streams` from the two tables of spec 5.3 (education comes in Task 10):
   - Move `pension_investment` before `productive_spend`, and `debt_service` right after `friction_ratio`.
   - `outcomes` has views `["ou", "quoi"]`; every other question has one view.
   - `friction_ratio` has streams `["defense", "securite", "administration"]`, `productive_spend` `["economie", "cadre-de-vie"]`, `sustainability` `["dette"]`.
@@ -450,14 +450,14 @@ it("lists the ten areas under the lens", ...);         // list named "Les dix po
   - The entries with `kpiId: null` (`Pending`, never shown) also have a `theme`: give them `views` too.
   - `questionForStream` is still used by the old homepage files until Task 7. Make it `questionsAbout(id)[0]`; otherwise "administration" would lead to `friction_ratio`, now that it lists that area.
   - Existing tests that change: in `questions.test.ts`, the count per theme becomes 6, 5, 4, 3 in the order of `VIEWS`, and `cadre-de-vie` now leads to `productive_spend`; in `Questions.test.tsx`, the headings; in `QuestionPage.test.tsx`, the neighbours of the debt question (it is now last of "Où il va", after `friction_ratio`).
-- [ ] **Step 4: Copy of the views.** Figures come from the latest year; `{…}` are computed:
+- [x] **Step 4: Copy of the views.** Figures come from the latest year; `{…}` are computed:
   - *Où il va*: headline "Sur 1 000 € d’argent public, {montant} partent {to du premier poste}." Text: "C’est {écart} € de plus|de moins qu’en {première année}. Chaque point est un euro. Choisissez un groupe pour le regarder de plus près."
   - *D’où il vient*: "Sur 1 000 € dépensés, {n} sont empruntés." Text: "La moyenne de l’Union européenne est de {n} €. La France finance donc une plus grande|plus petite part de ses dépenses par l’emprunt." The second sentence is left out when comparable, both when Europe is missing. Groups: "Impôts, cotisations, autres recettes", "Emprunt". When `borrowed` is null, the view shows its error message.
   - *Qui il paie*: "{n} € sur 1 000 paient les agents publics." Text: "C’est comparable à|plus que|moins que la moyenne de six pays européens : {n} €. On y compte les enseignants, les soignants et les policiers." Groups: "Agents publics", "Toutes les autres dépenses".
   - *Ce qu’il donne*: "L’État atteint {n} de ses objectifs sur 100." Text: "Ici, un point n’est plus un euro : il représente 1 % des objectifs que l’État s’est fixés. Le repère est donc le sien." Groups, amounts without "€": "Atteints", "En progrès", "Sans progrès", "Sans résultat publié".
-- [ ] **Step 5: Home page.** Buttons follow the visible words "L’argent public :", use `aria-pressed`, and write `?vue=` with `replace` (none for the default). "Où il va" has no question list; the others list theirs with `questionsOf`. Largest remainder for the 100 dots. View colours: navy with coral (borrowing), navy with sand (staff); results use navy, `#7f9bd6` with edge `#5f7fc4`, coral, and sand with edge `#9a8f73`. Document title: `usePageTitle("Où vont 1\u00a0000\u00a0€ d’argent public\u00a0?")`, as today. `App.test.tsx`: the first test waits for the new headline; the scroll test clicks a view button instead of "Santé". `/?flux=` comes in Task 7.
-- [ ] **Step 6: Run** `npx vitest run && npm run build && npx playwright test` — expected: PASS. No route leads to `Trajet.tsx` any more, but its files stay until Task 7.
-- [ ] **Step 7: Commit** `feat: homepage with four views of the same money`
+- [x] **Step 5: Home page.** Buttons follow the visible words "L’argent public :", use `aria-pressed`, and write `?vue=` with `replace` (none for the default). "Où il va" has no question list; the others list theirs with `questionsOf`. Largest remainder for the 100 dots. View colours: navy with coral (borrowing), navy with sand (staff); results use navy, `#7f9bd6` with edge `#5f7fc4`, coral, and sand with edge `#9a8f73`. Document title: `usePageTitle("Où vont 1\u00a0000\u00a0€ d’argent public\u00a0?")`, as today. `App.test.tsx`: the first test waits for the new headline; the scroll test clicks a view button instead of "Santé". `/?flux=` comes in Task 7.
+- [x] **Step 6: Run** `npx vitest run && npm run build && npx playwright test` — expected: PASS. No route leads to `Trajet.tsx` any more, but its files stay until Task 7.
+- [x] **Step 7: Commit** `feat: homepage with four views of the same money`
 
 **Owner review 2** (spec step 2). Show `/`, `/?vue=dou`, `/?vue=qui`, `/?vue=quoi`, and `/kpi/debt_service?poste=dette` for the coloured bar. Check the motion yourself too: first visit, change of view, fast clicks, reduced motion. Tell the owner what is unfinished on purpose: a click on an area, in the lens or in the bar, gives "Page introuvable" until step 3 (`/postes/:id`), and question and KPI pages sit on a cream sheet in their old design until step 4. Update "Where things stand" above, then wait.
 

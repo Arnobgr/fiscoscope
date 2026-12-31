@@ -5,21 +5,14 @@ import type { StreamId } from "./streams";
 import type {
   Column, ForecastErrorsKpi, KpiView, ProcurementKpi, TaxExpenditureKpi, Unit, ViewPoint, ViewSeries, Visual, VisualLine,
 } from "./types";
-
-export const THEMES = [
-  { id: "recettes", label: "D’où vient l’argent\u00a0?" },
-  { id: "depenses", label: "À quoi sert-il\u00a0?" },
-  { id: "agents", label: "Qui travaille pour le public\u00a0?" },
-  { id: "deficit-dette", label: "Le déficit et la dette" },
-  { id: "budget-objectifs", label: "Le budget et les objectifs, suivis de près" },
-] as const;
-type ThemeId = (typeof THEMES)[number]["id"];
+import type { ViewId } from "./where";
 
 type Reference = "latest" | "tenYearsAgo" | "seriesStart" | "average" | "perCapita" | "debtPerCapita";
 export interface Question {
   kpiId: string;           // registry slug, as in /kpi/:slug
   slug: string;
-  theme: ThemeId;
+  views: ViewId[];         // where it is listed; the first one is its home
+  streams: StreamId[];     // the areas of the 1 000 € it is about, closest first
   question: string;
   answer: (view: KpiView) => { lead: string; rest?: string }; // figures and comparison words come from the data; lead is bold in the list
   visual: (view: KpiView) => Visual;                  // in the list, and on the page unless it has its own
@@ -31,10 +24,9 @@ export interface Question {
   references: Reference[]; // shown only when the data has them
   limits: string;
   source: string;          // in plain words; the exact series are on the KPI page
-  streams?: StreamId[];    // the streams of the 1 000 € that lead here
 }
 // A question the site cannot answer yet: shown nowhere until it has a KPI and the fields above.
-interface Pending { kpiId: null; theme: ThemeId; question: string }
+interface Pending { kpiId: null; views: ViewId[]; question: string }
 
 // ---- Reading a view ----
 const known = (points: ViewPoint[] = []) => points.filter((p): p is ViewPoint & { y: number } => p.y != null);
@@ -94,58 +86,12 @@ const oneIn = (percent: number) =>
   [2, 3, 4, 5, 6, 7, 8, 9, 10].reduce((a, b) => (Math.abs(100 / b - percent) < Math.abs(100 / a - percent) ? b : a));
 
 const ENTRIES: (Question | Pending)[] = [
-  // ---- D’où vient l’argent ?
-  {
-    kpiId: "tax_burden",
-    slug: "combien-preleve-t-on-en-impots-et-cotisations",
-    theme: "recettes",
-    question: "Combien prélève-t-on en impôts et cotisations\u00a0?",
-    answer: (view) => ({
-      lead: `${per100(view.latest!.value)} de richesse produite en ${view.latest!.year}.`,
-      rest: averageSentence(view, "de l’OCDE"),
-    }),
-    visual: (view) => countryBars(view, [view.series[0], ...others(view)]),
-    page: "line",
-    chartTitle: "Impôts et cotisations, en € pour 100\u00a0€ de richesse produite (PIB)",
-    unit: "per100",
-    of: "sur 100\u00a0€",
-    references: ["seriesStart", "tenYearsAgo", "perCapita"],
-    limits: "Il ne dit pas ce que les habitants reçoivent en retour\u00a0: retraites, soins, école.",
-    source: "Sources\u00a0: OCDE, et INSEE pour le montant par habitant.",
-  },
-  {
-    kpiId: "tax_expenditure",
-    slug: "combien-coutent-les-niches-fiscales",
-    theme: "recettes",
-    question: "Combien coûtent les niches fiscales\u00a0?",
-    answer: ({ latest, raw }) => {
-      const row = (raw as TaxExpenditureKpi).france.find((r) => r.year === latest!.year)!;
-      return { lead: `${billions(latest!.value)} en ${row.year},`, rest: `répartis sur ${fmtNumber(row.count)} dispositifs.` };
-    },
-    visual: (view) => {
-      const { year, points, first } = read(view);
-      const columns = points.map((p) => ({ label: String(p.x), value: p.y, text: fmtValue(p.y, "eur_bn"), on: p.x === year, dashed: !!p.note }));
-      const top = columns.reduce((a, b) => (b.value > a.value ? b : a));
-      const [last, projected] = [columns.find((c) => c.on)!, columns.filter((c) => c.dashed)];
-      return {
-        kind: "columns", columns,
-        alt: `${fmtValue(first.y, "eur_bn")} en ${first.x}, ${last.text} en ${last.label}.`,
-        note: `En bleu\u00a0: ${last.text} en ${last.label}. Le plus haut\u00a0: ${top.text} en ${top.label}.${projected.length ? ` En pointillé\u00a0: projections pour ${yearsFr(projected.map((c) => Number(c.label)))}.` : ""}`,
-      };
-    },
-    chartTitle: "Recettes non perçues, en milliards d’euros courants",
-    unit: "eur_bn",
-    of: "",
-    references: ["tenYearsAgo", "perCapita"],
-    limits: "C’est une estimation des recettes auxquelles l’État renonce. Supprimer un dispositif ne rapporterait pas forcément le même montant. Les milliards d’euros ne sont pas corrigés de l’inflation.",
-    source: "Sources\u00a0: Global Tax Expenditures Database, et INSEE pour le montant par habitant.",
-  },
-
-  // ---- À quoi sert-il ?
+  // ---- Où il va
   {
     kpiId: "pensions",
     slug: "les-retraites-pesent-elles-plus-qu-avant",
-    theme: "depenses",
+    views: ["ou"],
+    streams: ["retraites"],
     question: "Les retraites pèsent-elles plus qu’avant\u00a0?",
     answer: (view) => {
       const { year, value, first, points } = read(view);
@@ -170,12 +116,12 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["average", "perCapita"],
     limits: "Il comprend la prise en charge du grand âge, et ne dit pas combien de retraités se partagent cette somme.",
     source: "Sources\u00a0: Eurostat, et INSEE pour le montant par habitant.",
-    streams: ["retraites"],
   },
   {
     kpiId: "outcomes",
     slug: "depense-t-on-plus-pour-la-sante-et-vit-on-plus-longtemps",
-    theme: "depenses",
+    views: ["ou", "quoi"],
+    streams: ["sante"],
     question: "Dépense-t-on plus pour la santé, et vit-on plus longtemps\u00a0?",
     answer: (view) => {
       const { spend, life } = outcomeYears(view);
@@ -202,30 +148,12 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "perCapita"],
     limits: "L’un ne prouve pas l’autre. L’espérance de vie dépend aussi du mode de vie, des revenus et de l’environnement.",
     source: "Sources\u00a0: Eurostat pour la dépense, OCDE pour l’espérance de vie, INSEE pour le montant par habitant.",
-    streams: ["sante"],
-  },
-  {
-    kpiId: "productive_spend",
-    slug: "combien-pour-l-economie-l-environnement-et-le-logement",
-    theme: "depenses",
-    question: "Combien pour l’économie, l’environnement et le logement\u00a0?",
-    answer: (view) => ({
-      lead: `${per100(view.latest!.value)} de dépense publique en ${view.latest!.year}.`,
-      rest: averageSentence(view),
-    }),
-    visual: (view) => countryBars(view, [view.series[0], ...(view.comparison ? [view.comparison] : [])], 100),
-    chartTitle: "Économie, environnement et logement, en € pour 100\u00a0€ de dépense publique",
-    unit: "per100",
-    of: "sur 100\u00a0€",
-    references: ["tenYearsAgo", "seriesStart"],
-    limits: "Il additionne trois politiques différentes, et ne compte pas toutes les aides accordées sous forme de baisses d’impôt.",
-    source: "Source\u00a0: Eurostat.",
-    streams: ["economie"],
   },
   {
     kpiId: "pension_investment",
     slug: "combien-pour-la-protection-sociale-combien-pour-l-investissement",
-    theme: "depenses",
+    views: ["ou"],
+    streams: ["social"],
     question: "Combien pour la protection sociale, combien pour l’investissement\u00a0?",
     answer: (view) => ({
       lead: `En ${view.latest!.year}, ${euros(view.latest!.value)} de protection sociale pour 1\u00a0€ d’investissement public.`,
@@ -245,12 +173,30 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "seriesStart"],
     limits: "Les deux dépenses ne servent pas à la même chose, et il n’existe pas de «\u00a0bon\u00a0» rapport entre elles.",
     source: "Source\u00a0: Eurostat.",
-    streams: ["social"],
+  },
+  {
+    kpiId: "productive_spend",
+    slug: "combien-pour-l-economie-l-environnement-et-le-logement",
+    views: ["ou"],
+    streams: ["economie", "cadre-de-vie"],
+    question: "Combien pour l’économie, l’environnement et le logement\u00a0?",
+    answer: (view) => ({
+      lead: `${per100(view.latest!.value)} de dépense publique en ${view.latest!.year}.`,
+      rest: averageSentence(view),
+    }),
+    visual: (view) => countryBars(view, [view.series[0], ...(view.comparison ? [view.comparison] : [])], 100),
+    chartTitle: "Économie, environnement et logement, en € pour 100\u00a0€ de dépense publique",
+    unit: "per100",
+    of: "sur 100\u00a0€",
+    references: ["tenYearsAgo", "seriesStart"],
+    limits: "Il additionne trois politiques différentes, et ne compte pas toutes les aides accordées sous forme de baisses d’impôt.",
+    source: "Source\u00a0: Eurostat.",
   },
   {
     kpiId: "friction_ratio",
     slug: "quelle-part-des-recettes-finance-le-socle-de-l-etat",
-    theme: "depenses",
+    views: ["ou"],
+    streams: ["defense", "securite", "administration"],
     question: "Quelle part des recettes finance le socle de l’État\u00a0?",
     answer: (view) => {
       const { year, value, first } = read(view);
@@ -267,122 +213,92 @@ const ENTRIES: (Question | Pending)[] = [
     references: ["tenYearsAgo", "average"],
     limits: "Ce n’est pas une mesure du gaspillage. Une hausse des dépenses de défense, par exemple, le fait monter.",
     source: "Source\u00a0: Eurostat.",
-    streams: ["defense", "securite"],
-  },
-  { kpiId: null, theme: "depenses", question: "Que dépense-t-on pour l’école\u00a0?" },
-  { kpiId: null, theme: "depenses", question: "Combien coûtent la défense, la police et la justice\u00a0?" },
-  { kpiId: null, theme: "depenses", question: "À qui vont les autres aides sociales\u00a0?" },
-  { kpiId: null, theme: "depenses", question: "Que dépense-t-on pour la culture et l’environnement\u00a0?" },
-
-  // ---- Qui travaille pour le public ?
-  {
-    kpiId: "public_employment",
-    slug: "combien-de-personnes-travaillent-pour-le-public",
-    theme: "agents",
-    question: "Combien de personnes travaillent pour le public\u00a0?",
-    answer: (view) => {
-      const { year, value, first } = read(view);
-      return { lead: `${fmtNumber(value)} travailleurs sur 100 en ${year}.`, rest: `Ils étaient ${fmtNumber(first.y)} en ${first.x}.` };
-    },
-    visual: (view) => {
-      const { year, value } = read(view);
-      const peers = (view.peers ?? []).flatMap((s) => { const p = at(s.points, year); return p ? [{ label: s.label, y: p.y }] : []; }).sort((a, b) => a.y - b.y);
-      return {
-        kind: "grid", total: 100, perRow: 20, groups: [{ count: Math.round(value), tone: "on" }],
-        alt: `${fmtNumber(value)} points sur 100 sont en bleu.`,
-        note: peers.length > 1 ? `Parmi les pays comparés, de ${fmtNumber(peers[0].y)} (${peers[0].label}) à ${fmtNumber(peers.at(-1)!.y)} (${peers.at(-1)!.label}).` : undefined,
-      };
-    },
-    chartTitle: "Personnes employées par les administrations publiques, sur 100 travailleurs",
-    unit: "percent",
-    figure: (v) => `${fmtNumber(v)} sur 100`,
-    of: "travailleurs",
-    references: ["tenYearsAgo"],
-    limits: "Il couvre l’État, les collectivités locales, les hôpitaux publics et la Sécurité sociale. Les pays n’organisent pas ces services de la même façon\u00a0: certains les confient à des entreprises ou à des associations.",
-    source: "Source\u00a0: OCDE.",
   },
   {
-    kpiId: "overhead_rate",
-    slug: "quelle-part-de-la-depense-paie-les-agents-publics",
-    theme: "agents",
-    question: "Quelle part de la dépense sert à payer les agents publics\u00a0?",
-    answer: (view) => {
-      const { year, value, first } = read(view);
-      return { lead: `${per100(value)} en ${year},`, rest: `contre ${euros(first.y)} en ${first.x}.` };
-    },
-    visual: (view) => {
-      const { year, value, first } = read(view);
+    kpiId: "debt_service",
+    slug: "combien-coute-la-dette",
+    views: ["ou"],
+    streams: ["dette"],
+    question: "Combien coûte la dette\u00a0?",
+    answer: ({ latest, series: [{ points }] }) => {
+      const { year, value } = latest!;
+      const change = compare(value, points[0].y!, 2);
+      const rise = risingSince(points, 2);
       return {
-        kind: "bars", outOf: 100, rows: [{ label: String(year), value, text: euros(value), on: true, tick: first.y }],
-        alt: `${per100(value)} en ${year}, ${euros(first.y)} en ${first.x}.`,
-        note: `Le trait vertical marque le niveau de ${first.x}\u00a0: ${euros(first.y)}.`,
-      };
-    },
-    chartTitle: "Rémunération des agents publics, en € pour 100\u00a0€ de dépense publique",
-    unit: "per100",
-    of: "sur 100\u00a0€",
-    references: ["tenYearsAgo", "average"],
-    limits: "Il couvre tous les agents publics, dont les enseignants, les soignants, les policiers et les militaires. La part peut baisser alors que le montant en euros augmente.",
-    source: "Sources\u00a0: INSEE pour la France, OCDE pour les autres pays.",
-  },
-  {
-    kpiId: "admin_overhead",
-    slug: "combien-coutent-les-salaires-de-l-administration",
-    theme: "agents",
-    question: "Combien coûtent les salaires de l’administration générale\u00a0?",
-    answer: (view) => {
-      const { year, value, first } = read(view);
-      const average = at(view.comparison?.points, year);
-      const same = average && compare(value, average.y, 2) === "autant";
-      return {
-        lead: `${per100(value)} de dépense publique en ${year},`,
-        rest: [`contre ${euros(first.y)} en ${first.x}.`, same ? "C’est la moyenne européenne." : averageSentence(view)].filter(Boolean).join(" "),
-      };
-    },
-    visual: franceAndAverage,
-    page: "line",
-    chartTitle: "Salaires de l’administration générale, en € pour 100\u00a0€ de dépense publique",
-    unit: "per100",
-    of: "sur 100\u00a0€",
-    references: ["tenYearsAgo", "average"],
-    limits: "Les enseignants, les soignants, les policiers et les militaires n’y sont pas comptés.",
-    source: "Source\u00a0: Eurostat.",
-    streams: ["administration"],
-  },
-  {
-    kpiId: "wage_ratio",
-    slug: "que-pesent-les-salaires-publics-face-aux-salaires-prives",
-    theme: "agents",
-    question: "Que pèsent les salaires publics face aux salaires privés\u00a0?",
-    answer: (view) => {
-      const { year, value, first } = read(view);
-      return {
-        lead: `En ${year}, ${fmtEurHab(value)} de salaires publics pour 100\u00a0€ de salaires privés.`,
-        rest: `C’était ${fmtEurHab(first.y)} en ${first.x}.`,
+        lead: `En ${year}, ${per100(value)} de recettes publiques ont servi à payer les intérêts.`,
+        rest: `C’est ${change} qu’en ${points[0].x}${rise ? `, ${change === "plus" ? "et" : "mais"} la charge remonte depuis ${rise}` : ""}.`,
       };
     },
     visual: ({ latest }) => ({
-      kind: "bars",
-      rows: [
-        { label: "Salaires publics", value: latest!.value, text: fmtEurHab(latest!.value), on: true },
-        { label: "Salaires privés", value: 100, text: "100\u00a0€" },
-      ],
-      alt: `Salaires publics\u00a0: ${fmtEurHab(latest!.value)}. Salaires privés\u00a0: 100\u00a0€.`,
+      kind: "grid", total: 100, perRow: 10, groups: [{ count: latest!.value, tone: "on" }],
+      alt: `${euros(latest!.value)} sur 100 pièces de 1\u00a0€.`,
     }),
-    chartTitle: "Total des salaires publics, en € pour 100\u00a0€ de salaires privés",
+    page: "line",
+    chartTitle: "Intérêts payés, en € pour 100\u00a0€ de recettes publiques",
     unit: "per100",
-    figure: fmtEurHab,
-    of: "pour 100\u00a0€ de salaires privés",
-    references: ["tenYearsAgo"],
-    limits: "Il compare le total des salaires versés, pas ce que gagne une personne.",
-    source: "Sources\u00a0: INSEE et Urssaf.",
+    of: "sur 100\u00a0€",
+    references: ["tenYearsAgo", "average", "perCapita"],
+    limits: "Il compte les intérêts, pas le remboursement du capital. Il ne dit pas non plus à quoi l’argent emprunté a servi, ni si cet usage était utile.",
+    source: "Sources\u00a0: INSEE pour la France, Eurostat pour les autres pays.",
   },
+  { kpiId: null, views: ["ou"], question: "Que dépense-t-on pour l’école\u00a0?" },
+  { kpiId: null, views: ["ou"], question: "Combien coûtent la défense, la police et la justice\u00a0?" },
+  { kpiId: null, views: ["ou"], question: "À qui vont les autres aides sociales\u00a0?" },
+  { kpiId: null, views: ["ou"], question: "Que dépense-t-on pour la culture et l’environnement\u00a0?" },
 
-  // ---- Le déficit et la dette
+  // ---- D’où il vient
+  {
+    kpiId: "tax_burden",
+    slug: "combien-preleve-t-on-en-impots-et-cotisations",
+    views: ["dou"],
+    streams: [],
+    question: "Combien prélève-t-on en impôts et cotisations\u00a0?",
+    answer: (view) => ({
+      lead: `${per100(view.latest!.value)} de richesse produite en ${view.latest!.year}.`,
+      rest: averageSentence(view, "de l’OCDE"),
+    }),
+    visual: (view) => countryBars(view, [view.series[0], ...others(view)]),
+    page: "line",
+    chartTitle: "Impôts et cotisations, en € pour 100\u00a0€ de richesse produite (PIB)",
+    unit: "per100",
+    of: "sur 100\u00a0€",
+    references: ["seriesStart", "tenYearsAgo", "perCapita"],
+    limits: "Il ne dit pas ce que les habitants reçoivent en retour\u00a0: retraites, soins, école.",
+    source: "Sources\u00a0: OCDE, et INSEE pour le montant par habitant.",
+  },
+  {
+    kpiId: "tax_expenditure",
+    slug: "combien-coutent-les-niches-fiscales",
+    views: ["dou"],
+    streams: [],
+    question: "Combien coûtent les niches fiscales\u00a0?",
+    answer: ({ latest, raw }) => {
+      const row = (raw as TaxExpenditureKpi).france.find((r) => r.year === latest!.year)!;
+      return { lead: `${billions(latest!.value)} en ${row.year},`, rest: `répartis sur ${fmtNumber(row.count)} dispositifs.` };
+    },
+    visual: (view) => {
+      const { year, points, first } = read(view);
+      const columns = points.map((p) => ({ label: String(p.x), value: p.y, text: fmtValue(p.y, "eur_bn"), on: p.x === year, dashed: !!p.note }));
+      const top = columns.reduce((a, b) => (b.value > a.value ? b : a));
+      const [last, projected] = [columns.find((c) => c.on)!, columns.filter((c) => c.dashed)];
+      return {
+        kind: "columns", columns,
+        alt: `${fmtValue(first.y, "eur_bn")} en ${first.x}, ${last.text} en ${last.label}.`,
+        note: `En bleu\u00a0: ${last.text} en ${last.label}. Le plus haut\u00a0: ${top.text} en ${top.label}.${projected.length ? ` En pointillé\u00a0: projections pour ${yearsFr(projected.map((c) => Number(c.label)))}.` : ""}`,
+      };
+    },
+    chartTitle: "Recettes non perçues, en milliards d’euros courants",
+    unit: "eur_bn",
+    of: "",
+    references: ["tenYearsAgo", "perCapita"],
+    limits: "C’est une estimation des recettes auxquelles l’État renonce. Supprimer un dispositif ne rapporterait pas forcément le même montant. Les milliards d’euros ne sont pas corrigés de l’inflation.",
+    source: "Sources\u00a0: Global Tax Expenditures Database, et INSEE pour le montant par habitant.",
+  },
   {
     kpiId: "sustainability",
     slug: "depense-t-on-plus-qu-on-ne-recoit",
-    theme: "deficit-dette",
+    views: ["dou"],
+    streams: ["dette"],
     question: "L’État et les administrations dépensent-ils plus qu’ils ne reçoivent\u00a0?",
     answer: (view) => {
       const { year, value, first, points } = read(view);
@@ -414,7 +330,8 @@ const ENTRIES: (Question | Pending)[] = [
   {
     kpiId: "deficit_subsector",
     slug: "d-ou-vient-le-deficit",
-    theme: "deficit-dette",
+    views: ["dou"],
+    streams: [],
     question: "D’où vient le déficit\u00a0?",
     answer: (view) => {
       const { year, parts, total, allDeficits } = balances(view);
@@ -444,36 +361,10 @@ const ENTRIES: (Question | Pending)[] = [
     source: "Source\u00a0: Eurostat.",
   },
   {
-    kpiId: "debt_service",
-    slug: "combien-coute-la-dette",
-    theme: "deficit-dette",
-    question: "Combien coûte la dette\u00a0?",
-    answer: ({ latest, series: [{ points }] }) => {
-      const { year, value } = latest!;
-      const change = compare(value, points[0].y!, 2);
-      const rise = risingSince(points, 2);
-      return {
-        lead: `En ${year}, ${per100(value)} de recettes publiques ont servi à payer les intérêts.`,
-        rest: `C’est ${change} qu’en ${points[0].x}${rise ? `, ${change === "plus" ? "et" : "mais"} la charge remonte depuis ${rise}` : ""}.`,
-      };
-    },
-    visual: ({ latest }) => ({
-      kind: "grid", total: 100, perRow: 10, groups: [{ count: latest!.value, tone: "on" }],
-      alt: `${euros(latest!.value)} sur 100 pièces de 1\u00a0€.`,
-    }),
-    page: "line",
-    chartTitle: "Intérêts payés, en € pour 100\u00a0€ de recettes publiques",
-    unit: "per100",
-    of: "sur 100\u00a0€",
-    references: ["tenYearsAgo", "average", "perCapita"],
-    limits: "Il compte les intérêts, pas le remboursement du capital. Il ne dit pas non plus à quoi l’argent emprunté a servi, ni si cet usage était utile.",
-    source: "Sources\u00a0: INSEE pour la France, Eurostat pour les autres pays.",
-    streams: ["dette"],
-  },
-  {
     kpiId: "forecast_errors",
     slug: "le-deficit-etait-il-prevu",
-    theme: "deficit-dette",
+    views: ["dou"],
+    streams: [],
     question: "Le déficit était-il prévu\u00a0?",
     answer: (view) => {
       const { first, points } = read(view);
@@ -502,11 +393,119 @@ const ENTRIES: (Question | Pending)[] = [
     source: "Sources\u00a0: Eurostat et INSEE.",
   },
 
-  // ---- Le budget et les objectifs, suivis de près
+  // ---- Qui il paie
+  {
+    kpiId: "overhead_rate",
+    slug: "quelle-part-de-la-depense-paie-les-agents-publics",
+    views: ["qui"],
+    streams: [],
+    question: "Quelle part de la dépense sert à payer les agents publics\u00a0?",
+    answer: (view) => {
+      const { year, value, first } = read(view);
+      return { lead: `${per100(value)} en ${year},`, rest: `contre ${euros(first.y)} en ${first.x}.` };
+    },
+    visual: (view) => {
+      const { year, value, first } = read(view);
+      return {
+        kind: "bars", outOf: 100, rows: [{ label: String(year), value, text: euros(value), on: true, tick: first.y }],
+        alt: `${per100(value)} en ${year}, ${euros(first.y)} en ${first.x}.`,
+        note: `Le trait vertical marque le niveau de ${first.x}\u00a0: ${euros(first.y)}.`,
+      };
+    },
+    chartTitle: "Rémunération des agents publics, en € pour 100\u00a0€ de dépense publique",
+    unit: "per100",
+    of: "sur 100\u00a0€",
+    references: ["tenYearsAgo", "average"],
+    limits: "Il couvre tous les agents publics, dont les enseignants, les soignants, les policiers et les militaires. La part peut baisser alors que le montant en euros augmente.",
+    source: "Sources\u00a0: INSEE pour la France, OCDE pour les autres pays.",
+  },
+  {
+    kpiId: "public_employment",
+    slug: "combien-de-personnes-travaillent-pour-le-public",
+    views: ["qui"],
+    streams: [],
+    question: "Combien de personnes travaillent pour le public\u00a0?",
+    answer: (view) => {
+      const { year, value, first } = read(view);
+      return { lead: `${fmtNumber(value)} travailleurs sur 100 en ${year}.`, rest: `Ils étaient ${fmtNumber(first.y)} en ${first.x}.` };
+    },
+    visual: (view) => {
+      const { year, value } = read(view);
+      const peers = (view.peers ?? []).flatMap((s) => { const p = at(s.points, year); return p ? [{ label: s.label, y: p.y }] : []; }).sort((a, b) => a.y - b.y);
+      return {
+        kind: "grid", total: 100, perRow: 20, groups: [{ count: Math.round(value), tone: "on" }],
+        alt: `${fmtNumber(value)} points sur 100 sont en bleu.`,
+        note: peers.length > 1 ? `Parmi les pays comparés, de ${fmtNumber(peers[0].y)} (${peers[0].label}) à ${fmtNumber(peers.at(-1)!.y)} (${peers.at(-1)!.label}).` : undefined,
+      };
+    },
+    chartTitle: "Personnes employées par les administrations publiques, sur 100 travailleurs",
+    unit: "percent",
+    figure: (v) => `${fmtNumber(v)} sur 100`,
+    of: "travailleurs",
+    references: ["tenYearsAgo"],
+    limits: "Il couvre l’État, les collectivités locales, les hôpitaux publics et la Sécurité sociale. Les pays n’organisent pas ces services de la même façon\u00a0: certains les confient à des entreprises ou à des associations.",
+    source: "Source\u00a0: OCDE.",
+  },
+  {
+    kpiId: "admin_overhead",
+    slug: "combien-coutent-les-salaires-de-l-administration",
+    views: ["qui"],
+    streams: ["administration"],
+    question: "Combien coûtent les salaires de l’administration générale\u00a0?",
+    answer: (view) => {
+      const { year, value, first } = read(view);
+      const average = at(view.comparison?.points, year);
+      const same = average && compare(value, average.y, 2) === "autant";
+      return {
+        lead: `${per100(value)} de dépense publique en ${year},`,
+        rest: [`contre ${euros(first.y)} en ${first.x}.`, same ? "C’est la moyenne européenne." : averageSentence(view)].filter(Boolean).join(" "),
+      };
+    },
+    visual: franceAndAverage,
+    page: "line",
+    chartTitle: "Salaires de l’administration générale, en € pour 100\u00a0€ de dépense publique",
+    unit: "per100",
+    of: "sur 100\u00a0€",
+    references: ["tenYearsAgo", "average"],
+    limits: "Les enseignants, les soignants, les policiers et les militaires n’y sont pas comptés.",
+    source: "Source\u00a0: Eurostat.",
+  },
+  {
+    kpiId: "wage_ratio",
+    slug: "que-pesent-les-salaires-publics-face-aux-salaires-prives",
+    views: ["qui"],
+    streams: [],
+    question: "Que pèsent les salaires publics face aux salaires privés\u00a0?",
+    answer: (view) => {
+      const { year, value, first } = read(view);
+      return {
+        lead: `En ${year}, ${fmtEurHab(value)} de salaires publics pour 100\u00a0€ de salaires privés.`,
+        rest: `C’était ${fmtEurHab(first.y)} en ${first.x}.`,
+      };
+    },
+    visual: ({ latest }) => ({
+      kind: "bars",
+      rows: [
+        { label: "Salaires publics", value: latest!.value, text: fmtEurHab(latest!.value), on: true },
+        { label: "Salaires privés", value: 100, text: "100\u00a0€" },
+      ],
+      alt: `Salaires publics\u00a0: ${fmtEurHab(latest!.value)}. Salaires privés\u00a0: 100\u00a0€.`,
+    }),
+    chartTitle: "Total des salaires publics, en € pour 100\u00a0€ de salaires privés",
+    unit: "per100",
+    figure: fmtEurHab,
+    of: "pour 100\u00a0€ de salaires privés",
+    references: ["tenYearsAgo"],
+    limits: "Il compare le total des salaires versés, pas ce que gagne une personne.",
+    source: "Sources\u00a0: INSEE et Urssaf.",
+  },
+
+  // ---- Ce qu’il donne
   {
     kpiId: "performance",
     slug: "l-etat-atteint-il-ses-propres-objectifs",
-    theme: "budget-objectifs",
+    views: ["quoi"],
+    streams: [],
     question: "L’État atteint-il ses propres objectifs\u00a0?",
     answer: (view) => {
       const { year, value } = read(view);
@@ -540,7 +539,8 @@ const ENTRIES: (Question | Pending)[] = [
   {
     kpiId: "procurement_competition",
     slug: "combien-de-marches-publics-n-attirent-qu-une-seule-offre",
-    theme: "budget-objectifs",
+    views: ["quoi"],
+    streams: [],
     question: "Combien de marchés publics n’attirent qu’une seule offre\u00a0?",
     answer: ({ latest }) => ({ lead: `Environ un sur ${NUMBERS[oneIn(latest!.value)]} en ${latest!.year} (${fmtPercent(latest!.value)}).` }),
     visual: ({ latest }) => {
@@ -570,7 +570,8 @@ const ENTRIES: (Question | Pending)[] = [
   {
     kpiId: "monthly_execution",
     slug: "ou-en-est-le-budget-de-l-etat-cette-annee",
-    theme: "budget-objectifs",
+    views: ["quoi"],
+    streams: [],
     question: "Où en est le budget de l’État cette année\u00a0?",
     answer: ({ latest, series }) => {
       const [received, spent] = series.map((s) => known(s.points).at(-1)!.y / 1e9);
@@ -607,7 +608,12 @@ const ENTRIES: (Question | Pending)[] = [
 export const QUESTIONS = ENTRIES.filter((q): q is Question => q.kpiId !== null);
 export const FEATURED = "debt_service"; // at the top of the list
 
-export const questionForStream = (id: StreamId) => QUESTIONS.find((q) => q.streams?.includes(id));
+// Those that have it first, then those that also have it.
+const having = <T,>(id: T, read: (q: Question) => T[]) =>
+  [...QUESTIONS.filter((q) => read(q)[0] === id), ...QUESTIONS.filter((q) => read(q).indexOf(id) > 0)];
+export const questionsOf = (view: ViewId) => having(view, (q) => q.views);
+export const questionsAbout = (id: StreamId) => having(id, (q) => q.streams);
+export const questionForStream = (id: StreamId) => questionsAbout(id).at(0);
 export const questionForKpi = (kpiId?: string) => QUESTIONS.find((q) => q.kpiId === kpiId);
 export const questionBySlug = (slug?: string) => QUESTIONS.find((q) => q.slug === slug);
 

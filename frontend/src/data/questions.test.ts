@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { QUESTIONS, THEMES, questionForKpi, questionForStream, referencesOf } from "./questions";
+import { QUESTIONS, questionForKpi, questionForStream, questionsAbout, questionsOf, referencesOf } from "./questions";
 import { REGISTRY, buildView } from "./registry";
+import { STREAMS } from "./streams";
 import type { Visual } from "./types";
+import { VIEWS } from "./views";
 import debt from "../fixtures/kpi_debt_service.json";
 
 const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
@@ -169,12 +171,22 @@ describe("questions config", () => {
     expect(QUESTIONS.map((q) => q.kpiId).sort()).toEqual(REGISTRY.map((e) => e.slug).sort());
     expect(new Set(QUESTIONS.map((q) => q.slug)).size).toBe(QUESTIONS.length);
     for (const q of QUESTIONS) expect(q.limits).not.toBe("");
-    expect(THEMES.map((t) => QUESTIONS.filter((q) => q.theme === t.id).length)).toEqual([2, 5, 4, 4, 3]);
+    expect(VIEWS.map((v) => QUESTIONS.filter((q) => q.views[0] === v.id).length)).toEqual([6, 5, 4, 3]);
+  });
+  it("places every question in a view and gives every area but education a question", () => {
+    const ids = (questions: typeof QUESTIONS) => questions.map((q) => q.kpiId);
+    expect(ids(questionsOf("ou"))).toEqual(["pensions", "outcomes", "pension_investment", "productive_spend", "friction_ratio", "debt_service"]);
+    expect(ids(questionsOf("dou"))).toEqual(["tax_burden", "tax_expenditure", "sustainability", "deficit_subsector", "forecast_errors"]);
+    expect(ids(questionsOf("qui"))).toEqual(["overhead_rate", "public_employment", "admin_overhead", "wage_ratio"]);
+    expect(ids(questionsOf("quoi"))).toEqual(["performance", "procurement_competition", "monthly_execution", "outcomes"]);
+    expect(ids(questionsAbout("dette"))).toEqual(["debt_service", "sustainability"]);
+    expect(ids(questionsAbout("administration"))).toEqual(["admin_overhead", "friction_ratio"]);
+    for (const s of STREAMS) if (s.id !== "education") expect(questionsAbout(s.id).length, s.id).toBeGreaterThan(0);
   });
   it("gives a stream the question closest to it", () => {
     expect((["retraites", "sante", "dette", "administration", "economie", "social", "defense", "securite", "education", "cadre-de-vie"] as const)
       .map((id) => questionForStream(id)?.kpiId))
-      .toEqual(["pensions", "outcomes", "debt_service", "admin_overhead", "productive_spend", "pension_investment", "friction_ratio", "friction_ratio", undefined, undefined]);
+      .toEqual(["pensions", "outcomes", "debt_service", "admin_overhead", "productive_spend", "pension_investment", "friction_ratio", "friction_ratio", undefined, "productive_spend"]);
   });
   it("puts a space that cannot break before units and double punctuation", () => {
     const written = QUESTIONS.flatMap((q) => {

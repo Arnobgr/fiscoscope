@@ -8,7 +8,7 @@ import { Methodology } from "./pages/Methodology";
 import { PerformanceDetail } from "./pages/PerformanceDetail";
 import { LocalFinances } from "./pages/LocalFinances";
 import { NotFound } from "./pages/NotFound";
-import { Trajet } from "./pages/Trajet";
+import { Home } from "./pages/Home";
 import { QuestionPage } from "./pages/QuestionPage";
 import { Questions } from "./pages/Questions";
 import { SpendingBreakdown } from "./pages/SpendingBreakdown";
@@ -29,7 +29,7 @@ export default function App() {
   return (
     <AppShell lastUpdated={meta?.last_run}>
       <Routes>
-        <Route path="/" element={<Trajet />} />
+        <Route path="/" element={<Home />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/questions/:slug" element={<QuestionPage />} />
         <Route path="/indicateurs" element={<Overview />} />

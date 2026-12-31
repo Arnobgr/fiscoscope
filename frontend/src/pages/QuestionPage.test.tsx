@@ -32,14 +32,14 @@ describe("QuestionPage", () => {
     expect(screen.getByRole("checkbox", { name: "Allemagne" })).not.toBeChecked();
     expect(screen.getByRole("figure")).toHaveTextContent(/France : 6,79\s€ en 1995, 2,43\s€ en 2020, 4,20\s€ en 2025\. Moyenne UE à 27 : 11,40\s€ en 1995, 2,91\s€ en 2021, 4,08\s€ en 2025\./);
   });
-  it("links to the neighbouring questions of the theme", async () => {
+  it("links to the neighbouring questions of the view", async () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {}); // not in jsdom
     renderAt(DEBT);
-    expect(screen.getByRole("link", { name: /Question suivante.*Le déficit était-il prévu/ })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("link", { name: /Question précédente.*D’où vient le déficit/ }));
-    await userEvent.click(screen.getByRole("link", { name: /Question précédente.*L’État et les administrations/ }));
-    expect(screen.getByRole("heading", { level: 1, name: /^L’État et les administrations dépensent-ils/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Question précédente/ })).toBeNull(); // first of its theme
+    expect(screen.queryByRole("link", { name: /Question suivante/ })).toBeNull(); // last of its view
+    await userEvent.click(screen.getByRole("link", { name: /Question précédente.*socle de l’État/ }));
+    expect(screen.getByRole("heading", { level: 1, name: /socle de l’État/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Question précédente.*économie/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Question suivante.*Combien coûte la dette/ })).toBeInTheDocument();
   });
   it("shows the note on the ministry's error with the monthly budget", async () => {
     const { container } = renderAt("/questions/ou-en-est-le-budget-de-l-etat-cette-annee");
