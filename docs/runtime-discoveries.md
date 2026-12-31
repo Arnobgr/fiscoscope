@@ -1197,7 +1197,8 @@ section below, then commit.
       `/questions/:slug`, `/kpi/:slug`. `?poste=` remembers the area. `/?flux=<id>` redirects.
     - **Verdicts** (`data/verdict.ts`): the average in the last year both have, else ten years
       earlier, else the start of the series. Under 6 %, or equal once displayed: "comparable",
-      never "la même part" (owner). The gap is measured on the values before display rounding.
+      never "la même part" (owner). The gap is measured on the values before display rounding,
+      except the share of the areas, which adds up whole euros (`streamValues`).
       Areas compare a share and an effort. The rules are explained on `/methodologie`.
     - **No verdict on tax expenditure:** it is in current euros, so "plus qu'en 2014" was
       inflation. Same for the monthly execution and the deficit by sub-sector (no fair yardstick).

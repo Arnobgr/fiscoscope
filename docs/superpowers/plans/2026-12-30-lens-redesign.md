@@ -32,8 +32,9 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 5 (Task 10): done**, commits `d6609e5`, and `2059805` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 6 (Task 11): done**, commits `75b9561`, and `1059a8e` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
-- **Next: step 7 (Task 12)**, the last one, then stop at owner review 7. The owner has accepted everything before it, so nothing blocks it. For the `finish` skill, the base to compare with is `1059a8e`.
-- **Before Task 12:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 345 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
+- **Step 7 (Task 12): done**, commit `4372f64` and the review fixes after it. Not pushed, not published. **Waiting for owner review 7.**
+- **Next:** the owner's review, then their decision on the release (`docs/roadmap.md` 4.6). For the `finish` skill, the base to compare with is `1059a8e`.
+- **Checked before Task 12:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 345 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -99,6 +100,19 @@ What step 6 left, where it differs from the text of Task 11:
 - The lens is at the top of the page, not centred on the text, which is long. `.lens-page__sheet.is-bare` has no padding: the sheet is cream on cream.
 - `.kpi-detail*` is gone from `global.css`: this page was the last one to use it.
 - For Task 12: the border of the fields and of the `select` (`--rule-strong`) is under 3:1 on its background.
+
+What step 7 left, where it differs from the text of Task 12:
+
+- The browser tests run three at a time. `PerformanceDetail.test.tsx` has longer time limits: it timed out on a busy machine.
+- On area pages, `scroll-padding-bottom` keeps the link that takes the focus above the fixed bar.
+- The share image is made by hand from the homepage: labels hidden, name, tagline and address added.
+- Sentences read against the live API on 2026-12-31. For the owner to decide, none is fixed:
+  1. **False by rounding:** the effort of `/postes/sante` is 9.0 % of GDP, the health question says 8.9 % (Eurostat). Needs the backend.
+  2. **Two years for one subject:** 38 targets met out of 100 is for 2024; `/performance` opens on 2025 (684 of 1 937, or 35 %).
+  3. **No year:** the headlines and texts of the four views do not say that the figures are for 2024.
+  4. **Said twice:** three answers give the average, then the verdict gives it again (`pension_investment`, `productive_spend`, `tax_burden`). `admin_overhead` says "C’est la moyenne européenne", then "2,85 € contre 2,85 €".
+  5. **Unclear subject:** on the health question, "Plus qu’en 2014" follows a sentence about both spending and life expectancy.
+  6. **Looks wrong, is right:** "21 sur 100 contre 22 sur 100" reads as "moins", because the gap before rounding is 7.4 %. `/methodologie` says so.
 
 ## Traps in this codebase
 

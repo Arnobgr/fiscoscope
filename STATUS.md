@@ -4,17 +4,16 @@ _Updated 2026-12-31. Keep this under a page. The `finish` skill updates it; Git 
 
 ## Now
 
-**Lens redesign** of the frontend. Steps 1 to 6 of 7 (verdict rules and colours; the
-lens and homepage with four views; the ten area pages; the question and data pages, the index of
-questions and the dashboard; the two education questions; Près de chez vous) are built and pushed on
-`dev`, and the owner has accepted all six.
+**Lens redesign** of the frontend. All seven steps are built on `dev`. The owner has accepted steps 1
+to 6. Step 7 (method page, `/depenses`, `/performance`, share image, accessibility, documentation) is
+committed, not pushed, and **waits for their review**.
 Nothing is published: the site gets one release at the end.
 
 - Spec: `docs/superpowers/specs/2026-12-30-lens-redesign-design.md`
 - Plan: `docs/superpowers/plans/2026-12-30-lens-redesign.md` (read "Start here" and "Where things stand")
 
-**Next: step 7, Task 12 of the plan** (other pages, checks, documentation), the last one, in a new
-session. Then the owner decides on the release.
+**Next: the owner's review of step 7**, then their decision on the release (`docs/roadmap.md` 4.6).
+The frontend needs nothing new from the server.
 
 After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 11), 2.5 and 2.3.
 
@@ -27,11 +26,14 @@ After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 1
 
 ## For the user
 
-- To go on: "Implement step 7 of" the plan above.
+- Look at `/methodologie`, `/depenses`, `/performance`, `/inconnue` and the share image
+  (`frontend/public/og-image.png`).
+- Decide on the six sentences listed in the plan, under "What step 7 left".
 - Before the release: try "Près de chez vous" and the lens on your phone. Only Chromium was tested.
 
 ## Good to know
 
-- The redesign gives verdicts against a yardstick. Its spec wins over the "neutral, no verdict"
-  wording still in `README.md`, `PRODUCT.md` and `docs/roadmap.md`, and over the colours in
-  `DESIGN.md`. Task 12 of the plan updates them.
+- The redesign gives verdicts against a yardstick. The rules are in section 8 of its spec, in
+  `PRODUCT.md` and on `/methodologie`; the code is `frontend/src/data/verdict.ts`.
+- After the release: remove "Exception, the lens redesign" from `CLAUDE.md`, and say "live" in
+  `CLAUDE.md` and `docs/roadmap.md`.
