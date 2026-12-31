@@ -30,8 +30,9 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Next: step 5 (Task 10)**, then stop at owner review 5. The owner has accepted everything before it, so nothing blocks it.
-- **Before Task 10:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 302 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
+- **Step 5 (Task 10): done**, commit `d6609e5`. On `dev`, not pushed. **Waiting for owner review 5.**
+- **Next, once the owner has accepted step 5: step 6 (Task 11)**, then stop at owner review 6.
+- **Before Task 11:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 325 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -75,15 +76,24 @@ What step 4 left, where it differs from the text of Tasks 8 and 9:
 - "Pour situer ce chiffre" and "Vérifier par soi-même" are gone; the source is under the limits.
 - The minus sign of titles and figures comes from a system font (`@font-face "Minus"` in `tokens.css`): Gloock's is a hairline, and −5,07 % read as 5,07 %.
 
+What step 5 left, where it differs from the text of Task 10:
+
+- `Question.yardstick` receives `show` too: the card of `education_levels` writes its verdict in %, the question page in €, as for the other KPIs.
+- `education_levels` uses the last year that France splits by level: the pipeline can publish a year with functions only. Europe without the split counts as missing.
+- The rounding note names the country ("99 € pour la France"): Europe's shares add up to 100.
+- Limits of the effort: "il suffit que le PIB augmente plus vite" replaces "le PIB a augmenté plus vite", which would be wrong the day the share rises.
+- The curve in words (`LineChart`) uses `question.figure` when there is one.
+- A KPI with `series: []` shows its first table in the lens (`KpiDetail`).
+
 ## Traps in this codebase
 
 - `src/styles/global.css` loads **after** the page styles and wins ties in specificity. New page rules need one more class than the rule they override.
 - With `VITE_API_BASE` empty (development and tests), data comes from `src/fixtures/*.json`. They hold the same snapshot as the figures in this plan. Large fixtures contain the words "trajet" and "Inter": leave them out of any search.
 - `getKpi(name)` in `src/data/api.ts` caches every payload in memory, so several components may ask for the same one.
 - jsdom has no canvas, `matchMedia`, `ResizeObserver` or `Element.animate`. Components must work without them (`window.matchMedia?.(…)`, `getContext` returning null).
-- Every KPI has exactly one question and every question has one KPI: 18 today, 20 after Task 10.
+- Every KPI has exactly one question and every question has one KPI: 20 today.
 - On the owner's machine, a check meant for `git push` also stops long shell commands that push nothing. Write files with the file tools and keep commands short.
-- `KpiView.series[0]` is read without a check in several places. `education_levels` has no series: Task 10 lists them.
+- `KpiView.series[0]` is read without a check in several places. `education_levels` has no series.
 - Never compare amounts in current euros with an earlier year in a verdict: the rise may be only inflation. Shares and percentages are safe.
 
 ## Words used in the tests
@@ -637,7 +647,7 @@ Slugs: `education_effort`, `education_levels`; both have `apiId: "spending_break
 
 **Existing tests that change:** `registry.test.ts` (18 entries, `apiId` with the `kpi_` prefix); `App.test.tsx` (18 cards); in `questions.test.ts`, `viewOf` (it loads `kpi_<slug>.json`: use the entry's `apiId`), the count per view (`[6, 5, 4, 3]` becomes `[8, 5, 4, 3]`), the order of `questionsOf("ou")`, "every area but education", and the first question of `education`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 expect(say("education_effort")).toBe("Oui, en part de la richesse produite : 5,1 % du PIB en 2024, contre 5,8 % en 1995. En euros courants, la dépense est pourtant passée de 70 à 149 milliards.");
@@ -655,23 +665,23 @@ it("reads a missing code as zero", ...);                       // GF0907 is abse
 // registry: 20 entries; dashboard: 20 cards; every area now has a question
 ```
 
-- [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Data.** Both adapters take the latest year of `data.years`.
+- [x] **Step 2: Run** — expected: FAIL.
+- [x] **Step 3: Data.** Both adapters take the latest year of `data.years`.
   - Effort: `GF09` amount ÷ `total_eur_bn` × `pct_gdp`, France from 1995, `EU27_AVG` as `comparison` from 2010. Context: `fmtContext` with the change over ten years.
   - Levels: `GF0902`, `GF0901`, `GF0906`, `GF0904`, then `GF0903 + GF0905 + GF0907 + GF0908`, each as a share of `GF09` computed from Md€ and rounded to the whole euro. `series: []`, the payload in `raw`, `latest` = the secondary level in "percent". Context: "Maternelle et primaire : {n} %."
   - `referencesOf` returns early when a question lists no reference. When `series` is empty, `KpiDetail` puts the table in the lens and leaves `ValuesTable` out. Its columns: level, France, "Moyenne UE à 27", in the latest year, "n.d." without Europe. The registry test accepts these two `apiId`.
   - `latest` of the levels has no `yoy`. It is the exact share, so the card and the KPI page show 42,91 % where the question says 43 €.
   - France's points for provisional years carry `note: "provisoire"`: the area page says so for the same figures. *(proposed)*
-- [ ] **Step 4: Registry copy.** Both in the theme `depenses`, right after `outcomes` *(proposed)*.
+- [x] **Step 4: Registry copy.** Both in the theme `depenses`, right after `outcomes` *(proposed)*.
   - `education_effort`: unit "percent", label "% du PIB", title "Dépenses d’éducation (% du PIB)". Explainer: "Dépense publique d’enseignement, de la maternelle à l’université, rapportée à la richesse produite dans l’année (fonction 09 de la nomenclature internationale COFOG). Cette part dépend aussi de la croissance du PIB : elle peut baisser quand le budget augmente."
   - `education_levels`: unit "percent", label "% de la dépense d’éducation, collège et lycée", title "Dépenses d’éducation par niveau". Explainer: "Répartition de la dépense publique d’enseignement entre les niveaux de la nomenclature COFOG. Les services annexes regroupent notamment les cantines et les transports scolaires."
-- [ ] **Step 5: Questions.** Both have view `["ou"]` and stream `["education"]`, come right after `pension_investment`, and have the source "Source : Eurostat." Remove the pending question about schools.
+- [x] **Step 5: Questions.** Both have view `["ou"]` and stream `["education"]`, come right after `pension_investment`, and have the source "Source : Eurostat." Remove the pending question about schools.
   - "Dépense-t-on moins qu’avant pour l’éducation ?", slug `depense-t-on-moins-qu-avant-pour-l-education`, chart title "Dépense publique d’éducation, en % du PIB", unit "percent" with `figure: (v) => fmtAxis(v, "percent")` (one decimal, as `outcomes` does), `of` "du PIB", references ten years earlier and average, `visual: "line"`, no `yardstick` (the general rule gives the sentence of Step 1). If both shares read the same, the answer is "Non, en part de la richesse produite : {n} % du PIB en {année}, comme en {première année}." *(proposed)*. Limits: "Une part qui baisse n’est pas un budget qui baisse : le PIB a augmenté plus vite. Ce chiffre ne tient pas compte du nombre d’élèves, et ne dit rien de leurs résultats."
   - "À quel niveau va l’argent de l’éducation ?", slug `a-quel-niveau-va-l-argent-de-l-education`, chart title "Répartition de 100 € de dépense publique d’éducation", no reference, visual "pairs", with the note "En {année}." and, when rounded shares do not add up to 100, "Parts arrondies : leur total est de {n} €." (France: 99 today; `performance` has the same kind of note). Limits: "Les pays ne découpent pas tous la scolarité aux mêmes âges. L’enseignement supérieur se compare mal : la recherche universitaire n’est pas toujours comptée dans l’éducation."
   - The answer about levels names the largest level, then the second. Forms: "au collège et au lycée" / "Le collège et le lycée en reçoivent"; "à la maternelle et au primaire" / "La maternelle et le primaire en reçoivent"; "dans les services annexes" / "Les services annexes en reçoivent"; "dans l’enseignement supérieur" / "L’enseignement supérieur en reçoit". "Autres" is never named.
   - The verdict about levels compares only the secondary and the primary level, with `side(…, fmtEurHab)`, in the year of the answer. Order: plus, then moins, then comparable. Forms: "Plus qu’en Europe pour … ({n} € contre {n} €)", "moins pour … (…)", "comparable pour … (…)", then ", en {année}." The first word takes a capital and "qu’en Europe" or "à l’Europe" goes with it: "Comparable à l’Europe pour …" *(proposed, only the first two occur today)*.
-- [ ] **Step 6: Run** `npx vitest run` — expected: PASS.
-- [ ] **Step 7: Commit** `feat: two questions about education`
+- [x] **Step 6: Run** `npx vitest run` — expected: PASS.
+- [x] **Step 7: Commit** `feat: two questions about education`
 
 **Review hardest:** no crash with `series: []` on the question, its KPI page, `/questions` and `/indicateurs`; the ten bars and the warning fit in the lens at 1 280 × 720 without scrolling, and at 360 px.
 
