@@ -20,17 +20,17 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 
 **Decided on 2026-12-31:** the dashboard keeps the section title "Efficacité administrative" for now, so `/indicateurs` keeps its three sections instead of the four views. `/questions` is still grouped by the four views. Close figures are "comparables", never "la même part".
 
-**How to run it:** `superpowers:executing-plans`, in the main conversation, directly on `dev` (no worktree, no new branch). Do not start other agents, including a final reviewer, unless the owner asks. That skill says not to pause between tasks: here the owner reviews below win. Its ledger already exists on the owner's machine, `.superpowers/sdd/2026-12-30-lens-redesign/progress.md`: continue it.
+**How to run it:** `superpowers:executing-plans`, in the main conversation, directly on `dev` (no worktree, no new branch). Do not start other agents, including a final reviewer, unless the owner asks. That skill says not to pause between tasks: here the owner reviews below win. Its ledger already exists on the owner's machine, `.superpowers/sdd/2026-12-30-lens-redesign/progress.md`: continue it. The text of a task can be older than the code: "What step N left" below wins over it.
 
-**Owner reviews:** there are seven. At each one, take Playwright screenshots at 1 440 and 390 px and check them yourself. Take them window by window while scrolling: the page colour is fixed to the window, so a full-page picture cuts it, which is not a defect. Update "Where things stand" here and `STATUS.md`, and commit. Then leave `npm run dev` running, give the owner http://localhost:5173 and the pages to look at, and **wait for their answer** before the next task.
+**Owner reviews:** there are seven. At each one, take Playwright screenshots at 1 440 and 390 px and check them yourself. Take them window by window while scrolling: the page colour is fixed to the window, so a full-page picture cuts it, which is not a defect. A script does it, on the owner's machine: with `npm run dev` running, `node .superpowers/sdd/2026-12-30-lens-redesign/shots.mjs 1440 900 /questions /indicateurs` (width, height, then paths). It saves the pictures in `shots/` beside it, and prints for each page the number of `h1`, the page width, whether the plate scrolls, text under 14 px and console errors. Update "Where things stand" here and `STATUS.md`, and commit. Then leave `npm run dev` running, give the owner http://localhost:5173 and the pages to look at, and **wait for their answer** before the next task.
 
 ## Where things stand
 
 - **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
-- **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`. On `dev`, not pushed. **Waiting for owner review 4.**
-- **Next: step 5 (Task 10)**, once the owner has accepted step 4.
+- **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
+- **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
+- **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
+- **Next: step 5 (Task 10)**, then stop at owner review 5. The owner has accepted everything before it, so nothing blocks it.
 - **Before Task 10:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 302 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
@@ -83,7 +83,8 @@ What step 4 left, where it differs from the text of Tasks 8 and 9:
 - jsdom has no canvas, `matchMedia`, `ResizeObserver` or `Element.animate`. Components must work without them (`window.matchMedia?.(…)`, `getContext` returning null).
 - Every KPI has exactly one question and every question has one KPI: 18 today, 20 after Task 10.
 - On the owner's machine, a check meant for `git push` also stops long shell commands that push nothing. Write files with the file tools and keep commands short.
-- `KpiView.series[0]` is read without a check in several places. `education_levels` has no series (Task 10).
+- `KpiView.series[0]` is read without a check in several places. `education_levels` has no series: Task 10 lists them.
+- Never compare amounts in current euros with an earlier year in a verdict: the rise may be only inflation. Shares and percentages are safe.
 
 ## Words used in the tests
 
@@ -611,7 +612,7 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 
 ### Task 10: The two education questions
 
-**Files:** Modify `src/data/adapters.ts`, `registry.ts`, `questions.ts`, `types.ts`, `useData.ts`, `src/components/questions/VisualFigure.tsx`; Test the matching test files
+**Files:** Modify `src/data/adapters.ts`, `registry.ts`, `questions.ts`, `types.ts`, `useData.ts`, `src/components/questions/VisualFigure.tsx`, `src/pages/KpiDetail.tsx`, `src/styles/questions.css`; Test the matching test files, `src/App.test.tsx`
 
 **Interfaces — Produces:**
 
@@ -622,7 +623,19 @@ export function adaptEducationLevels(raw: SpendingBreakdownData, b: AdaptBase): 
 | { kind: "pairs"; rows: { label: string; france: number; average?: number; warning?: string }[] }
 ```
 
-Slugs: `education_effort`, `education_levels`; both have `apiId: "spending_breakdown"`. `useKpiView` must read `bySlug(slug).apiId` instead of building it.
+Slugs: `education_effort`, `education_levels`; both have `apiId: "spending_breakdown"`. `useKpiView` must read `bySlug(slug).apiId` instead of building it (`Overview.tsx` already does). The helper `e()` of `registry.ts` also builds it: spread its result and replace `apiId`.
+
+**The code today** (checked on 2026-12-31, after step 4):
+
+- The payload is `SpendingBreakdownData` (`types.ts`): `years[year][FRA | EU27_AVG].values[code]` is `[Md€, whole euros per 1 000 €]`. Use the first. A code with a zero amount is **absent** (`GF0907` for France in 2024): read it as 0. It has its own `source` and `methodology`, so `meta(raw)` works. `EU27_AVG` starts in 2010.
+- `streamEffort(education, y)` in `streams.ts` already gives the effort in % of GDP, or null. Reuse it.
+- `education_levels` has `series: []`. These read `series[0]` and would crash or draw nothing useful: `read()` and `referencesOf` in `questions.ts`, `yardstick()` in `verdict.ts` (so this question needs its own `yardstick`), and in `KpiDetail` the main `Chart` and `ValuesTable`. `KpiCard` already copes.
+- `Question.yardstick` is typed `((view) => string) | null`. This question's returns `undefined` without Europe: widen the type.
+- `VisualFigure` puts every drawing inside `role="img"`: assistive tech reads only `alt`. So the warning about higher education must be in `alt` as well as visible.
+- `chartTitle` is a fixed text, so it cannot hold the year. The year goes in the drawing's `note`.
+- `PairBars` (area pages) draws its own `figure` and title: do not nest it in the question's `figure`.
+
+**Existing tests that change:** `registry.test.ts` (18 entries, `apiId` with the `kpi_` prefix); `App.test.tsx` (18 cards); in `questions.test.ts`, `viewOf` (it loads `kpi_<slug>.json`: use the entry's `apiId`), the count per view (`[6, 5, 4, 3]` becomes `[8, 5, 4, 3]`), the order of `questionsOf("ou")`, "every area but education", and the first question of `education`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -637,6 +650,8 @@ expect(warningOf("Enseignement supérieur")).toBe("À comparer avec prudence : l
 it("reverses its answer if the share rises above 1995", ...);  // starts "Non, en part de la richesse produite :", no "pourtant"
 it("changes its words if another level comes first", ...);     // GF0901 made the largest: starts "Surtout à la maternelle et au primaire :"
 it("answers without Europe when it is missing", ...);          // EU27_AVG removed: verdict undefined, no "NaN" in the answer or the bars
+it("reads a missing code as zero", ...);                       // GF0907 is absent for France in 2024: "Autres" is 7, not NaN
+// KpiDetail: /kpi/education_levels shows its table in the lens, no chart, no "Toutes les valeurs", no error
 // registry: 20 entries; dashboard: 20 cards; every area now has a question
 ```
 
@@ -644,18 +659,23 @@ it("answers without Europe when it is missing", ...);          // EU27_AVG remov
 - [ ] **Step 3: Data.** Both adapters take the latest year of `data.years`.
   - Effort: `GF09` amount ÷ `total_eur_bn` × `pct_gdp`, France from 1995, `EU27_AVG` as `comparison` from 2010. Context: `fmtContext` with the change over ten years.
   - Levels: `GF0902`, `GF0901`, `GF0906`, `GF0904`, then `GF0903 + GF0905 + GF0907 + GF0908`, each as a share of `GF09` computed from Md€ and rounded to the whole euro. `series: []`, the payload in `raw`, `latest` = the secondary level in "percent". Context: "Maternelle et primaire : {n} %."
-  - `referencesOf` must return early when a question lists no reference: it reads `series[0]`. `KpiDetail` shows its table and no chart when `series` is empty. The registry test accepts these two `apiId`.
-- [ ] **Step 4: Registry copy.**
+  - `referencesOf` returns early when a question lists no reference. When `series` is empty, `KpiDetail` puts the table in the lens and leaves `ValuesTable` out. Its columns: level, France, "Moyenne UE à 27", in the latest year, "n.d." without Europe. The registry test accepts these two `apiId`.
+  - `latest` of the levels has no `yoy`. It is the exact share, so the card and the KPI page show 42,91 % where the question says 43 €.
+  - France's points for provisional years carry `note: "provisoire"`: the area page says so for the same figures. *(proposed)*
+- [ ] **Step 4: Registry copy.** Both in the theme `depenses`, right after `outcomes` *(proposed)*.
   - `education_effort`: unit "percent", label "% du PIB", title "Dépenses d’éducation (% du PIB)". Explainer: "Dépense publique d’enseignement, de la maternelle à l’université, rapportée à la richesse produite dans l’année (fonction 09 de la nomenclature internationale COFOG). Cette part dépend aussi de la croissance du PIB : elle peut baisser quand le budget augmente."
   - `education_levels`: unit "percent", label "% de la dépense d’éducation, collège et lycée", title "Dépenses d’éducation par niveau". Explainer: "Répartition de la dépense publique d’enseignement entre les niveaux de la nomenclature COFOG. Les services annexes regroupent notamment les cantines et les transports scolaires."
 - [ ] **Step 5: Questions.** Both have view `["ou"]` and stream `["education"]`, come right after `pension_investment`, and have the source "Source : Eurostat." Remove the pending question about schools.
-  - "Dépense-t-on moins qu’avant pour l’éducation ?", slug `depense-t-on-moins-qu-avant-pour-l-education`, chart title "Dépense publique d’éducation, en % du PIB", figures with one decimal, `of` "du PIB", references ten years earlier and average, `page: "line"`. Limits: "Une part qui baisse n’est pas un budget qui baisse : le PIB a augmenté plus vite. Ce chiffre ne tient pas compte du nombre d’élèves, et ne dit rien de leurs résultats."
-  - "À quel niveau va l’argent de l’éducation ?", slug `a-quel-niveau-va-l-argent-de-l-education`, chart title "Répartition de 100 € de dépense publique d’éducation, en {année}", no reference, visual "pairs". Limits: "Les pays ne découpent pas tous la scolarité aux mêmes âges. L’enseignement supérieur se compare mal : la recherche universitaire n’est pas toujours comptée dans l’éducation."
+  - "Dépense-t-on moins qu’avant pour l’éducation ?", slug `depense-t-on-moins-qu-avant-pour-l-education`, chart title "Dépense publique d’éducation, en % du PIB", unit "percent" with `figure: (v) => fmtAxis(v, "percent")` (one decimal, as `outcomes` does), `of` "du PIB", references ten years earlier and average, `visual: "line"`, no `yardstick` (the general rule gives the sentence of Step 1). If both shares read the same, the answer is "Non, en part de la richesse produite : {n} % du PIB en {année}, comme en {première année}." *(proposed)*. Limits: "Une part qui baisse n’est pas un budget qui baisse : le PIB a augmenté plus vite. Ce chiffre ne tient pas compte du nombre d’élèves, et ne dit rien de leurs résultats."
+  - "À quel niveau va l’argent de l’éducation ?", slug `a-quel-niveau-va-l-argent-de-l-education`, chart title "Répartition de 100 € de dépense publique d’éducation", no reference, visual "pairs", with the note "En {année}." and, when rounded shares do not add up to 100, "Parts arrondies : leur total est de {n} €." (France: 99 today; `performance` has the same kind of note). Limits: "Les pays ne découpent pas tous la scolarité aux mêmes âges. L’enseignement supérieur se compare mal : la recherche universitaire n’est pas toujours comptée dans l’éducation."
   - The answer about levels names the largest level, then the second. Forms: "au collège et au lycée" / "Le collège et le lycée en reçoivent"; "à la maternelle et au primaire" / "La maternelle et le primaire en reçoivent"; "dans les services annexes" / "Les services annexes en reçoivent"; "dans l’enseignement supérieur" / "L’enseignement supérieur en reçoit". "Autres" is never named.
+  - The verdict about levels compares only the secondary and the primary level, with `side(…, fmtEurHab)`, in the year of the answer. Order: plus, then moins, then comparable. Forms: "Plus qu’en Europe pour … ({n} € contre {n} €)", "moins pour … (…)", "comparable pour … (…)", then ", en {année}." The first word takes a capital and "qu’en Europe" or "à l’Europe" goes with it: "Comparable à l’Europe pour …" *(proposed, only the first two occur today)*.
 - [ ] **Step 6: Run** `npx vitest run` — expected: PASS.
 - [ ] **Step 7: Commit** `feat: two questions about education`
 
-**Owner review 5** (spec step 5).
+**Review hardest:** no crash with `series: []` on the question, its KPI page, `/questions` and `/indicateurs`; the ten bars and the warning fit in the lens at 1 280 × 720 without scrolling, and at 360 px.
+
+**Owner review 5** (spec step 5). Pages to look at, and to give the owner: `/postes/education` (it now lists two questions); `/questions/depense-t-on-moins-qu-avant-pour-l-education?poste=education`; `/questions/a-quel-niveau-va-l-argent-de-l-education?poste=education`, and the same without `?poste=`; `/kpi/education_effort?poste=education`; `/kpi/education_levels?poste=education`; `/questions` and `/indicateurs` (20 entries each). List the choices marked *(proposed)* so that the owner can change them.
 
 ### Task 11: Près de chez vous
 
