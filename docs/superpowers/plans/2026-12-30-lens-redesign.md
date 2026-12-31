@@ -659,7 +659,7 @@ test("works with reduced motion", ...);   // page.emulateMedia({ reducedMotion: 
 - [ ] **Step 5: Accessibility pass** at 1 280, 768 and 360 px on every address: contrast on the ten area colours, keyboard path, visible focus, 200 % zoom.
 - [ ] **Step 6: Read** the 20 answers, 10 area verdicts, 4 views and 3 territories against the live API (`VITE_API_BASE=https://fisc.159-69-91-118.sslip.io npm run dev`). List any sentence that is false or awkward.
 - [ ] **Step 7: Documentation.** Rewrite `DESIGN.md` from the shipped CSS. In `PRODUCT.md`, replace the no-verdict position with spec section 8. Update status, page list and copy locations in `CLAUDE.md`, the roadmap, and add Session R to `runtime-discoveries.md`.
-- [ ] **Step 8: Run** `npx vitest run && npm run build && npx eslint . && npx playwright test` — expected: all pass, and at most the 11 earlier ESLint errors.
+- [ ] **Step 8: Run** `npx vitest run && npm run build && npx eslint . && npx playwright test` — expected: all pass.
 - [ ] **Step 9: Commit** `docs: lens redesign, accessibility pass and share image`
 
 **Owner review 7** (spec step 7). Publishing to `main` waits for the owner's explicit request; the steps are in `docs/roadmap.md` 4.6. The backend needs nothing: every payload is already served.

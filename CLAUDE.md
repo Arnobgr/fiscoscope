@@ -3,6 +3,7 @@
 This file is read at the start of every session. It holds only what's needed to
 start work. The build history and the blocked-work reference live in `docs/`:
 
+- **What is done and what is next:** `STATUS.md`. Read it at the start of each session.
 - **Session-by-session runtime discoveries** (methodology decisions behind every
   KPI; append new session notes here, not in this file): `docs/runtime-discoveries.md`
 - **Known gaps & blocked attempts** (don't re-attempt without new upstream data):
@@ -37,6 +38,53 @@ code unless explicitly asked.
 Transform every task into a verifiable objective with clear success criteria. For
 multi-step work, state a brief plan upfront with explicit verification points for
 each step. Bias toward caution over speed.
+
+---
+
+## Rules that are easy to break
+
+- **Pushing `main` publishes the site.** Finished work goes to `dev`. `main` moves only when the user
+  asks to ship (`docs/roadmap.md` Part 4.6).
+- **Stage files by path**, never `git add -A` or `git add .`. `frontend-redesign/`, `.superpowers/`,
+  `.claude/` and `.impeccable/critique/` must not be committed.
+- **This repo is public.** No server access, private paths or email addresses in it.
+- **Fixtures are real pipeline output.** Copy them from `backend/data/output/`; don't edit values.
+
+---
+
+## Workflow
+
+One milestone at a time, each on its own branch from `dev`. A milestone is a roadmap item or a step
+of a plan. These rules override the superpowers skills:
+
+- **Exception, the lens redesign:** its plan says to build directly on `dev`, with a review by the
+  owner after each step. That plan wins until the redesign is released.
+- **Read the spec before writing code:** the item's brief in `docs/roadmap.md`, or the spec that
+  `STATUS.md` names. Decisions that change it go in it, with the reason.
+- **No spec yet, or an idea it doesn't cover:** use `superpowers:brainstorming`, and write the result
+  as a brief in `docs/roadmap.md` (format of Parts 8–11), or in `docs/superpowers/specs/` for a
+  redesign. For an item that already has one, skip brainstorming.
+- **Plan first** with `superpowers:writing-plans`. Name the decisions the spec leaves open, the known
+  traps, and what to review hardest. Wait for the user to approve the plan.
+- **Use a plain branch, not a worktree**, named like `5.2-buyer-lookup`.
+- **Build in this session** with `superpowers:executing-plans`, not a subagent per task.
+- **Keep every plan and change small** with `ponytail:ponytail`. Superpowers sets the steps; ponytail
+  sets how much to build. `finish` runs `ponytail:ponytail-review` at the end.
+- **Test-first for logic.** Keep logic apart from the UI, so it can be tested alone.
+- **Check UI by running it and looking at it.** Use `impeccable` for design work.
+- **Bugs:** find the cause with `superpowers:systematic-debugging` before changing code.
+- **Test risky assumptions in real conditions**, not only inside one test process.
+- **End with the `finish` skill**, in place of superpowers' final whole-branch review and
+  `finishing-a-development-branch`.
+- **Never merge into `dev` or `main`, or push, without the user's yes.** Never push when
+  `scripts/check.sh` fails. Never force a push or a branch delete.
+- **Never edit generated files by hand** (`backend/data/raw/`, `backend/data/output/`,
+  `frontend/src/fixtures/`, `frontend/dist/`). Change their source and regenerate.
+
+A small fix that needs no plan still gets a branch, the checks, and the user's yes.
+
+`.claude/settings.json` (on the owner's machine, not committed) enforces some of these rules. If one blocks you, don't work around it; tell
+the user.
 
 ---
 
@@ -169,6 +217,18 @@ french-efficiency-dashboard/
 4. **Reproducibility** — processors are deterministic; same raw → same output.
 5. **COFOG base change 2020** — detect and flag structural breaks in output metadata.
 6. **No secrets in git** — `.env` is gitignored; all credentials via env vars.
+
+---
+
+## Checks and frontend commands
+
+```bash
+bash scripts/check.sh                 # everything that must pass before merging
+npm --prefix frontend run dev         # the site on http://localhost:5173, with fixture data
+# First time only:
+backend/.venv/bin/pip install -r backend/requirements-dev.txt
+npm --prefix frontend ci && (cd frontend && npx playwright install chromium)
+```
 
 ---
 
