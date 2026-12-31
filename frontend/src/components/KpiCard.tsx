@@ -1,16 +1,15 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { KpiView } from "../data/types";
+import { questionForKpi, verdictOf } from "../data/questions";
+import { AreaDots } from "./AreaDots";
 import { Sparkline } from "./Sparkline";
 import { fmtHeadline, fmtYoy } from "../data/format";
 
-const BADGES: Record<string, string> = {
-  OECD_AVG: "vs 6 pays", EU27_AVG: "vs UE à 27", OECD_REP: "vs OCDE",
-};
-
 export function KpiCard({ view, index = 0 }: { view: KpiView; index?: number }) {
   const yoy = view.latest?.yoy != null ? fmtYoy(view.latest.yoy, view.latest.unit) : null;
-  const badge = view.comparison ? BADGES[view.comparison.id] : undefined;
+  const question = questionForKpi(view.slug)!; // every KPI has one
+  const verdict = verdictOf(question, view, (v) => fmtHeadline(v, view.unit)); // in the unit of the card's own figure
   const spark = view.series[0];
   return (
     <Link to={`/kpi/${view.slug}`} className="kpi-card" style={{ "--i": index } as CSSProperties}>
@@ -36,7 +35,8 @@ export function KpiCard({ view, index = 0 }: { view: KpiView; index?: number }) 
       {view.latest && (
         <span className="kpi-card__asof">données jusqu’à {view.latest.year}</span>
       )}
-      {badge && <span className="kpi-card__badge">{badge}</span>}
+      {verdict && <span className="kpi-card__verdict">{verdict}</span>}
+      <AreaDots streams={question.streams} />
     </Link>
   );
 }

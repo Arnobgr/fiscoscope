@@ -33,8 +33,8 @@ function Page({ question }: { question: Question }) {
       plate={view && (
         <figure aria-labelledby="question-chart">
           <h2 id="question-chart">{question.chartTitle}</h2>
-          {question.page === "line" ? <LineChart question={question} view={view} />
-            : <VisualFigure visual={(question.page ?? question.visual)(view)} />}
+          {question.visual === "line" ? <LineChart question={question} view={view} />
+            : <VisualFigure visual={question.visual(view)} />}
         </figure>
       )}
       below={

@@ -74,7 +74,7 @@ describe("QuestionPage", () => {
     const { container } = renderAt(`/questions/${slug}`);
     expect(await screen.findByRole("link", { name: "Voir les données et la méthode" })).toHaveAttribute("href", `/kpi/${q.kpiId}`);
     expect(await screen.findByRole("figure")).toHaveTextContent(q.chartTitle.replace(/\s/g, " "));
-    if (q.page !== "line") expect(screen.getByRole("img")).toHaveAccessibleName(/\d/);
+    if (q.visual !== "line") expect(screen.getByRole("img")).toHaveAccessibleName(/\d/);
     expect(container.textContent).not.toMatch(/undefined|NaN|\bnull\b/);
   });
   it("offers to retry when the data fails to load", async () => {

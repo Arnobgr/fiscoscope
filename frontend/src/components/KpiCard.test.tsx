@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { KpiCard } from "./KpiCard";
+import debt from "../fixtures/kpi_debt_service.json";
+import monthly from "../fixtures/kpi_monthly_execution.json";
 import overhead from "../fixtures/kpi_overhead_rate.json";
 import { buildView } from "../data/registry";
 
@@ -21,7 +23,16 @@ describe("KpiCard", () => {
     renderCard(overhead, "overhead_rate");
     expect(screen.getByText("% de la dépense publique")).toBeInTheDocument();
   });
-  it("renders a YoY direction indicator, without a verdict", () => {
+  it("compares with its yardstick, in the unit of the card, and names its areas", () => {
+    renderCard(debt, "debt_service");
+    expect(screen.getByRole("link")).toHaveTextContent("Comparable à la moyenne de l’UE à 27 : 4,20 % contre 4,08 % en 2025.");
+    expect(screen.getByRole("link")).toHaveTextContent("Poste : Dette");
+  });
+  it("shows neither yardstick nor area when there is none", () => {
+    renderCard(monthly, "monthly_execution");
+    expect(screen.getByRole("link")).not.toHaveTextContent(/moyenne|Repère|Plus qu’en|Moins qu’en|Poste/);
+  });
+  it("renders a YoY direction indicator, without judging it", () => {
     renderCard(overhead, "overhead_rate");
     expect(screen.getByTestId("kpi-yoy")).toHaveAttribute("data-dir");
     expect(screen.getByRole("link").innerHTML).not.toMatch(/favorable|yoy--(good|bad)/);

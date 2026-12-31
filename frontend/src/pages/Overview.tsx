@@ -40,16 +40,14 @@ export function Overview() {
 
   return (
     <div className="overview">
-      <h1 className="sr-only">
-        Fiscoscope — indicateurs d’efficacité de l’administration publique française
-      </h1>
+      <h1>Tous les indicateurs</h1>
       <p className="overview__intro">
         Des indicateurs mesurant l’efficacité de l’administration publique française,
         à partir de données publiques&nbsp;: séries longues (depuis 1995 pour la plupart)
         et, lorsque c’est possible, comparaison avec d’autres pays.
       </p>
       <p className="overview__teaser">
-        <Link to="/">Où vont 1&nbsp;000&nbsp;€ de dépense publique&nbsp;?</Link> Retraites, hôpitaux,
+        <Link to="/depenses">Où vont 1&nbsp;000&nbsp;€ de dépense publique&nbsp;?</Link> Retraites, hôpitaux,
         écoles, intérêts de la dette&nbsp;: la répartition, année par année.
       </p>
 

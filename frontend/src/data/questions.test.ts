@@ -55,7 +55,8 @@ const verdict = (kpiId: string) => {
   const sentence = verdictOf(questionForKpi(kpiId)!, viewOf(kpiId));
   return sentence && plain(sentence);
 };
-const visual = (kpiId: string, change?: Parameters<typeof viewOf>[1]) => questionForKpi(kpiId)!.visual(viewOf(kpiId, change));
+const DRAWN = QUESTIONS.flatMap((q) => (q.visual === "line" ? [] : [{ q, visual: q.visual }])); // the others show their KPI's curve
+const visual = (kpiId: string, change?: Parameters<typeof viewOf>[1]) => DRAWN.find(({ q }) => q.kpiId === kpiId)!.visual(viewOf(kpiId, change));
 const of = <K extends Visual["kind"]>(v: Visual, kind: K) => {
   expect(v.kind).toBe(kind);
   return v as Extract<Visual, { kind: K }>;
@@ -151,9 +152,9 @@ describe("next questions", () => {
 });
 
 describe("visuals", () => {
-  it.each(QUESTIONS.map((q) => [q.kpiId, q] as const))("%s says its key figure in words", (kpiId, q) => {
+  it.each(DRAWN.map(({ q, visual }) => [q.kpiId, q, visual] as const))("%s says its key figure in words", (kpiId, q, visual) => {
     const view = viewOf(kpiId);
-    const { alt } = q.visual(view);
+    const { alt } = visual(view);
     expect(alt).toMatch(/\d/);
     expect(alt).not.toMatch(/undefined|NaN|null/);
     // a figure of the answer (years aside) is in the alternative too
@@ -204,8 +205,8 @@ describe("visuals", () => {
     expect(plain(until2017.note!)).toBe("Parts arrondies : leur total est de 101."); // 41 + 12 + 22 + 26
   });
   it("compares countries in the same year, or names the year", () => {
-    const { rows } = of(visual("tax_burden", (r) => { r.peers.DEU.pop(); }), "bars");
-    expect(rows.map((r) => r.label).slice(0, 3)).toEqual(["France", "Moyenne OCDE", "Allemagne (2023)"]);
+    const { rows } = of(visual("productive_spend", (r) => { r.peers.EU27_AVG.pop(); }), "bars");
+    expect(rows.map((r) => r.label)).toEqual(["France", "Moyenne UE à 27 (2023)"]);
   });
 });
 
@@ -233,8 +234,8 @@ describe("questions config", () => {
   });
   it("puts a space that cannot break before units and double punctuation", () => {
     const written = QUESTIONS.flatMap((q) => {
-      const view = viewOf(q.kpiId), { lead, rest } = q.answer(view), v = q.visual(view);
-      return [q.question, q.chartTitle, q.limits, q.source, lead, rest, v.alt, v.note, ...referencesOf(q, view).flatMap((r) => [r.label, r.value, r.of])];
+      const view = viewOf(q.kpiId), { lead, rest } = q.answer(view), v = q.visual === "line" ? undefined : q.visual(view);
+      return [q.question, q.chartTitle, q.limits, q.source, lead, rest, v?.alt, v?.note, ...referencesOf(q, view).flatMap((r) => [r.label, r.value, r.of])];
     });
     for (const s of written) expect(s ?? "").not.toMatch(/ [?:;»]|« |\d [%€]/);
   });

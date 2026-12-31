@@ -1,25 +1,24 @@
 import { Link } from "react-router-dom";
-import { FEATURED, QUESTIONS, type Question } from "../data/questions";
+import { QUESTIONS, type Question } from "../data/questions";
 import { useKpiView } from "../data/useData";
 import { VIEWS } from "../data/views";
+import { AreaDots } from "../components/AreaDots";
 import { QuestionTitle } from "../components/questions/QuestionTitle";
-import { VisualFigure } from "../components/questions/VisualFigure";
 import { usePageTitle } from "../components/usePageTitle";
 import "../styles/questions.css";
 
 export function Questions() {
-  usePageTitle("Les questions");
+  usePageTitle("Toutes les questions");
   return (
     <div className="questions">
-      <h1>Vos questions sur l’argent public</h1>
-      <p className="questions__intro">Une réponse en une phrase, une image, et les données pour vérifier.</p>
-      <Entry question={QUESTIONS.find((q) => q.kpiId === FEATURED)!} featured />
+      <h1>Toutes les questions</h1>
+      <p className="questions__intro">Une réponse en une phrase, puis une image et les données pour vérifier. Les points de couleur montrent les postes de dépense concernés.</p>
       {VIEWS.map((view) => (
         <section key={view.id}>
           <h2>{view.label}</h2>
-          <div className="questions__grid">
-            {QUESTIONS.filter((q) => q.views[0] === view.id &&q.kpiId !== FEATURED).map((q) => <Entry key={q.slug} question={q} />)}
-          </div>
+          <ul>
+            {QUESTIONS.filter((q) => q.views[0] === view.id).map((q) => <Entry key={q.slug} question={q} />)}
+          </ul>
         </section>
       ))}
       <section>
@@ -34,25 +33,20 @@ export function Questions() {
 }
 
 // Each entry loads its own data, so one failure leaves the others alone.
-function Entry({ question, featured }: { question: Question; featured?: boolean }) {
+function Entry({ question }: { question: Question }) {
   const { view, error, retry } = useKpiView(question.kpiId);
-  const Title = featured ? "h2" : "h3";
   const answer = view && question.answer(view);
   return (
-    <article className={featured ? "entry entry--featured" : "entry"}>
-      <Title><Link to={`/questions/${question.slug}`}><QuestionTitle text={question.question} /></Link></Title>
-      {answer ? (
-        <>
-          <p className="entry__answer"><strong>{answer.lead}</strong> {answer.rest}</p>
-          <div className="entry__visual"><VisualFigure visual={question.visual(view)} /></div>
-        </>
-      ) : error ? (
-        <p className="entry__error">
-          Cette réponse n’a pas pu être chargée.{" "}
-          <button type="button" className="link-button" onClick={retry}>Réessayer<span className="sr-only"> : {question.question}</span></button>
-        </p>
-      ) : <div className="skeleton-line"><span className="sr-only">Chargement…</span></div>}
-      <p className="entry__source">{question.source}</p>
-    </article>
+    <li className="entry">
+      <h3><Link to={`/questions/${question.slug}`}><QuestionTitle text={question.question} /></Link></h3>
+      {answer ? <p><strong>{answer.lead}</strong> {answer.rest}</p>
+        : error ? (
+          <p>
+            Cette réponse n’a pas pu être chargée.{" "}
+            <button type="button" className="link-button" onClick={retry}>Réessayer<span className="sr-only"> : {question.question}</span></button>
+          </p>
+        ) : <p>Chargement…</p>}
+      <AreaDots streams={question.streams} />
+    </li>
   );
 }

@@ -157,6 +157,10 @@ h1:focus {
 }
 
 /* ---- Overview -------------------------------------------------------- */
+.overview > h1 {
+  margin-bottom: var(--space-4);
+  font-size: clamp(33px, 5vw, 56px);
+}
 .overview__intro {
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2.4vw, 1.7rem);
@@ -274,20 +278,24 @@ h1:focus {
   letter-spacing: 0.02em;
   color: var(--ink-soft);
 }
-.kpi-card__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  font-size: 0.875rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+.kpi-card__verdict {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
 }
-.kpi-card__badge::before {
-  content: "";
-  width: 1.1rem;
-  height: 0;
-  border-top: 2px dashed var(--taupe);
+
+/* The areas something is about, one dot each */
+.area-dots {
+  display: flex;
+  gap: 5px;
+}
+.area-dots i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid;
+  border-radius: 50%;
 }
 
 /* ---- KPI detail ------------------------------------------------------ */

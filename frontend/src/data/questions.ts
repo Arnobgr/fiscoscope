@@ -16,9 +16,8 @@ export interface Question {
   streams: StreamId[];     // the areas of the 1 000 € it is about, closest first
   question: string;
   answer: (view: KpiView) => { lead: string; rest?: string }; // figures and comparison words come from the data; lead is bold in the list
-  visual: (view: KpiView) => Visual;                  // in the list, and on the page unless it has its own
-  page?: "line" | ((view: KpiView) => Visual);        // "line": the full chart, with its comparisons
-  chartTitle: string;      // of the page's visual, with its unit
+  visual: "line" | ((view: KpiView) => Visual); // "line": the curve of the KPI, with its average
+  chartTitle: string;      // of the visual, with its unit
   unit: Unit;              // how the page writes the KPI's values
   figure?: (v: number) => string; // the same for its reference points, when they are rounded differently
   of: string;              // what these figures are a share of
@@ -57,15 +56,10 @@ function countryBars(view: KpiView, series: ViewSeries[], outOf?: number): Visua
   });
   return { kind: "bars", rows, outOf, alt: `En ${year}. ${rows.map((r) => `${r.label}\u00a0: ${r.text}`).join(", ")}.` };
 }
-const others = (view: KpiView) => [...(view.comparison ? [view.comparison] : []), ...(view.peers ?? [])];
 
 function lineOf(s: ViewSeries, on: boolean, write: (v: number) => string): VisualLine {
   const p = known(s.points);
   return { points: p, on, text: `${s.label}\u00a0: ${write(p[0].y)} en ${p[0].x}, ${write(p.at(-1)!.y)} en ${p.at(-1)!.x}` };
-}
-function franceAndAverage(view: KpiView): Visual {
-  const lines = [view.series[0], ...(view.comparison ? [view.comparison] : [])].map((s, i) => lineOf(s, i === 0, euros));
-  return { kind: "lines", charts: [{ lines }], alt: `${lines.map((l) => l.text).join(". ")}.` };
 }
 
 function outcomeYears(view: KpiView) {
@@ -106,12 +100,7 @@ const ENTRIES: (Question | Pending)[] = [
           : Math.abs(gap) <= 0.5 ? " La part est proche de celle de 2015." : ` La part est plus ${gap > 0 ? "élevée" : "basse"} qu’en 2015.`}`,
       };
     },
-    visual: (view) => {
-      const { year, first, points } = read(view);
-      const rows = [first, at(points, 2015), at(points, year)].flatMap((p) => (p ? [{ label: String(p.x), value: p.y, text: fmtPercent(p.y), on: p.x === year }] : []));
-      return { kind: "bars", rows, alt: `${rows.map((r) => `${r.text} en ${r.label}`).join(", ")}.`, note: "En % de la dépense publique." };
-    },
-    page: "line",
+    visual: "line",
     chartTitle: "Dépenses de vieillesse, en % de la dépense publique",
     unit: "percent",
     of: "de la dépense publique",
@@ -207,8 +196,7 @@ const ENTRIES: (Question | Pending)[] = [
         rest: `contre ${euros(first.y)} en ${first.x}. Ce socle réunit administration générale, intérêts de la dette, défense et sécurité.`,
       };
     },
-    visual: franceAndAverage,
-    page: "line",
+    visual: "line",
     chartTitle: "Socle de l’État, en € pour 100\u00a0€ de recettes publiques",
     unit: "per100",
     of: "sur 100\u00a0€",
@@ -231,11 +219,7 @@ const ENTRIES: (Question | Pending)[] = [
         rest: `C’est ${change} qu’en ${points[0].x}${rise ? `, ${change === "plus" ? "et" : "mais"} la charge remonte depuis ${rise}` : ""}.`,
       };
     },
-    visual: ({ latest }) => ({
-      kind: "grid", total: 100, perRow: 10, groups: [{ count: latest!.value, tone: "on" }],
-      alt: `${euros(latest!.value)} sur 100 pièces de 1\u00a0€.`,
-    }),
-    page: "line",
+    visual: "line",
     chartTitle: "Intérêts payés, en € pour 100\u00a0€ de recettes publiques",
     unit: "per100",
     of: "sur 100\u00a0€",
@@ -259,8 +243,7 @@ const ENTRIES: (Question | Pending)[] = [
       lead: `${per100(view.latest!.value)} de richesse produite en ${view.latest!.year}.`,
       rest: averageSentence(view, "de l’OCDE"),
     }),
-    visual: (view) => countryBars(view, [view.series[0], ...others(view)]),
-    page: "line",
+    visual: "line",
     chartTitle: "Impôts et cotisations, en € pour 100\u00a0€ de richesse produite (PIB)",
     unit: "per100",
     of: "sur 100\u00a0€",
@@ -437,7 +420,7 @@ const ENTRIES: (Question | Pending)[] = [
       const { year, value } = read(view);
       const peers = (view.peers ?? []).flatMap((s) => { const p = at(s.points, year); return p ? [{ label: s.label, y: p.y }] : []; }).sort((a, b) => a.y - b.y);
       return {
-        kind: "grid", total: 100, perRow: 10, groups: [{ count: Math.round(value), tone: "on" }],
+        kind: "grid", total: 100, groups: [{ count: Math.round(value), tone: "on" }],
         alt: `${fmtNumber(value)} points sur 100 sont en bleu.`,
         note: peers.length > 1 ? `Parmi les pays comparés, de ${fmtNumber(peers[0].y)} (${peers[0].label}) à ${fmtNumber(peers.at(-1)!.y)} (${peers.at(-1)!.label}).` : undefined,
       };
@@ -465,8 +448,7 @@ const ENTRIES: (Question | Pending)[] = [
         rest: [`contre ${euros(first.y)} en ${first.x}.`, same ? "C’est la moyenne européenne." : averageSentence(view)].filter(Boolean).join(" "),
       };
     },
-    visual: franceAndAverage,
-    page: "line",
+    visual: "line",
     chartTitle: "Salaires de l’administration générale, en € pour 100\u00a0€ de dépense publique",
     unit: "per100",
     of: "sur 100\u00a0€",
@@ -527,7 +509,7 @@ const ENTRIES: (Question | Pending)[] = [
       }));
       const sum = groups.reduce((total, g) => total + g.count, 0);
       return {
-        kind: "grid", perRow: 10, square: true, groups,
+        kind: "grid", square: true, groups,
         alt: `Sur 100 objectifs\u00a0: ${groups.map((g) => `${g.label.toLowerCase()} ${g.count}`).join(", ")}.`,
         note: sum === 100 ? undefined : `Parts arrondies\u00a0: leur total est de ${sum}.`,
       };
@@ -548,15 +530,7 @@ const ENTRIES: (Question | Pending)[] = [
     streams: [],
     question: "Combien de marchés publics n’attirent qu’une seule offre\u00a0?",
     answer: ({ latest }) => ({ lead: `Environ un sur ${NUMBERS[oneIn(latest!.value)]} en ${latest!.year} (${fmtPercent(latest!.value)}).` }),
-    visual: ({ latest }) => {
-      const total = oneIn(latest!.value);
-      return {
-        kind: "grid", total, perRow: total, square: true, groups: [{ count: 1, tone: "on" }],
-        alt: `Un marché sur ${total} est en bleu, pour ${fmtPercent(latest!.value)}.`,
-        note: "En % des marchés mis en concurrence dont le nombre d’offres est connu.",
-      };
-    },
-    page: ({ series, raw }) => {
+    visual: ({ series, raw }) => {
       const { by_category: { year, rows } } = raw as ProcurementKpi;
       const bars = [{ label: "Tous les acheteurs", single_bid: at(series[0].points, year)?.y ?? null }, ...rows].flatMap(({ label, single_bid: v }, i) =>
         (v == null ? [] : [{ label, value: v, text: fmtPercent(v), on: i === 0 }]));
@@ -612,7 +586,6 @@ const ENTRIES: (Question | Pending)[] = [
 
 // Every question of the site, in reading order. To add one, add an entry above.
 export const QUESTIONS = ENTRIES.filter((q): q is Question => q.kpiId !== null);
-export const FEATURED = "debt_service"; // at the top of the list
 
 // Those that have it first, then those that also have it.
 const having = <T,>(id: T, read: (q: Question) => T[]) =>
@@ -631,10 +604,9 @@ export function nextQuestions(q: Question, area?: Stream): Question[] {
   return [...found].slice(0, 2);
 }
 
-// The figure against its yardstick, written as the answer is.
-export function verdictOf(q: Question, view: KpiView): string | undefined {
-  if (q.yardstick !== undefined) return q.yardstick?.(view);
-  return yardstick(view, q.figure ?? ((v) => fmtValue(v, q.unit)));
+// The figure against its yardstick, written as the answer is unless `show` says otherwise.
+export function verdictOf(q: Question, view: KpiView, show = q.figure ?? ((v: number) => fmtValue(v, q.unit))): string | undefined {
+  return q.yardstick === undefined ? yardstick(view, show) : q.yardstick?.(view);
 }
 
 export interface ReferencePoint { label: string; value: string; of?: string }

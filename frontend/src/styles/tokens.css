@@ -1,3 +1,10 @@
+/* Gloock's minus is a hairline: −5 % would read as 5 % */
+@font-face {
+  font-family: "Minus";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto"), local("Liberation Sans Bold"), local("DejaVu Sans Bold");
+  unicode-range: U+2212;
+}
+
 /* Fiscoscope design tokens. Navy is the text and "the whole budget"; the colour of an
    area (data/streams.ts) identifies that area and nothing else; coral is the accent. */
 :root {
@@ -23,7 +30,7 @@
   --coral-soft: #f0e4dc; /* coral tint wash */
 
   /* Typography */
-  --font-display: "Gloock", Georgia, "Times New Roman", serif;
+  --font-display: "Minus", "Gloock", Georgia, "Times New Roman", serif;
   --font-body: "Albert Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Spacing scale */

@@ -15,7 +15,7 @@ describe("routes", () => {
     expect(await screen.findByRole("heading", { level: 1, name: /^Sur 1\s000\s€ d’argent public, 235 partent aux retraites\.$/ })).toBeInTheDocument();
     expect(document.title.replace(/\s/g, " ")).toBe("Où vont 1 000 € d’argent public ? | Fiscoscope");
   });
-  it("keeps the dashboard at /indicateurs, without any verdict", async () => {
+  it("keeps the dashboard at /indicateurs, without judging", async () => {
     const { container } = renderAt("/indicateurs");
     await waitFor(() => expect(container.querySelectorAll("a.kpi-card")).toHaveLength(18));
     expect(container.textContent).not.toMatch(/favorable|friction/i);

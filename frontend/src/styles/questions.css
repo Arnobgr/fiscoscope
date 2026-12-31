@@ -3,10 +3,6 @@
 /* ---- The pictures of the answers. Navy, or the area's colour = what the answer talks about, sand = the rest. ---- */
 .visual {
   --shape: var(--rule-strong);
-  --on: var(--navy);
-  --height: 150px;
-}
-.lens__plate .visual {
   --on: var(--edge); /* the area's colour, at 3:1 on white */
   --height: clamp(200px, 52cqw, 380px);
 }
@@ -41,12 +37,6 @@
 }
 .visual-bar__track {
   position: relative;
-  height: 24px;
-}
-.lens__plate .visual-grid {
-  max-width: 68cqw; /* ten rows and their key fit in the square lens */
-}
-.lens__plate .visual-bar__track {
   height: 32px;
 }
 .visual-bar__track > div {
@@ -112,7 +102,8 @@
 
 .visual-grid {
   display: grid;
-  grid-template-columns: repeat(var(--per-row), minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  max-width: 68cqw; /* ten rows and their key fit in the square lens */
   gap: clamp(3px, 0.6vw, 6px);
 }
 .visual-grid > div {
@@ -238,148 +229,82 @@
   background: var(--shape);
 }
 
+@media (max-width: 1200px) {
+  .visual-grid {
+    max-width: none;
+  }
+}
+
 /* ---- List ---- */
 .questions > h1 {
-  font-size: clamp(38px, 5vw, 56px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(33px, 5vw, 56px);
 }
 .questions__intro {
   max-width: 640px;
-  margin: 18px 0 44px;
+  margin-top: 14px;
   font-size: 19px;
   color: var(--ink-soft);
 }
 .questions > section {
-  margin-top: 64px;
-  padding-top: 40px;
-  border-top: 1px solid var(--rule-strong);
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+  gap: 10px 40px;
+  margin-top: 56px;
 }
 .questions h2 {
-  margin-bottom: 28px;
-  font-size: clamp(30px, 4vw, 38px);
-  line-height: 1.2;
+  font-size: 30px;
 }
-.questions > section:last-child h2 {
-  margin-bottom: 10px;
-}
-.questions__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-  gap: 56px 64px;
+.questions ul {
+  list-style: none;
+  padding: 0;
 }
 .entry {
   position: relative; /* the link of the title covers the whole entry */
-  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule-strong);
 }
 .entry h3 {
-  font-size: 26px;
-  line-height: 1.2;
+  font-size: 23px;
+  line-height: 1.25;
 }
-.entry :is(h2, h3) a {
-  color: inherit;
+.entry h3 a {
   text-decoration: none;
 }
-.entry :is(h2, h3) a::after {
+.entry h3 a::after {
   content: "";
   position: absolute;
-  inset: -12px;
-  border-radius: var(--radius-lg);
+  inset: 0;
 }
-.entry:hover :is(h2, h3) a {
+.entry:hover h3 a {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+  text-underline-offset: 4px;
 }
-.entry :is(h2, h3) a:focus-visible {
+.entry h3 a:focus-visible {
   outline: none;
 }
-.entry :is(h2, h3) a:focus-visible::after {
+.entry h3 a:focus-visible::after {
   outline: 3px solid var(--navy);
 }
-.entry__answer {
-  margin: 10px 0 22px;
+.entry > p {
+  grid-column: 1;
+  min-height: 1.6em;
 }
-.entry__answer strong {
-  font-weight: 600;
-}
-.entry__error {
-  margin-top: 10px;
+.entry .area-dots {
+  grid-area: 1 / 2;
+  margin-top: 7px;
 }
 .entry .link-button {
   position: relative; /* above the link that covers the entry */
   z-index: 1;
   min-height: 44px;
 }
-.entry__source {
-  margin-top: 14px;
-  font-size: 15px;
-  color: var(--ink-soft);
-}
-.entry > .skeleton-line {
-  height: 250px;
-  margin-top: 14px;
-}
-.entry--featured {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-  gap: 0 56px;
-  padding: 40px clamp(24px, 4vw, 48px);
-  border-radius: var(--radius-lg);
-  background: var(--ink);
-  --fg: var(--cream);
-  color: var(--fg);
-}
-.entry--featured h2 {
-  align-self: end;
-  margin: 0;
-  color: inherit;
-}
-.entry--featured h2 a::after {
-  inset: 0;
-}
-.entry--featured h2 a:focus-visible::after {
-  outline-offset: 3px;
-}
-.entry--featured .entry__answer {
-  margin: 14px 0 0;
-  font-size: 19px;
-}
-.entry--featured .entry__source {
-  color: var(--rule-strong);
-}
-.entry--featured > p {
-  grid-column: 1;
-}
-.entry--featured .entry__visual,
-.entry--featured > .skeleton-line {
-  grid-column: 2;
-  grid-row: 1 / 4;
-}
-.entry--featured > .skeleton-line {
-  height: 340px;
-  margin: 0;
-}
-.entry--featured .visual {
-  --on: var(--cream);
-  --shape: var(--ink-soft);
-}
 
-@media (max-width: 1200px) {
-  .lens__plate .visual-grid {
-    max-width: none;
-  }
-}
-@media (max-width: 719px) {
+@media (max-width: 860px) {
   .questions > section {
-    margin-top: 48px;
-    padding-top: 32px;
-  }
-  .entry--featured {
-    display: block;
-  }
-  .entry--featured .entry__visual,
-  .entry--featured > .skeleton-line {
-    margin-top: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 44px;
   }
 }
