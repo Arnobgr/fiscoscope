@@ -13,7 +13,9 @@ Nothing is published: the site gets one release at the end.
 - Spec: `docs/superpowers/specs/2026-12-30-lens-redesign-design.md`
 - Plan: `docs/superpowers/plans/2026-12-30-lens-redesign.md` (read "Start here" and "Where things stand")
 
-**Next: step 6, Task 11 of the plan** (Près de chez vous), in a new session.
+Step 6 (Près de chez vous) is built on `dev`, not pushed, and waits for the owner's review.
+
+**Next: owner review 6**, then step 7, Task 12 of the plan (other pages, checks, documentation).
 
 After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 11), 2.5 and 2.3.
 
@@ -26,7 +28,7 @@ After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 1
 
 ## For the user
 
-- Nothing is waiting. To go on: "Implement step 6 of" the plan above.
+- Review step 6: `/finances-locales`, with the pages listed under "Owner review 6" in the plan.
 
 ## Good to know
 
