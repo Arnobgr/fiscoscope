@@ -295,7 +295,7 @@ export function Lens(props: { scene: Scene | null; loading?: boolean; children?:
 
 The prototype (`lens-v5.html`, about 300 lines) already draws this. Useful functions: `pack` (line 149), `at` and the first positions of the dots (just after), `target` (170), `aim` and `draw` (180), `spots` for the labels (189). In `spots`, a label sits at `50 + x × 50 %` of the lens and is as wide as its circle. Rewrite them in TypeScript with the interfaces above; the numbers in the steps below win.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // pack.test.ts, for [235,156,180,89,99,73,35,33,31,69], [899,101], [50,40,29,24,22,15], [35]
@@ -330,12 +330,12 @@ it("hides the groups when it holds a plate", () => { /* children given: no group
 it("says it is loading", () => { /* loading: text "Chargement…", no link */ });
 ```
 
-- [ ] **Step 2: Run** `npx vitest run src/components/lens` — expected: FAIL, modules not found.
-- [ ] **Step 3: Implement `pack.ts`.** For each of 40 starts: place circles of radius `√size` on a spiral, run 350 rounds of pull to the centre (× 0.98) and pairwise separation, find the smallest enclosing circle by moving towards the farthest one (300 steps of `1/(k+1)`), keep the tightest result, and scale it to 0.95. Finish with one separation pass so the no-overlap test holds. Dots follow a sunflower spiral: angle `j × 2.39996`, dot radius `d = min(0.66 × r / √n, 0.12)`, distance `(r − d) × √((j + 0.5) / n)`. Every dot of a scene then has the same size, up to that cap. Do not copy the prototype's sizes (`0.74`, `r × 0.95`): in small groups its dots stick out and fail the test. These values were measured on the four test cases: no dot leaves its circle, and neighbours touch at most slightly.
-- [ ] **Step 4: Implement `dots.ts`.** Move for 1 000 ms, ease `1 − (1 − t)⁴`, from current positions. Before the first scene, the 1 000 dots are grey and spread over the whole lens. Leaving dots move outwards by 2.4 lens radii from their position, and are not `visible` once arrived. Then drift by up to 15 % of a dot's radius, fading out by 5 000 ms after `aim`. `settled` once at rest.
-- [ ] **Step 5: Implement `Lens.tsx` and its CSS.** Canvas is `aria-hidden`, device pixel ratio capped at 2, one `requestAnimationFrame` loop that stops when `settled` or when the tab is hidden, and restarts on `aim` or resize. White circle, 9 px navy rim (6 px on phones), width `min(48vw, 100vh − 190px)`, on phones `min(90vw, 520px)`. With a plate: radius 26 px, 0.8 s. 6 px blur for 0.35 s when the scene key changes. Labels appear after the move, but links work at once. Groups under 100 dots show their name below the group, and on phones only their amount.
-- [ ] **Step 6: Run** the same tests — expected: PASS.
-- [ ] **Step 7: Commit** `feat: the lens`
+- [x] **Step 2: Run** `npx vitest run src/components/lens` — expected: FAIL, modules not found.
+- [x] **Step 3: Implement `pack.ts`.** For each of 40 starts: place circles of radius `√size` on a spiral, run 350 rounds of pull to the centre (× 0.98) and pairwise separation, find the smallest enclosing circle by moving towards the farthest one (300 steps of `1/(k+1)`), keep the tightest result, and scale it to 0.95. Finish with one separation pass so the no-overlap test holds. Dots follow a sunflower spiral: angle `j × 2.39996`, dot radius `d = min(0.66 × r / √n, 0.12)`, distance `(r − d) × √((j + 0.5) / n)`. Every dot of a scene then has the same size, up to that cap. Do not copy the prototype's sizes (`0.74`, `r × 0.95`): in small groups its dots stick out and fail the test. These values were measured on the four test cases: no dot leaves its circle, and neighbours touch at most slightly.
+- [x] **Step 4: Implement `dots.ts`.** Move for 1 000 ms, ease `1 − (1 − t)⁴`, from current positions. Before the first scene, the 1 000 dots are grey and spread over the whole lens. Leaving dots move outwards by 2.4 lens radii from their position, and are not `visible` once arrived. Then drift by up to 15 % of a dot's radius, fading out by 5 000 ms after `aim`. `settled` once at rest.
+- [x] **Step 5: Implement `Lens.tsx` and its CSS.** Canvas is `aria-hidden`, device pixel ratio capped at 2, one `requestAnimationFrame` loop that stops when `settled` or when the tab is hidden, and restarts on `aim` or resize. White circle, 9 px navy rim (6 px on phones), width `min(48vw, 100vh − 190px)`, on phones `min(90vw, 520px)`. With a plate: radius 26 px, 0.8 s. 6 px blur for 0.35 s when the scene key changes. Labels appear after the move, but links work at once. Groups under 100 dots show their name below the group, and on phones only their amount.
+- [x] **Step 6: Run** the same tests — expected: PASS.
+- [x] **Step 7: Commit** `feat: the lens`
 
 ### Task 5: Page layout, spreading colour, area bar
 

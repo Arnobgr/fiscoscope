@@ -1,0 +1,128 @@
+/* The lens: a white eyepiece, 1 000 dots on a canvas, the names of the groups over them. */
+.lens {
+  position: relative;
+  width: max(280px, min(48vw, 100vh - 190px));
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #fff;
+  color: var(--navy);
+  border: 9px solid var(--navy);
+  border-radius: 50%;
+  box-shadow: 0 22px 44px -14px rgba(11, 31, 75, 0.4);
+  transition: border-radius 0.8s var(--ease-out);
+}
+.lens.is-plate {
+  border-radius: 26px;
+}
+.lens canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lens__plate {
+  position: absolute;
+  inset: 0;
+  padding: 26px 28px;
+  overflow: auto;
+}
+.lens__loading {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: 4px 12px;
+  background: #fff;
+  border-radius: 5px;
+}
+
+.lens__groups {
+  list-style: none;
+  padding: 0;
+}
+.lens__groups li {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.lens__groups li > * {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 50%;
+  color: inherit;
+  text-decoration: none;
+}
+.lens__groups a:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: -1px;
+  border-radius: 50%;
+}
+.lens__label {
+  padding: 3px 8px;
+  background: #fff;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.lens__label b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.lens__groups .is-small .lens__label > span {
+  position: absolute;
+  top: calc(100% - 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  background: #fff;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.lens__groups a:hover .lens__label,
+.lens__groups .is-small a:hover .lens__label > span {
+  background: var(--navy);
+  color: #fff;
+}
+/* A small group's name may lie over its neighbour: the one pointed at comes first */
+.lens__groups li:is(:hover, :focus-within) {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Links work at once; their names wait for the dots */
+  .lens__label,
+  .lens__loading {
+    animation: lens-appear 0.3s 0.7s backwards;
+  }
+  .lens__plate {
+    animation: lens-appear 0.5s 0.25s backwards;
+  }
+  @keyframes lens-appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (max-width: 860px) {
+  .lens {
+    width: min(90vw, 520px);
+    border-width: 6px;
+  }
+  .lens__plate {
+    padding: 16px;
+  }
+  .lens__label {
+    padding: 1px 4px;
+  }
+  .lens__label b {
+    font-size: 16px;
+  }
+  .lens__groups .is-small .lens__label > span {
+    display: none; /* listed under the lens */
+  }
+}
