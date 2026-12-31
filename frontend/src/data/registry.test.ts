@@ -22,7 +22,7 @@ describe("registry", () => {
     expect(bySlug("overhead_rate")?.apiId).toBe("kpi_overhead_rate");
   });
   it("buildView produces a KpiView via the entry's adapter", () => {
-    const v = buildView("overhead_rate", overhead as any);
+    const v = buildView("overhead_rate", overhead);
     expect(v.series[0].role).toBe("france");
     expect(v.title).toMatch(/masse salariale publique/i);
     expect(v.title).not.toMatch(/administratif/i);

@@ -10,7 +10,7 @@ describe("api (fixtures mode)", () => {
   });
   it("getKpi returns a raw KPI by apiId", async () => {
     const raw = await getKpi("kpi_overhead_rate");
-    expect((raw as any).kpi_id).toBe("overhead_rate");
+    expect(raw).toMatchObject({ kpi_id: "overhead_rate" });
   });
   it("caches: second call returns same reference", async () => {
     const a = await getKpi("kpi_overhead_rate");

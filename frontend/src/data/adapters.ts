@@ -87,8 +87,8 @@ export function adaptStandard(raw: StdSeriesKpi, b: AdaptBase): KpiView {
 }
 
 export function adaptSustainability(raw: SustainabilityKpi, b: AdaptBase): KpiView {
-  const deficitPeers = (raw.peers as any)?.deficit as Record<string, RawPoint[]> | undefined;
-  const debtPeers = (raw.peers as any)?.debt as Record<string, RawPoint[]> | undefined;
+  const deficitPeers = raw.peers?.deficit;
+  const debtPeers = raw.peers?.debt;
   return {
     slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
     unit: "percent", xKind: "year",

@@ -13,7 +13,7 @@ export const THEMES: { id: ThemeId; label: string }[] = [
   { id: "depenses", label: "Dépenses & résultats" },
 ];
 
-type Adapter = (raw: any, b: AdaptBase) => KpiView;
+type Adapter = (raw: never, b: AdaptBase) => KpiView;
 export interface Entry {
   slug: string; apiId: string; theme: ThemeId; unit: Unit; unitLabel: string;
   title: string; explainer: string; adapter: Adapter;
@@ -70,5 +70,5 @@ export function buildView(slug: string, raw: unknown): KpiView {
   const entry = bySlug(slug);
   if (!entry) throw new Error(`unknown KPI slug: ${slug}`);
   const { slug: s, title, explainer, unit, unitLabel } = entry;
-  return { ...entry.adapter(raw, { slug: s, title, explainer, unit }), unitLabel, raw };
+  return { ...entry.adapter(raw as never, { slug: s, title, explainer, unit }), unitLabel, raw };
 }

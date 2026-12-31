@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { adaptProcurement, adaptStandard, adaptSustainability, perCapitaView, withPerCapita } from "./adapters";
 import procurement from "../fixtures/kpi_procurement_competition.json";
-import type { ProcurementKpi } from "./types";
+import type { MonthlyKpi, OutcomesKpi, ProcurementKpi, TaxExpenditureKpi } from "./types";
 import overhead from "../fixtures/kpi_overhead_rate.json";
 import sustainability from "../fixtures/kpi_sustainability.json";
 import debtService from "../fixtures/kpi_debt_service.json";
@@ -9,7 +9,7 @@ import debtService from "../fixtures/kpi_debt_service.json";
 const base = { slug: "overhead_rate", title: "T", explainer: "E", unit: "percent" as const };
 
 describe("adaptStandard", () => {
-  const v = adaptStandard(overhead as any, base);
+  const v = adaptStandard(overhead as StdSeriesKpi, base);
   it("maps france series first, role france", () => {
     expect(v.series[0].role).toBe("france");
     expect(v.series[0].points[0]).toEqual({ x: 1995, y: 24.11 });
@@ -31,7 +31,7 @@ describe("adaptStandard", () => {
 });
 
 describe("adaptSustainability", () => {
-  const v = adaptSustainability(sustainability as any,
+  const v = adaptSustainability(sustainability as SustainabilityKpi,
     { slug: "sustainability", title: "T", explainer: "E", unit: "percent" });
   it("primary = deficit, comparison = OECD_AVG deficit", () => {
     expect(v.series[0].points.find((p) => p.x === 2024)?.y).toBe(-5.76);
@@ -54,7 +54,7 @@ import taxexp from "../fixtures/kpi_tax_expenditure.json";
 import monthly from "../fixtures/kpi_monthly_execution.json";
 
 describe("adaptOutcomes", () => {
-  const v = adaptOutcomes(outcomes as any,
+  const v = adaptOutcomes(outcomes as OutcomesKpi,
     { slug: "outcomes", title: "T", explainer: "E", unit: "mixed" });
   it("primary = health spend %GDP, secondary = life expectancy", () => {
     expect(v.series[0].points[0]).toEqual({ x: 1995, y: 6.9 });
@@ -66,7 +66,7 @@ describe("adaptOutcomes", () => {
 });
 
 describe("adaptTaxExpenditure", () => {
-  const v = adaptTaxExpenditure(taxexp as any,
+  const v = adaptTaxExpenditure(taxexp as TaxExpenditureKpi,
     { slug: "tax_expenditure", title: "T", explainer: "E", unit: "eur_bn" });
   it("plots total_cost_eur_bn and labels projections in the tooltip", () => {
     expect(v.series[0].points[0]).toEqual({ x: 1999, y: 52.95 });
@@ -84,7 +84,7 @@ describe("adaptTaxExpenditure", () => {
 });
 
 describe("adaptMonthly", () => {
-  const v = adaptMonthly(monthly as any,
+  const v = adaptMonthly(monthly as MonthlyKpi,
     { slug: "monthly_execution", title: "T", explainer: "E", unit: "eur" });
   it("uses a month x-axis with revenue/spending series", () => {
     expect(v.xKind).toBe("month");

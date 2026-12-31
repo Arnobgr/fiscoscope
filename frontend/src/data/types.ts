@@ -36,10 +36,10 @@ export interface ProcurementKpi extends StdSeriesKpi {
   by_category: { year: number; rows: (ProcurementRates & { label: string })[] };
   by_departement: { year: number; min_known: number; rows: (ProcurementRates & { code: string | null; name: string; reason?: string })[] };
 }
-export interface SustainabilityKpi extends StdSeriesKpi {
+export interface SustainabilityKpi extends Omit<StdSeriesKpi, "peers"> {
   debt: { france: RawPoint[] };
   debt_holders?: { france: { non_residents: RawPoint[]; central_bank: RawPoint[]; other_residents: RawPoint[] } };
-  peers?: { deficit?: Record<string, RawPoint[]>; debt?: Record<string, RawPoint[]> } & Record<string, never>;
+  peers?: { deficit?: Record<string, RawPoint[]>; debt?: Record<string, RawPoint[]> };
 }
 export interface PensionsKpi extends StdSeriesKpi {
   pct_gdp: { france: RawPoint[]; peers?: Record<string, RawPoint[]> };

@@ -15,7 +15,6 @@ export function Overview() {
 
   useEffect(() => {
     let alive = true;
-    setCards(null);
     Promise.allSettled(
       REGISTRY.map((e) => getKpi(e.apiId).then((raw) => buildView(e.slug, raw))),
     ).then((results) => {
@@ -31,7 +30,10 @@ export function Overview() {
     return () => { alive = false; };
   }, [reloadKey]);
 
-  const retry = useCallback(() => setReloadKey((k) => k + 1), []);
+  const retry = useCallback(() => {
+    setCards(null);
+    setReloadKey((k) => k + 1);
+  }, []);
 
   const loading = cards === null;
   const allFailed = !!cards && cards.length > 0 && cards.every((c) => !c.ok);
