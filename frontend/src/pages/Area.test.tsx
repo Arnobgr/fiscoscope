@@ -106,6 +106,18 @@ describe("Area", () => {
     await userEvent.click(retry);
     await loaded();
   });
+  it("names every provisional year on the page", async () => {
+    renderAt("/postes/sante");
+    await loaded();
+    expect(plain(document.querySelector("main")!)).toContain("Données provisoires : France (2023, 2024), Allemagne (2024), Espagne (2024).");
+  });
+  it("says so when no year has the detail", async () => {
+    serve((d) => { for (const year of Object.values(d.years)) delete year.FRA.values.GF1002; });
+    renderAt("/postes/sante");
+    expect(await screen.findByText(/n’ont pas pu être chargées/)).toBeInTheDocument();
+    expect(title()).toBe("Santé");
+    expect(screen.queryByText("Chargement…")).toBeNull();
+  });
   it("shows the 404 page for an unknown area", () => {
     renderAt("/postes/xyz");
     expect(title()).toBe("Page introuvable");

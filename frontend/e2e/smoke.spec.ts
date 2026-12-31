@@ -20,6 +20,20 @@ test("an area opens from the lens, and the bar stays whole while going to others
   }
 });
 
+// A frame of the moving dots can come after React has removed the canvas.
+test("leaving a page while its dots move raises no error", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  for (let i = 0; i < 10; i++) {
+    await page.locator(".lens__groups").getByRole("link", { name: /^Santé, / }).click();
+    await expect(page).toHaveURL(/\/postes\/sante$/);
+    await page.locator(".brand").click();
+    await expect(page).toHaveURL(/\/$/);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("no page scrolls sideways on a 360 px phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/postes/sante", "/postes/dette", "/questions", "/questions/combien-coute-la-dette", "/indicateurs", "/kpi/debt_service",

@@ -30,7 +30,7 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
 - **Step 3 (Task 7): done**, commit `b21a0ce`. On `dev`, not pushed. Waiting for owner review 3.
 - **Next: step 4 (Tasks 8 and 9)**, then stop at owner review 4. If the owner accepts step 3, start step 4.
-- **Before Task 8:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; `npx vitest run` passes 281 tests; ESLint reports no error (the 11 older ones are fixed: add none).
+- **Before Task 8:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; `npx vitest run` passes 283 tests; ESLint reports no error (the 11 older ones are fixed: add none).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -653,7 +653,7 @@ it("gives no verdict when savings are negative", ...); // copy of Gironde with v
 
 ### Task 12: Other pages, checks and documentation
 
-**Files:** Modify `src/pages/Methodology.tsx`, `SpendingBreakdown.tsx`, `PerformanceDetail.tsx`, `NotFound.tsx`, `e2e/smoke.spec.ts`, `index.html`, `public/og-image.png`, `DESIGN.md`, `PRODUCT.md`, `CLAUDE.md`, `docs/roadmap.md`, `docs/runtime-discoveries.md`
+**Files:** Modify `src/pages/Methodology.tsx`, `SpendingBreakdown.tsx`, `PerformanceDetail.tsx`, `NotFound.tsx`, `e2e/smoke.spec.ts`, `index.html`, `public/og-image.png`, `README.md`, `DESIGN.md`, `PRODUCT.md`, `CLAUDE.md`, `docs/roadmap.md`, `docs/runtime-discoveries.md`
 
 - [ ] **Step 1: Write the failing end-to-end tests**
 
@@ -678,7 +678,7 @@ test("works with reduced motion", ...);   // page.emulateMedia({ reducedMotion: 
 - [ ] **Step 4: Share image.** A 1 200 × 630 capture of the lens at 2×, no figure in it that could go out of date; update its `alt` texts.
 - [ ] **Step 5: Accessibility pass** at 1 280, 768 and 360 px on every address: contrast on the ten area colours, keyboard path, visible focus, 200 % zoom.
 - [ ] **Step 6: Read** the 20 answers, 10 area verdicts, 4 views and 3 territories against the live API (`VITE_API_BASE=https://fisc.159-69-91-118.sslip.io npm run dev`). List any sentence that is false or awkward.
-- [ ] **Step 7: Documentation.** Rewrite `DESIGN.md` from the shipped CSS. In `PRODUCT.md`, replace the no-verdict position with spec section 8. Update status, page list and copy locations in `CLAUDE.md`, the roadmap, and add Session R to `runtime-discoveries.md`.
+- [ ] **Step 7: Documentation.** Rewrite `DESIGN.md` from the shipped CSS. In `README.md`, replace the "Le trajet" homepage with the lens. In `PRODUCT.md`, replace the no-verdict position with spec section 8. Update status, page list and copy locations in `CLAUDE.md`, the roadmap, and add Session R to `runtime-discoveries.md`.
 - [ ] **Step 8: Run** `npx vitest run && npm run build && npx eslint . && npx playwright test` — expected: all pass.
 - [ ] **Step 9: Commit** `docs: lens redesign, accessibility pass and share image`
 

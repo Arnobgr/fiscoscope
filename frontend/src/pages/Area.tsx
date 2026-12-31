@@ -27,11 +27,13 @@ export function Area() {
 
 function Page({ area }: { area: Stream }) {
   usePageTitle(area.label);
-  const { data, error, retry } = usePayload<SpendingBreakdownData>("spending_breakdown");
+  const { data: payload, error, retry } = usePayload<SpendingBreakdownData>("spending_breakdown");
+  const data = payload && detailedYears(payload).length > 0 ? payload : null;
+  const failed = error || (!!payload && !data);
   const scene = data && sceneOf(area, data);
   const verdict = data && verdictOf(area, data);
   return (
-    <LensPage scene={scene} loading={!data && !error} scale={scaleLinks({ level: 2, area })}
+    <LensPage scene={scene} loading={!data && !failed} scale={scaleLinks({ level: 2, area })}
       below={
         <>
           <div className="lens-page__more">
@@ -48,10 +50,10 @@ function Page({ area }: { area: Stream }) {
       }>
       <h1>{verdict ? <><small>{area.label}</small> {verdict}</> : area.label}</h1>
       {data && <Pairs area={area} year={data.years[lastYear(data)]} countries={[FRANCE, EUROPE]} when={` en ${lastYear(data)}`} />}
-      {error && (
+      {failed && (
         <div className="state state--error">
           <p>Les données de ce poste n’ont pas pu être chargées.</p>
-          <button type="button" className="link-button" onClick={retry}>Réessayer</button>
+          {error && <button type="button" className="link-button" onClick={retry}>Réessayer</button>}
         </div>
       )}
     </LensPage>
@@ -119,8 +121,11 @@ function History({ area, data }: { area: Stream; data: SpendingBreakdownData }) 
     points: years.flatMap((y) => (hasDetail(data.years[y][iso]) ? [{ x: Number(y), y: share(area, data.years[y][iso]) }] : [])),
   });
   const europe = line(EUROPE, "oecd");
-  const countries = [FRANCE, EUROPE, ...EUROSTAT_PEERS];
-  const provisional = countries.filter(([iso]) => data.years[last][iso]?.provisional).map(([, label]) => label);
+  // The curve shows every year of France and Europe; the bars, the last year of the neighbours.
+  const provisional = [FRANCE, EUROPE, ...EUROSTAT_PEERS].flatMap(([iso, label], i) => {
+    const found = (i < 2 ? years : [last]).filter((y) => data.years[y][iso]?.provisional);
+    return found.length ? [`${label} (${found.join(", ")})`] : [];
+  });
   return (
     <div className="lens-page__sheet">
       <section>
@@ -134,7 +139,7 @@ function History({ area, data }: { area: Stream; data: SpendingBreakdownData }) 
         <Pairs area={area} year={data.years[last]} countries={[FRANCE, ...EUROSTAT_PEERS]} />
       </section>
       <p>
-        Source&nbsp;: {data.source}.{provisional.length > 0 && ` Données ${last} provisoires\u00a0: ${provisional.join(", ")}.`}{" "}
+        Source&nbsp;: {data.source}.{provisional.length > 0 && ` Données provisoires\u00a0: ${provisional.join(", ")}.`}{" "}
         <Link to="/depenses">Toutes les lignes et la méthode</Link>
       </p>
     </div>

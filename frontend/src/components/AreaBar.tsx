@@ -14,8 +14,9 @@ export function AreaBar({ area }: { area: Stream }) {
     const current = bar.current?.querySelector<HTMLElement>("[aria-current]");
     if (current) bar.current!.scrollLeft = current.offsetLeft - (bar.current!.clientWidth - current.offsetWidth) / 2;
   }, [data, area]);
-  if (!data) return null;
-  const values = streamValues(data.years[detailedYears(data).at(-1)!].FRA);
+  const year = data && detailedYears(data).at(-1);
+  if (!year) return null;
+  const values = streamValues(data.years[year].FRA);
   return (
     <nav ref={bar} className="area-bar" aria-label="Les postes de dépense">
       {STREAMS.map((s) => (
