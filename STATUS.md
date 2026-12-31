@@ -4,16 +4,16 @@ _Updated 2026-12-31. Keep this under a page. The `finish` skill updates it; Git 
 
 ## Now
 
-**Lens redesign** of the frontend. Steps 1 to 3 of 7 (verdict rules and colours; the
-lens and homepage with four views; the ten area pages) are built on `dev`; steps 2 and 3 are not
-pushed yet. The owner has accepted all three.
+**Lens redesign** of the frontend. Steps 1 to 4 of 7 (verdict rules and colours; the
+lens and homepage with four views; the ten area pages; the question and data pages, the index of
+questions and the dashboard) are built on `dev`; steps 2 to 4 are not pushed yet. The owner has
+accepted the first three; step 4 waits for their review.
 Nothing is published: the site gets one release at the end.
 
 - Spec: `docs/superpowers/specs/2026-12-30-lens-redesign-design.md`
 - Plan: `docs/superpowers/plans/2026-12-30-lens-redesign.md` (read "Start here" and "Where things stand")
 
-**Next: step 4, Tasks 8 and 9 of the plan** (question and data pages, index of questions,
-dashboard), in a new session. Until then, those pages keep their old design.
+**Next: owner review 4, then step 5, Task 10 of the plan** (the two education questions).
 
 After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 11), 2.5 and 2.3.
 
@@ -26,7 +26,7 @@ After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 1
 
 ## For the user
 
-- Nothing is waiting. To go on: "Implement step 4 of" the plan above.
+- Review step 4: the pages to look at are under "Owner review 4" in the plan above.
 
 ## Good to know
 

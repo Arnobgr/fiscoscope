@@ -29,17 +29,18 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
 - **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
 - **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Next: step 4 (Tasks 8 and 9)**, then stop at owner review 4. The owner has accepted everything before it, so nothing blocks it.
-- **Before Task 8:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 283 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
+- **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`. On `dev`, not pushed. **Waiting for owner review 4.**
+- **Next: step 5 (Task 10)**, once the owner has accepted step 4.
+- **Before Task 10:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 302 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
 - Verdicts round as the page does: `wage_ratio` reads "50 € contre 54 €". A deficit compared with its own past is worded as a deficit. A gap of exactly 6 % is not comparable.
 - `num` in `format.ts` writes thousands with `\u00a0`, no longer U+202F.
 - `--ink-soft` is a soft navy (`#424d6e`), `--taupe` is the grey of averages (`#6d6a60`), `--sand` and `--rule-strong` are the same colour.
-- `body`, links and the focus outline use `--fg`. A dark panel sets `--fg: var(--cream); color: var(--fg)` on itself (see `.entry--featured`). Most other text uses `--ink` or `--ink-soft`, which stay navy on any background.
+- `body`, links and the focus outline use `--fg`. A dark panel sets `--fg: var(--cream); color: var(--fg)` on itself. Most other text uses `--ink` or `--ink-soft`, which stay navy on any background.
 - The chart's vertical axis is 76 px wide: narrower cuts the minus signs off.
-- `side`, `areaVerdict`, `yardstick`, `streamEffort` and the area colours exist and are tested. Only `yardstick` is not used by a page yet: Task 8 does it.
+- `side`, `areaVerdict`, `yardstick`, `streamEffort` and the area colours exist and are tested.
 
 What step 2 left, where it differs from the text of Tasks 3 to 6:
 
@@ -60,6 +61,18 @@ What step 3 left, where it differs from the text of Task 7:
 - The area bar must have no vertical overflow: it would scroll when a link takes the focus. The current area is taller, not moved.
 - An area page names every provisional year it shows, and gives an error message when no year has the detail (`detailedYears` is empty).
 - In `Lens`, the drawing loop keeps the canvas in a variable: React clears the ref before the last frame. A browser test covers it.
+
+What step 4 left, where it differs from the text of Tasks 8 and 9:
+
+- `Question.visual` is `"line"` (the KPI's curve with its average) or a function that returns a drawing; `page` is gone. Every grid has ten columns; `perRow` is gone.
+- `verdictOf(question, view, show?)`: question pages write the yardstick as the answer is (4,20 €), dashboard cards in the unit of their own figure (4,20 %).
+- `nextQuestions` starts after the current question and wraps round, so that every question is linked from another.
+- Without an area, ×1 goes back to the question's own view; with one, to `/`.
+- An unknown `/kpi/x` shows the 404 page.
+- The plate is square above 1 200 px and its chart fills it (`.chart__plot`); below, it is as tall as its content. Drawings in it use `--edge`, the area's colour at 3:1 on white.
+- KPI pages: a chart with one line is filled. The explanation follows the chart on narrow screens. `ValuesTable` lists the values of the chart in the lens, not those of the charts below it.
+- "Pour situer ce chiffre" and "Vérifier par soi-même" are gone; the source is under the limits.
+- The minus sign of titles and figures comes from a system font (`@font-face "Minus"` in `tokens.css`): Gloock's is a hairline, and −5,07 % read as 5,07 %.
 
 ## Traps in this codebase
 
@@ -547,7 +560,7 @@ export function nextQuestions(q: Question, area?: Stream): Question[]; // up to 
 - Every `edge` colour of `streams.ts` reaches 3:1 on white. The `color` of some areas does not.
 - Keep: the `h1` before the data and the same element after it (`App.test.tsx`); the "€ par habitant" switch, which keeps `?poste=`; the text version of the chart (`sr-only`, in `QuestionPage`); `notice` on both pages.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 expect(verdict("performance")).toBe("Repère : les objectifs que l’État s’est fixés.");
@@ -559,10 +572,10 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 // KpiDetail: keeps every existing assertion; adds the values table (2025, 4,20 %, 4,08 %) and ×100 linking to the question
 ```
 
-- [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.3 and 6.4. The question is the small first line of the `h1`; the answer is its large text. The KPI page keeps its "← Tous les indicateurs" link. Block titles: "À regarder ensuite", "Ce que ce chiffre ne dit pas". The chart is the plate; on the question page `compare={false}` with the average shown, `fill` = `--area`. `VisualFigure` colours: `on` navy, or the area's colour when its edge reaches 3:1; sand otherwise. On phones the order is answer, chart, references, next questions: put the plate after the text's first block with CSS grid areas, keeping the reading order in the DOM the same. While loading, the `h1` shows the question alone. Remove the temporary `is-sheet` class of Task 5 and its CSS.
-- [ ] **Step 4: Run** `npx vitest run` — expected: PASS.
-- [ ] **Step 5: Commit** `feat: questions and their data inside the lens`
+- [x] **Step 2: Run** — expected: FAIL.
+- [x] **Step 3: Implement** spec 6.3 and 6.4. The question is the small first line of the `h1`; the answer is its large text. The KPI page keeps its "← Tous les indicateurs" link. Block titles: "À regarder ensuite", "Ce que ce chiffre ne dit pas". The chart is the plate; on the question page `compare={false}` with the average shown, `fill` = `--area`. `VisualFigure` colours: `on` navy, or the area's colour when its edge reaches 3:1; sand otherwise. On phones the order is answer, chart, references, next questions: put the plate after the text's first block with CSS grid areas, keeping the reading order in the DOM the same. While loading, the `h1` shows the question alone. Remove the temporary `is-sheet` class of Task 5 and its CSS.
+- [x] **Step 4: Run** `npx vitest run` — expected: PASS.
+- [x] **Step 5: Commit** `feat: questions and their data inside the lens`
 
 ### Task 9: Index of questions and dashboard
 
@@ -579,7 +592,7 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 - `/questions` and `/indicateurs` have no level: cream page, no lens, no scale.
 - Tests to update, besides those named in Step 3: `Overview.test.tsx` ("10 KPI cards" in its title, 18 in its body; the teaser link goes to "/"), `Questions.test.tsx` (counts drawings, expects the debt first), `KpiCard.test.tsx`. The page title "Les questions" becomes "Toutes les questions".
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 // Questions: h1 "Toutes les questions"; h2 are the four view labels then "Et près de chez moi ?"; every question appears once,
@@ -588,10 +601,10 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 // "Intérêts de la dette" and its yardstick sentence; the tax card has no dot; the existing failure tests still pass
 ```
 
-- [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.5 and 6.6. The order of `/questions` is that of `questionsOf`, first view only, and `FEATURED` leaves `questions.ts`. The dashboard keeps `theme` and `THEMES` of `registry.ts` (owner, 2026-12-31). The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict").
-- [ ] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS.
-- [ ] **Step 5: Commit** `feat: index of questions by view, restyled dashboard`
+- [x] **Step 2: Run** — expected: FAIL.
+- [x] **Step 3: Implement** spec 6.5 and 6.6. The order of `/questions` is that of `questionsOf`, first view only, and `FEATURED` leaves `questions.ts`. The dashboard keeps `theme` and `THEMES` of `registry.ts` (owner, 2026-12-31). The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict").
+- [x] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS.
+- [x] **Step 5: Commit** `feat: index of questions by view, restyled dashboard`
 
 **Owner review 4** (spec step 4). Pages to look at, and to give the owner: `/questions`; `/questions/combien-coute-la-dette?poste=dette` and the same without `?poste=` (navy); `/questions/l-etat-atteint-il-ses-propres-objectifs` (a drawing, not a line); `/questions/d-ou-vient-le-deficit` (no yardstick); `/kpi/debt_service?poste=dette`; `/kpi/debt_service?vue=habitant`; `/kpi/procurement_competition` (tables); `/indicateurs`.
 
