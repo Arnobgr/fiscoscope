@@ -33,12 +33,13 @@ export function fmtNumber(v: number): string {
 }
 // Headline figure (card and detail callout).
 export function fmtHeadline(v: number, unit: string): string {
-  return ["eur", "eur_bn", "eur_hab", "years", "ratio", "pp"].includes(unit) ? fmtValue(v, unit) : fmtPercent(v); // e.g. "mixed": %
+  return ["eur", "eur_bn", "eur_hab", "years", "ratio", "pp", "percent1"].includes(unit) ? fmtValue(v, unit) : fmtPercent(v); // e.g. "mixed": %
 }
 // Chart tooltip value for a KPI unit. "eur" series are raw euros → shown in Md€.
 export function fmtValue(v: number, unit: string): string {
   switch (unit) {
     case "percent": return fmtPercent(v);
+    case "percent1": return fmtPercent(v, 1);
     case "eur_bn": return fmtEurBn(v);
     case "eur": return fmtEurBn(v / 1e9);
     case "eur_hab": return fmtEurHab(v);
@@ -52,7 +53,8 @@ export function fmtValue(v: number, unit: string): string {
 // Shorter variant for chart axis ticks.
 export function fmtAxis(v: number, unit: string): string {
   switch (unit) {
-    case "percent": return `${num(v, 0, 1)}\u00a0%`;
+    case "percent":
+    case "percent1": return `${num(v, 0, 1)}\u00a0%`;
     case "eur_bn": return `${num(v, 0, 0)}\u00a0Md€`;
     case "eur": return `${num(v / 1e9, 0, 0)}\u00a0Md€`;
     case "eur_hab": return Math.abs(v) >= 10000 ? `${num(v / 1000, 0, 1)}\u00a0k€` : `${num(v, 0, 0)}\u00a0€`;
@@ -102,12 +104,13 @@ export function fmtDateFr(iso: string): string {
 }
 export type YoyDir = "up" | "down" | "flat";
 // `unit` "ratio" → YoY is a delta of multiples (×), shown without a "%" suffix;
-// "percent"/"pp" → a difference of two rates, in points (pt), not a relative %;
+// "percent"/"percent1"/"pp" → a difference of two rates, in points (pt), not a relative %;
 // "eur_hab" → a delta in euros per inhabitant; others ("eur", "eur_bn") → a relative %.
 export function fmtYoy(v: number, unit?: string): { text: string; dir: YoyDir } {
+  if (unit === "percent1") v = Math.round(v * 10) / 10;
   const dir: YoyDir = v > 0 ? "up" : v < 0 ? "down" : "flat";
   const sign = v > 0 ? "+" : ""; // negatives carry U+2212 via num()
   if (unit === "eur_hab") return { text: `${sign}${fmtEurHab(v)}`, dir };
-  const suffix = unit === "ratio" ? "×" : unit === "percent" || unit === "pp" ? "\u00a0pt" : "\u00a0%";
+  const suffix = unit === "ratio" ? "×" : unit === "percent" || unit === "percent1" || unit === "pp" ? "\u00a0pt" : "\u00a0%";
   return { text: `${sign}${num(v, 1, 2)}${suffix}`, dir }; // 1–2 decimals (e.g. +1,2 / −0,41)
 }

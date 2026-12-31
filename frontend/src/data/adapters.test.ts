@@ -244,11 +244,11 @@ describe("education, read from the spending breakdown", () => {
   const raw = () => structuredClone(spending) as unknown as SpendingBreakdownData;
   const plain = (s?: string) => s?.replace(/\s/g, " ");
   it("gives the effort in % of GDP since 1995, and Europe since 2010", () => {
-    const v = adaptEducationEffort(raw(), base);
+    const v = adaptEducationEffort(raw(), { ...base, unit: "percent1" });
     expect(v.series[0].points[0]).toMatchObject({ x: 1995, y: expect.closeTo(5.76, 2) });
     expect(v.comparison).toMatchObject({ id: "EU27_AVG", label: "Moyenne UE à 27" });
     expect(v.comparison!.points[0].x).toBe(2010);
-    expect(v.latest).toMatchObject({ year: 2024, value: expect.closeTo(5.09, 2), unit: "percent", yoy: expect.closeTo(0.08, 2) });
+    expect(v.latest).toMatchObject({ year: 2024, value: expect.closeTo(5.09, 2), unit: "percent1", yoy: expect.closeTo(0.08, 2) });
     expect(plain(v.context)).toBe("−0,2 point en dix ans (2014–2024).");
     expect(v.source).toMatch(/^Eurostat/);
   });
@@ -273,6 +273,12 @@ describe("education, read from the spending breakdown", () => {
       ["Collège et lycée", "42,91 %", "36,29 %"], ["Maternelle et primaire", "28,38 %", "34,69 %"],
       ["Services annexes (cantines, transports…)", "13,47 %", "6,83 %"], ["Enseignement supérieur", "8,28 %", "15,96 %"], ["Autres", "6,96 %", "6,22 %"],
     ]);
+  });
+  it("says which figures of the levels are provisional", () => {
+    const note = (change: (d: SpendingBreakdownData) => void = () => {}) => { const d = raw(); change(d); return plain(adaptEducationLevels(d, base).tables![0].note); };
+    expect(note()).toMatch(/comptée ici\. Données provisoires pour la France\.$/);
+    expect(note((d) => { d.years["2024"].EU27_AVG.provisional = true; })).toMatch(/Données provisoires pour la France et l’UE à 27\.$/);
+    expect(note((d) => { d.years["2024"].FRA.provisional = false; })).toMatch(/comptée ici\.$/);
   });
   it("writes n.d. for Europe when it is missing", () => {
     const d = raw();

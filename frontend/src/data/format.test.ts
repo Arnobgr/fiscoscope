@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fmtPercent, fmtEurBn, fmtEurHab, fmtYears, fmtRatio, fmtNumber, fmtDateFr, fmtYoy, fmtValue, fmtAxis, fmtContext } from "./format";
+import { fmtPercent, fmtEurBn, fmtEurHab, fmtYears, fmtRatio, fmtNumber, fmtDateFr, fmtYoy, fmtValue, fmtAxis, fmtContext, fmtHeadline } from "./format";
 
 const NB = "\u00a0"; // no-break space — thousands grouping, as in the written "1 000"
 const MIN = "−"; // U+2212 minus sign (not ASCII hyphen)
@@ -103,5 +103,13 @@ describe("fmtContext (roadmap 2.4)", () => {
     expect(fmtContext({ change_10y: { from_year: 2014, change: 18.7 } }, "percent")).toBe("+18,7\u00a0points en dix ans (2014–2024).");
     expect(fmtContext({ change_10y: { from_year: 2014, change: -0.29 } }, "ratio")).toBe(`${MIN}0,3× en dix ans (2014–2024).`);
     expect(fmtContext({ change_10y: { from_year: 2014, change: 0.04 } }, "percent")).toBe("Quasiment inchangé en dix ans (2014–2024).");
+  });
+});
+
+describe("percent1, a share published with one decimal", () => {
+  it("never shows a second decimal", () => {
+    expect([fmtValue(5.0946, "percent1"), fmtHeadline(5.0107, "percent1"), fmtAxis(6, "percent1")]).toEqual([`5,1${NB}%`, `5,0${NB}%`, `6${NB}%`]);
+    expect(fmtYoy(0.0839, "percent1")).toEqual({ text: `+0,1${NB}pt`, dir: "up" });
+    expect(fmtYoy(-0.04, "percent1")).toEqual({ text: `0,0${NB}pt`, dir: "flat" });
   });
 });

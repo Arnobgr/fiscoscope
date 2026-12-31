@@ -27,6 +27,11 @@ describe("registry", () => {
     expect(v.title).toMatch(/masse salariale publique/i);
     expect(v.title).not.toMatch(/administratif/i);
   });
+  it("explains how the education figures are worked out, which their payload does not say", () => {
+    expect(bySlug("education_effort")!.explainer).toMatch(/Calcul\s: .*PIB/);
+    expect(bySlug("education_levels")!.explainer).toMatch(/«\s?Autres\s?» réunit/);
+    for (const slug of ["education_effort", "education_levels"]) expect(bySlug(slug)!.explainer).toMatch(/la méthode donnée plus bas est la sienne/);
+  });
   it("names the COFOG functions instead of calling them productive", () => {
     const title = bySlug("productive_spend")!.title;
     expect(title).toBe("Affaires économiques, environnement et logement");

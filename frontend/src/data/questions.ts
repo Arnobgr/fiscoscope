@@ -199,15 +199,14 @@ const ENTRIES: (Question | Pending)[] = [
       const [before, now] = [first.x, year].map((y) => years[y].FRA.values.GF09[0]);
       const change = compare(value, first.y, 1);
       return {
-        lead: `${change === "moins" ? "Oui" : "Non"}, en part de la richesse produite\u00a0: ${fmtAxis(value, "percent")} du PIB en ${year},`,
-        rest: `${change === "autant" ? "comme" : `contre ${fmtAxis(first.y, "percent")}`} en ${first.x}. `
+        lead: `${change === "moins" ? "Oui" : "Non"}, en part de la richesse produite\u00a0: ${fmtValue(value, "percent1")} du PIB en ${year},`,
+        rest: `${change === "autant" ? "comme" : `contre ${fmtValue(first.y, "percent1")}`} en ${first.x}. `
           + `En euros courants, la dépense est ${change === "moins" && now > before ? "pourtant " : ""}passée de ${fmtNumber(before)} à ${fmtNumber(now)}\u00a0milliards.`,
       };
     },
     visual: "line",
     chartTitle: "Dépense publique d’éducation, en % du PIB",
-    unit: "percent",
-    figure: (v) => fmtAxis(v, "percent"),
+    unit: "percent1",
     of: "du PIB",
     references: ["tenYearsAgo", "average"],
     limits: "Une part qui baisse n’est pas un budget qui baisse\u00a0: il suffit que le PIB augmente plus vite. Ce chiffre ne tient pas compte du nombre d’élèves, et ne dit rien de leurs résultats.",
@@ -228,7 +227,7 @@ const ENTRIES: (Question | Pending)[] = [
       };
     },
     visual: (view) => {
-      const { year, rows } = levelsOf(view);
+      const { year, rows, provisional } = levelsOf(view);
       const pairs = rows.map(({ id, label, france, average }) => ({
         label, france: Math.round(france), average: average === undefined ? undefined : Math.round(average),
         warning: id === "higher" && average !== undefined ? HIGHER_WARNING : undefined,
@@ -241,7 +240,7 @@ const ENTRIES: (Question | Pending)[] = [
         `${p.label}\u00a0: France ${fmtEurHab(p.france)}${p.average === undefined ? "" : `, UE à 27 ${fmtEurHab(p.average)}`}.${p.warning ? ` ${p.warning}` : ""}`);
       return {
         kind: "pairs", rows: pairs, alt: `En ${year}. ${inWords.join(" ")}`,
-        note: `En ${year}.${totals.length ? ` Parts arrondies\u00a0: leur total est de ${totals.join(" et ")}.` : ""}`,
+        note: `En ${year}.${provisional}${totals.length ? ` Parts arrondies\u00a0: leur total est de ${totals.join(" et ")}.` : ""}`,
       };
     },
     chartTitle: "Répartition de 100\u00a0€ de dépense publique d’éducation",

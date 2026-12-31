@@ -373,11 +373,11 @@ export function adaptEducationEffort(raw: SpendingBreakdownData, b: AdaptBase): 
   const line = (rows: ReturnType<typeof effort>): ViewPoint[] =>
     rows.map((r) => ({ x: r.year, y: r.value, ...(r.provisional && { note: "provisoire" }) }));
   const france = effort("FRA"), europe = effort("EU27_AVG");
-  const latest = latestFrom(france, "percent")!;
+  const latest = latestFrom(france, b.unit)!;
   const then = france.find((r) => r.year === latest.year - 10);
   return {
     slug: b.slug, apiId: "spending_breakdown", title: b.title, explainer: b.explainer,
-    unit: "percent", xKind: "year",
+    unit: b.unit, xKind: "year",
     series: [{ id: "france", label: "France", role: "france", points: line(france) }],
     comparison: europe.length ? { id: "EU27_AVG", label: "Moyenne UE à 27", role: "oecd", points: line(europe) } : undefined,
     latest,
@@ -403,10 +403,11 @@ export function educationLevels({ years }: SpendingBreakdownData) {
     (codes.reduce((sum, code) => sum + (values[code]?.[0] ?? 0), 0) / values.GF09[0]) * 100; // zero amounts are absent
   const rows = LEVELS.map(({ id, label, codes }) => (
     { id, label, france: share(france, codes), average: isSplit(europe) ? share(europe, codes) : undefined }));
-  return { year: Number(year), rows };
+  const provisional = [france.provisional && "la France", isSplit(europe) && europe.provisional && "l’UE à 27"].filter(Boolean);
+  return { year: Number(year), rows, provisional: provisional.length ? ` Données provisoires pour ${provisional.join(" et ")}.` : "" };
 }
 export function adaptEducationLevels(raw: SpendingBreakdownData, b: AdaptBase): KpiView {
-  const { year, rows } = educationLevels(raw);
+  const { year, rows, provisional } = educationLevels(raw);
   const [secondary, primary] = rows;
   return {
     slug: b.slug, apiId: "spending_breakdown", title: b.title, explainer: b.explainer,
@@ -414,7 +415,7 @@ export function adaptEducationLevels(raw: SpendingBreakdownData, b: AdaptBase): 
     series: [], // a single year: a table, no curve
     tables: [{
       title: `Dépense d’éducation par niveau, ${year} (% du total)`,
-      note: "L’enseignement supérieur est à comparer avec prudence\u00a0: la recherche universitaire n’est pas toujours comptée ici.",
+      note: `L’enseignement supérieur est à comparer avec prudence\u00a0: la recherche universitaire n’est pas toujours comptée ici.${provisional}`,
       columns: ["Niveau", "France", "Moyenne UE à 27"],
       rows: rows.map((r) => [r.label, fmtPercent(r.france), r.average === undefined ? "n.d." : fmtPercent(r.average)]),
     }],

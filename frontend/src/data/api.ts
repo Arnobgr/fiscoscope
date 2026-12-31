@@ -12,19 +12,21 @@ async function fixture(name: string): Promise<unknown> {
   return hit();
 }
 
-let cache = new Map<string, unknown>();
+let cache = new Map<string, Promise<unknown>>(); // the requests, so that two components asking at once share one
 export function _resetCache() { cache = new Map(); }
 
-async function load(name: string, apiPath: string): Promise<unknown> {
-  if (cache.has(name)) return cache.get(name);
-  const value = BASE
-    ? await fetch(`${BASE}${apiPath}`).then((r) => {
+function load(name: string, apiPath: string): Promise<unknown> {
+  const hit = cache.get(name);
+  if (hit) return hit;
+  const request = BASE
+    ? fetch(`${BASE}${apiPath}`).then((r) => {
         if (!r.ok) throw new Error(`${apiPath} -> ${r.status}`);
         return r.json();
       })
-    : await fixture(name);
-  cache.set(name, value);
-  return value;
+    : fixture(name);
+  cache.set(name, request);
+  request.catch(() => cache.delete(name)); // a retry asks again
+  return request;
 }
 
 export async function getMeta(): Promise<Meta> {

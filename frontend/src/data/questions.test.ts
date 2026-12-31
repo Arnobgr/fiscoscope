@@ -157,7 +157,7 @@ describe("education", () => {
       ["Collège et lycée", 43, 36], ["Maternelle et primaire", 28, 35], ["Services annexes (cantines, transports…)", 13, 7],
       ["Enseignement supérieur", 8, 16], ["Autres", 7, 6],
     ]);
-    expect(plain(visual("education_levels").note!)).toBe("En 2024. Parts arrondies : leur total est de 99 € pour la France.");
+    expect(plain(visual("education_levels").note!)).toBe("En 2024. Données provisoires pour la France. Parts arrondies : leur total est de 99 € pour la France.");
   });
   it("warns about higher education beside its bar and in words, and never judges it", () => {
     const warning = "À comparer avec prudence : la recherche universitaire n’est pas toujours comptée ici.";
@@ -185,7 +185,7 @@ describe("education", () => {
       expect(rows(change).map((r) => r.average)).toEqual(Array(5).fill(undefined));
       expect(say("education_levels", change) + JSON.stringify(visual("education_levels", change))).not.toMatch(/NaN|undefined|null|Europe|UE/);
     }
-    expect(verdict("education_effort", noEurope)).toBe("Au-dessus de la moyenne de l’UE à 27 : 5 % contre 4,7 % en 2023."); // the last year both have
+    expect(verdict("education_effort", noEurope)).toBe("Au-dessus de la moyenne de l’UE à 27 : 5,0 % contre 4,7 % en 2023."); // the last year both have
   });
   it("reads a missing code as zero", () => {
     expect(rows((r) => expect(france(r)).not.toHaveProperty("GF0907")).at(-1)).toMatchObject({ label: "Autres", france: 7 });

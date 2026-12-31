@@ -94,7 +94,7 @@ function LineChart({ question, view }: { question: Question; view: KpiView }) {
     const known = points.filter((p) => p.y != null);
     const low = known.reduce((a, b) => (b.y! < a.y! ? b : a));
     const key = known.filter((p, i) => i === 0 || p === low || i === known.length - 1);
-    return `${label}\u00a0: ${key.map((p) => `${question.figure?.(p.y!) ?? fmtValue(p.y!, question.unit)} en ${p.x}`).join(", ")}.`;
+    return `${label}\u00a0: ${key.map((p) => `${fmtValue(p.y!, question.unit)} en ${p.x}`).join(", ")}.`;
   }).join(" ");
   return (
     <>

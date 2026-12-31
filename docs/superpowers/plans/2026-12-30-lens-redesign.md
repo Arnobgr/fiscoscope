@@ -30,9 +30,9 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Step 5 (Task 10): done**, commit `d6609e5`. On `dev`, not pushed. **Waiting for owner review 5.**
+- **Step 5 (Task 10): done**, commit `d6609e5`, and the fixes of a review after it. On `dev`, not pushed. **Waiting for owner review 5.**
 - **Next, once the owner has accepted step 5: step 6 (Task 11)**, then stop at owner review 6.
-- **Before Task 11:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 325 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
+- **Before Task 11:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 330 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -82,7 +82,9 @@ What step 5 left, where it differs from the text of Task 10:
 - `education_levels` uses the last year that France splits by level: the pipeline can publish a year with functions only. Europe without the split counts as missing.
 - The rounding note names the country ("99 € pour la France"): Europe's shares add up to 100.
 - Limits of the effort: "il suffit que le PIB augmente plus vite" replaces "le PIB a augmenté plus vite", which would be wrong the day the share rises.
-- The curve in words (`LineChart`) uses `question.figure` when there is one.
+- `education_effort` has the unit `percent1`: one decimal everywhere, as Eurostat publishes it. It is worked out from a share of GDP rounded to one decimal, so a second one would be a guess.
+- The levels say which figures are provisional. Both explanations say how the figures are worked out: the method of the payload describes `/depenses`.
+- `load` in `api.ts` caches the request, not the answer: two KPIs now share a payload, which was downloaded twice.
 - A KPI with `series: []` shows its first table in the lens (`KpiDetail`).
 
 ## Traps in this codebase

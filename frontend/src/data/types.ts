@@ -131,7 +131,7 @@ export interface SpendingBreakdownData {
 }
 
 // ---- Normalized view model (what components consume) --------------------
-export type Unit = "percent" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed" | "per100"; // per100: a percentage written as euros out of 100 €
+export type Unit = "percent" | "percent1" | "pp" | "eur_bn" | "years" | "eur" | "eur_hab" | "ratio" | "mixed" | "per100"; // percent1: known to one decimal only; per100: a percentage written as euros out of 100 €
 export type XKind = "year" | "month";
 export interface ViewPoint { x: number | string; y: number | null; note?: string } // null: a gap in the line; note: shown in the tooltip
 export interface ViewSeries { id: string; label: string; role: "france" | "oecd" | "peer" | "secondary"; points: ViewPoint[] }

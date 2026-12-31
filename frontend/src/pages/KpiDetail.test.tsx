@@ -81,7 +81,7 @@ describe("KpiDetail", () => {
   it("shows the effort on education by year, the provisional ones marked", async () => {
     renderAt("education_effort");
     const table = await screen.findByRole("table", { name: "Toutes les valeurs" });
-    expect(within(table).getAllByRole("row")[1]).toHaveTextContent(/^20245,09 % \(provisoire\)4,74 %$/);
+    expect(within(table).getAllByRole("row")[1]).toHaveTextContent(/^20245,1 % \(provisoire\)4,7 %$/);
   });
   it("offers to retry when the data fails to load", async () => {
     vi.spyOn(api, "getKpi").mockRejectedValueOnce(new Error("down"));
