@@ -36,15 +36,16 @@ describe("areaVerdict", () => {
     expect(areaVerdict(-1, 1)).toBe("Une plus petite part qu’en Europe, mais un effort plus grand.");
     expect(areaVerdict(-1, 0)).toBe("Une plus petite part qu’en Europe, pour un effort comparable.");
     expect(areaVerdict(-1, -1)).toBe("Une plus petite part qu’en Europe, et un effort plus faible.");
-    expect(areaVerdict(0, 1)).toBe("La même part qu’en Europe, mais un effort plus grand.");
-    expect(areaVerdict(0, 0)).toBe("La même part qu’en Europe, et le même effort.");
-    expect(areaVerdict(0, -1)).toBe("La même part qu’en Europe, mais un effort plus faible.");
+    expect(areaVerdict(0, 1)).toBe("Une part comparable à l’Europe, mais un effort plus grand.");
+    expect(areaVerdict(0, 0)).toBe("Une part et un effort comparables à l’Europe.");
+    expect(areaVerdict(0, -1)).toBe("Une part comparable à l’Europe, mais un effort plus faible.");
     expect(areaVerdict(1, 1)).toBe("Une plus grande part qu’en Europe, et un effort plus grand.");
     expect(areaVerdict(1, 0)).toBe("Une plus grande part qu’en Europe, pour un effort comparable.");
     expect(areaVerdict(1, -1)).toBe("Une plus grande part qu’en Europe, mais un effort plus faible.");
   });
   it("says only what it knows", () => {
     expect(areaVerdict(1, null)).toBe("Une plus grande part qu’en Europe.");
+    expect(areaVerdict(0, null)).toBe("Une part comparable à l’Europe.");
     expect(areaVerdict(null, 1)).toBeUndefined();
   });
 });

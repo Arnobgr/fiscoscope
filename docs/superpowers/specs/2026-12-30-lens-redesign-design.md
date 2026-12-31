@@ -284,10 +284,14 @@ Area sentence, built from the two comparisons:
 | Share | Effort | Verdict |
 |---|---|---|
 | lower | higher | Une plus petite part qu'en Europe, mais un effort plus grand. |
-| same | higher | La même part qu'en Europe, mais un effort plus grand. |
+| same | higher | Une part comparable à l'Europe, mais un effort plus grand. |
+| same | same | Une part et un effort comparables à l'Europe. |
 | higher | higher | Une plus grande part qu'en Europe, et un effort plus grand. |
 | lower | same | Une plus petite part qu'en Europe, pour un effort comparable. |
 | *others* | | Same pattern, all nine cases covered and tested |
+
+"Same" is written "comparable", never "la même": the two figures often differ a little (156 € against
+150 €) and are shown just below (owner, 2026-12-31).
 
 For questions, use the average when the payload has one, otherwise the value ten years
 earlier, otherwise the start of the series.

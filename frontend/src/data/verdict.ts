@@ -17,9 +17,9 @@ export function side(value: number, yardstick: number, show: (v: number) => stri
 // `effort` null: the share half alone. `share` null: no verdict.
 export function areaVerdict(share: Side | null, effort: Side | null): string | undefined {
   if (share === null) return undefined;
-  const part = `${{ [-1]: "Une plus petite", 0: "La même", 1: "Une plus grande" }[share]} part qu’en Europe`;
+  const part = { [-1]: "Une plus petite part qu’en Europe", 0: "Une part comparable à l’Europe", 1: "Une plus grande part qu’en Europe" }[share];
   if (effort === null) return `${part}.`;
-  if (effort === 0) return share === 0 ? `${part}, et le même effort.` : `${part}, pour un effort comparable.`;
+  if (effort === 0) return share === 0 ? "Une part et un effort comparables à l’Europe." : `${part}, pour un effort comparable.`;
   return `${part}, ${share === effort ? "et" : "mais"} un effort plus ${effort === 1 ? "grand" : "faible"}.`;
 }
 
