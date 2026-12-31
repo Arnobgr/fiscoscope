@@ -351,7 +351,7 @@ it("says it is loading", () => { /* loading: text "Chargement…", no link */ })
 <Flood color={string} />
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 it("shows the bar only once an area is open", async () => {
@@ -371,17 +371,17 @@ it("moves focus to the title on a new page", async () => {
 });
 ```
 
-- [ ] **Step 2: Run** `npx vitest run src/App.test.tsx src/components/AreaBar.test.tsx` — expected: FAIL.
-- [ ] **Step 3: Implement.** `AppShell` calls `where(pathname, search)` and sets `--bg`, `--fg`, `--area` (cream/navy/navy; navy/white/navy; area colour/ink/colour). `Flood` is a fixed layer behind the page: a new colour grows as a `clip-path` circle for 0.85 s from the last pointer position, or from the centre for the keyboard; nothing animates on first load or with reduced motion. A link of the bar goes to `/postes/<id>`. Every page has its `h1` from the first render, before its data: on the homepage "1\u00a0000\u00a0€ d’argent public", on an area its label, on a question the question. Focus goes to `h1` (`tabIndex={-1}`, `preventScroll`) in the existing effect of `App.tsx`, on new paths only. `Scale`: `<nav aria-label="Grossissement">`, current level `aria-current="step"`, unreachable levels as plain text. The bar is fixed at the bottom, 58 px high, widths in proportion with a 62 px minimum, current area raised 14 px; on phones it scrolls sideways with 44 px targets and brings the current area into view. The page keeps enough bottom padding for it.
+- [x] **Step 2: Run** `npx vitest run src/App.test.tsx src/components/AreaBar.test.tsx` — expected: FAIL.
+- [x] **Step 3: Implement.** `AppShell` calls `where(pathname, search)` and sets `--bg`, `--fg`, `--area` (cream/navy/navy; navy/white/navy; area colour/ink/colour). `Flood` is a fixed layer behind the page: a new colour grows as a `clip-path` circle for 0.85 s from the last pointer position, or from the centre for the keyboard; nothing animates on first load or with reduced motion. A link of the bar goes to `/postes/<id>`. Every page has its `h1` from the first render, before its data: on the homepage "1\u00a0000\u00a0€ d’argent public", on an area its label, on a question the question. Focus goes to `h1` (`tabIndex={-1}`, `preventScroll`) in the existing effect of `App.tsx`, on new paths only. `Scale`: `<nav aria-label="Grossissement">`, current level `aria-current="step"`, unreachable levels as plain text. The bar is fixed at the bottom, 58 px high, widths in proportion with a 62 px minimum, current area raised 14 px; on phones it scrolls sideways with 44 px targets and brings the current area into view. The page keeps enough bottom padding for it.
 
   Four things the current code makes easy to miss:
   - `body` reads `--bg` and `--fg` from `:root`, so values set on `.app-shell` do not reach it. `.app-shell` needs its own `color: var(--fg)`, and `Flood` paints the colour.
   - The footer keeps its cream band: give it `--fg: var(--navy); color: var(--fg)`, or its text turns white on cream.
   - **Question and KPI pages keep their old design until Task 8**, with navy text that would vanish on a navy page. Until then, at levels 3 and 4, `<main>` gets a class `is-sheet`: cream background, `--fg: var(--navy)`, rounded corners, padding. Task 8 removes it.
   - `KpiDetail` has no `h1` while it loads or when it fails: show `bySlug(slug)?.title` from the first render. Its unknown addresses keep today's message. A title focused by the script shows no outline (`h1:focus { outline: none }`).
-- [ ] **Step 4: Run** the same tests, then `npx vitest run && npm run build` — expected: PASS.
-- [ ] **Step 5: Look** at `/questions/combien-coute-la-dette`, `/kpi/debt_service?poste=dette` and `/indicateurs` at 1 440 and 360 px: all text readable, footer included, and the bar hides nothing at the bottom.
-- [ ] **Step 6: Commit** `feat: page colour, magnification scale and area bar`
+- [x] **Step 4: Run** the same tests, then `npx vitest run && npm run build` — expected: PASS.
+- [x] **Step 5: Look** at `/questions/combien-coute-la-dette`, `/kpi/debt_service?poste=dette` and `/indicateurs` at 1 440 and 360 px: all text readable, footer included, and the bar hides nothing at the bottom.
+- [x] **Step 6: Commit** `feat: page colour, magnification scale and area bar`
 
 ### Task 6: Homepage and its four views
 

@@ -18,10 +18,13 @@ export default function App() {
   const { pathname } = useLocation();
   const navigation = useNavigationType();
   const shown = useRef(pathname);
-  // A new page opens at the top; Back and Forward (POP) keep the browser's own position.
+  // A new page opens at the top, read from its title; Back and Forward (POP) keep the browser's own position.
   useEffect(() => {
-    if (pathname !== shown.current && navigation !== "POP") window.scrollTo(0, 0);
+    if (pathname === shown.current) return;
     shown.current = pathname;
+    if (navigation !== "POP") window.scrollTo(0, 0);
+    const title = document.querySelector("h1");
+    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
   }, [pathname, navigation]);
   return (
     <AppShell lastUpdated={meta?.last_run}>

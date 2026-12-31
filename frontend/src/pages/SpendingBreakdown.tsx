@@ -33,7 +33,6 @@ function borrowedText(borrowed: number): string {
 
 export function SpendingBreakdown() {
   usePageTitle("Où vont 1\u00a0000\u00a0€ de dépense publique");
-  const [params, setParams] = useSearchParams();
   const [data, setData] = useState<SpendingBreakdownData | null>(null);
   const [error, setError] = useState(false);
 
@@ -45,9 +44,18 @@ export function SpendingBreakdown() {
     return () => { live = false; };
   }, []);
 
-  if (error) return <p className="state">La répartition des dépenses n’a pas pu être chargée. <Link to="/">Le trajet</Link></p>;
-  if (!data) return <p className="state">Chargement…</p>;
+  return (
+    <article className="perf-page">
+      <nav className="breadcrumb"><Link to="/">← Vue d’ensemble</Link></nav>
+      <h1>Où vont 1&nbsp;000&nbsp;€ de dépense publique</h1>
+      {data ? <Breakdown data={data} />
+        : <p className="state">{error ? "La répartition des dépenses n’a pas pu être chargée." : "Chargement…"}</p>}
+    </article>
+  );
+}
 
+function Breakdown({ data }: { data: SpendingBreakdownData }) {
+  const [params, setParams] = useSearchParams();
   const years = Object.keys(data.years).sort().reverse();
   const year = years.find((y) => y === params.get("annee")) ?? years[0];
   const [otherId, otherLabel] = COMPARATORS.find(([id]) => id === params.get("comparaison")) ?? COMPARATORS[0];
@@ -75,9 +83,7 @@ export function SpendingBreakdown() {
   );
 
   return (
-    <article className="perf-page">
-      <nav className="breadcrumb"><Link to="/">← Le trajet</Link></nav>
-      <h1>Où vont 1&nbsp;000&nbsp;€ de dépense publique</h1>
+    <>
       <p className="perf-page__intro">
         Sur 1&nbsp;000&nbsp;€ dépensés par l’État, les collectivités locales et la sécurité sociale réunis,
         voici combien vont à chaque fonction. Ouvrez une ligne pour voir le détail : les retraites
@@ -129,6 +135,6 @@ export function SpendingBreakdown() {
         </details>
       ))}
       <MethodologyDisclosure source={data.source} methodology={data.methodology} />
-    </article>
+    </>
   );
 }

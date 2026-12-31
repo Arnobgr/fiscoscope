@@ -1,5 +1,5 @@
 import { fmtEurHab } from "./format";
-import type { SpendingYear } from "./types";
+import type { SpendingBreakdownData, SpendingYear } from "./types";
 
 export type StreamId = "retraites" | "sante" | "social" | "education" | "economie"
   | "administration" | "dette" | "defense" | "securite" | "cadre-de-vie";
@@ -58,6 +58,8 @@ export const STREAMS: Stream[] = [
 export function hasDetail(y: SpendingYear | undefined): y is SpendingYear {
   return !!y && "GF1002" in y.values && "GF0107" in y.values;
 }
+
+export const detailedYears = ({ years }: SpendingBreakdownData) => Object.keys(years).filter((y) => hasDetail(years[y].FRA)).sort();
 
 // `unit`: 0 for Md€, 1 for whole euros per 1 000 €.
 function amount(s: Stream, y: SpendingYear, unit: 0 | 1): number {

@@ -52,19 +52,27 @@ function Table({ table, index }: { table: TableBlock; index: number }) {
 
 export function KpiDetail() {
   const { slug = "" } = useParams();
-  usePageTitle(bySlug(slug)?.title);
-  const question = questionForKpi(slug);
-  const [params, setParams] = useSearchParams();
+  const title = bySlug(slug)?.title;
+  usePageTitle(title);
   const { view, error } = useKpiView(slug);
-  if (error) return <p className="state">Cet indicateur n’a pas pu être chargé. <Link to="/indicateurs">Tous les indicateurs</Link></p>;
-  if (!view) return <p className="state">Chargement…</p>;
+  return (
+    <article className="kpi-detail">
+      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
+      {title && <h1>{title}</h1>}
+      {view ? <Detail view={view} />
+        : <p className="state">{error ? "Cet indicateur n’a pas pu être chargé." : "Chargement…"}</p>}
+    </article>
+  );
+}
+
+function Detail({ view }: { view: KpiView }) {
+  const question = questionForKpi(view.slug);
+  const [params, setParams] = useSearchParams();
   const perCapita = params.get("vue") === PER_CAPITA_PARAM ? view.perCapita : undefined;
   const blocks = perCapita ? perCapita.blocks
     : [view.secondary, ...(view.panels ?? [])].filter((block): block is SecondaryBlock => !!block);
   return (
-    <article className="kpi-detail">
-      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
-      <h1>{view.title}</h1>
+    <>
       <p className="kpi-detail__explainer">{view.explainer}</p>
       {question && <p className="kpi-detail__note">La question&nbsp;: <Link to={`/questions/${question.slug}`}>{question.question}</Link></p>}
       {view.perCapita && (
@@ -73,7 +81,7 @@ export function KpiDetail() {
           {[[view.perCapita.ratioLabel, ""], [view.perCapita.label, PER_CAPITA_PARAM]].map(([label, value]) => (
             <label key={value} className="chart__toggle">
               <input type="radio" name="vue" checked={(perCapita ? PER_CAPITA_PARAM : "") === value}
-                onChange={() => setParams(value ? { vue: value } : {}, { replace: true })} />
+                onChange={() => setParams((p) => { if (value) p.set("vue", value); else p.delete("vue"); return p; }, { replace: true })} />
               {label}
             </label>
           ))}
@@ -88,6 +96,6 @@ export function KpiDetail() {
       {blocks.map((block) => <Block key={block.title} view={view} block={block} />)}
       {!perCapita && view.tables?.map((table, i) => <Table key={table.title} table={table} index={i} />)}
       <MethodologyDisclosure source={view.source} methodology={view.methodology} />
-    </article>
+    </>
   );
 }

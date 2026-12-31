@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
+import * as api from "./data/api";
 
 function renderAt(path: string) {
   return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
@@ -33,6 +34,44 @@ describe("routes", () => {
     await userEvent.click(screen.getByRole("link", { name: "Tous les indicateurs" }));
     expect(scroll).toHaveBeenCalledExactlyOnceWith(0, 0);
     scroll.mockRestore();
+  });
+  it("opens a deep link in its own colour", () => {
+    renderAt("/kpi/debt_service?poste=dette");
+    const shell = document.querySelector<HTMLElement>(".app-shell")!;
+    expect(shell.style.getPropertyValue("--bg")).toBe("#62259d");
+    expect(shell.style.getPropertyValue("--fg")).toBe("#ffffff");
+    expect(document.querySelector<HTMLElement>(".flood")!.style.background).toBe("rgb(98, 37, 157)");
+  });
+  it("keeps the area when the reader asks for euros per inhabitant", async () => {
+    renderAt("/kpi/debt_service?poste=dette");
+    const bg = () => document.querySelector<HTMLElement>(".app-shell")!.style.getPropertyValue("--bg");
+    await userEvent.click(await screen.findByRole("radio", { name: /par habitant/ }));
+    expect(screen.getByRole("radio", { name: /par habitant/ })).toBeChecked();
+    expect(bg()).toBe("#62259d");
+    await userEvent.click(screen.getByRole("radio", { name: /% des recettes/ }));
+    expect(screen.getByRole("radio", { name: /% des recettes/ })).toBeChecked();
+    expect(bg()).toBe("#62259d");
+  });
+  it("ignores an unknown area", () => {
+    renderAt("/questions/combien-coute-la-dette?poste=xyz");
+    expect(document.querySelector<HTMLElement>(".app-shell")!.style.getPropertyValue("--bg")).toBe("var(--navy)");
+  });
+  it("moves focus to the title on a new page, not on the first one", async () => {
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    renderAt("/methodologie");
+    expect(document.body).toHaveFocus();
+    await userEvent.click(screen.getByRole("link", { name: "Tous les indicateurs" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus());
+    scroll.mockRestore();
+  });
+  it.each([["/kpi/debt_service", /^Charge de la dette/], ["/depenses", /^Où vont 1\s000\s€/]])("%s has its title before its data, and without it", async (path, name) => {
+    api._resetCache();
+    const down = vi.spyOn(api, "getKpi").mockRejectedValue(new Error("down"));
+    renderAt(path);
+    const title = screen.getByRole("heading", { level: 1, name });
+    expect(await screen.findByText(/n’a pas pu être chargé/)).toBeInTheDocument();
+    expect(title).toBeInTheDocument(); // the same element: it keeps the focus
+    down.mockRestore();
   });
   it("shows a French 404 on an unknown route", () => {
     renderAt("/nimporte/quoi");

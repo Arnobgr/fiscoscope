@@ -55,6 +55,8 @@ ul {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  isolation: isolate; /* the flood stays behind the page, above the body */
+  color: var(--fg); /* the colours of the page are set here, out of reach of body */
 }
 .app-shell > main {
   flex: 1;
@@ -63,18 +65,41 @@ ul {
   margin: 0 auto;
   padding: var(--space-7) var(--space-5) var(--space-8);
 }
+.app-shell > main.is-wide {
+  max-width: 1600px;
+  padding: var(--space-5) 40px var(--space-7);
+}
+.app-shell > main.is-sheet {
+  --fg: var(--navy);
+  width: calc(100% - 2 * var(--space-4));
+  margin: var(--space-4) auto var(--space-7);
+  color: var(--fg);
+  background: var(--cream);
+  border-radius: var(--radius-lg);
+}
+.app-shell.has-bar {
+  padding-bottom: 58px; /* the area bar */
+}
+h1:focus {
+  outline: none; /* focused by the script on each new page */
+}
+.flood,
+.flood > div {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
 
 .app-header {
   width: 100%;
-  max-width: var(--container);
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 22px var(--space-5);
+  padding: 20px 40px 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3) 40px;
-  border-bottom: 1px solid var(--rule);
 }
 .brand {
   font-family: var(--font-display);
@@ -101,6 +126,8 @@ ul {
 }
 
 .app-footer {
+  --fg: var(--navy);
+  color: var(--fg);
   border-top: 1px solid var(--rule);
   background: var(--cream-deep);
 }
@@ -901,6 +928,13 @@ ul {
   }
   .app-shell > main {
     padding: var(--space-6) var(--space-4) var(--space-7);
+  }
+  .app-shell > main.is-wide {
+    padding: var(--space-4) var(--space-4) var(--space-7);
+  }
+  .app-shell > main.is-sheet {
+    width: calc(100% - 2 * var(--space-2));
+    margin-top: var(--space-2);
   }
   .app-header,
   .app-footer p,
