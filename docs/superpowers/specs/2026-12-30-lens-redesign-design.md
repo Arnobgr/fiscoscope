@@ -1,6 +1,6 @@
 # Fiscoscope: the lens redesign
 
-**Status:** approved by the owner on 2026-12-30, with one change: the page with all the KPIs stays (section 6.6). Nothing is built.
+**Status:** approved by the owner on 2026-12-30, with one change: the page with all the KPIs stays (section 6.6). The plan says what is built.
 **Date:** 2026-12-30.
 **Replaces:** the look and structure of Session Q ("Le trajet"), and its "describes and never judges" rule.
 

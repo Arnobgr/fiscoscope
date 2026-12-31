@@ -31,8 +31,8 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 5 (Task 10): done**, commits `d6609e5`, and `2059805` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
-- **Step 6 (Task 11): built**, commit `75b9561`, and fixes after a review. Pushed to `dev`, not published. Waiting for owner review 6.
-- **Next: step 7 (Task 12)**, once the owner has accepted step 6. It ends with owner review 7.
+- **Step 6 (Task 11): done**, commits `75b9561`, and `1059a8e` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
+- **Next: step 7 (Task 12)**, the last one, then stop at owner review 7. The owner has accepted everything before it, so nothing blocks it. For the `finish` skill, the base to compare with is `1059a8e`.
 - **Before Task 12:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 345 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
@@ -776,9 +776,30 @@ it("gives no verdict when savings are negative", ...); // copy of Gironde with v
 
 ### Task 12: Other pages, checks and documentation
 
-**Files:** Modify `src/pages/Methodology.tsx`, `SpendingBreakdown.tsx`, `PerformanceDetail.tsx`, `NotFound.tsx`, `e2e/smoke.spec.ts`, `index.html`, `public/og-image.png`, `README.md`, `DESIGN.md`, `PRODUCT.md`, `CLAUDE.md`, `docs/roadmap.md`, `docs/runtime-discoveries.md`
+**Files:** Modify `src/pages/Methodology.tsx`, `SpendingBreakdown.tsx`, `PerformanceDetail.tsx`, `NotFound.tsx`, `e2e/smoke.spec.ts`, `index.html`, `public/og-image.png`, `README.md`, `DESIGN.md`, `PRODUCT.md`, `CLAUDE.md`, `docs/roadmap.md`, `docs/runtime-discoveries.md`; Test `src/pages/SpendingBreakdown.test.tsx`, `PerformanceDetail.test.tsx`, and a new `Methodology.test.tsx`
 
-- [ ] **Step 1: Write the failing end-to-end tests**
+**The code today** (checked on 2026-12-31, after step 6):
+
+- **The browser tests of Step 1 already pass** when run as a script: the path from the dots to the data and back, reduced motion, and 26 addresses at 360, 768 and 1 280 px (right width, one `h1`). Write them anyway, to keep it so; a failure is a regression.
+- In the lens, look for the text in `.lens__label`: `.lens__groups` has no height, and Playwright calls it hidden. The groups of the lens and `GroupList` have the same links: hence `.first()`.
+- A Playwright test stops after 30 seconds. Three widths and some 28 addresses do not fit in one: make one test per width.
+- **A false sentence since step 6:** `/methodologie`, "Finances locales", ends with "Chaque territoire est présenté seul, sans classement ni comparaison." The page now compares each place with the median and names the longest duration.
+- `/methodologie` is one long static page and has no test. Each section is an `h2`, then its text. Its introduction keeps the word "efficacité" (owner).
+- Yardsticks, in the order of `verdict.ts`: the average (OECD, EU 27 or six countries) in the last year both have, else ten years earlier, else the start of the series. The State's own targets or forecasts for `performance` and `forecast_errors`; the median for places. No verdict for `monthly_execution`, `deficit_subsector` and `tax_expenditure`. "Comparable": a gap under `COMPARABLE` (0.06), or two figures equal as displayed.
+- **`/depenses` and `/performance` load by hand:** a failure lasts until the page is reloaded, and on `/performance` it replaces the whole page, `h1` included. Use `usePayload` there too (`{ data, error, retry }`), with the "Réessayer" of the other pages (spec 11). `/performance` needs two payloads: `kpi_performance` for the years, then `performance_detail_<year>`.
+- The four pages of this task already have the new fonts and colours, through the shared styles, and stay in one column (`main` without `is-wide`).
+- **Share image:** `public/og-image.png` is 2 400 × 1 260, already 1 200 × 630 at 2×: same size, so the `og:image:width` and `height` do not change. Its `alt`, twice in `index.html`, still speaks of "l'efficacité de l'administration publique française, en chiffres". No script makes this image. The labels of the lens hold figures: hide them for the capture, and wait for the fonts and for the dots to rest.
+- **The live API refuses `localhost`** (`ALLOWED_ORIGINS`), so `VITE_API_BASE=… npm run dev` shows only errors in an ordinary browser. For Step 6, start `VITE_API_BASE=https://fisc.159-69-91-118.sslip.io npx vite --port 5199 --strictPort` from `frontend/`, and open it in Playwright with `chromium.launch({ args: ["--disable-web-security"] })`: tested, it reads the live data. Not on port 5173: the browser tests reuse the server they find there. Do not change the API's settings for this.
+- **Contrasts already known to be low:** the border of the fields and menus (`--rule-strong`, `.perf-controls__year` in `global.css`) is at 1.45:1 on cream; 3:1 is needed. `--rule-strong` also draws lines and shapes that may stay light: give the fields their own colour rather than changing it. Coral on cream is at 2.9:1: look where it is the only sign of something.
+- Not tested anywhere: Safari, Firefox, a real phone. Only Chromium is installed. Tell the owner, who can try "Près de chez vous" and the lens on their phone before the release.
+- **Documentation that is out of date:**
+  - `README.md`: the introduction ("without someone explaining first why they're good or bad"), the KPI table (18 rows, without the two education questions), the three paragraphs after it ("Le trajet", 18 questions, "Finances locales … one territory at a time"), and the first paragraph of "Methodology notes", which also speaks of coloured arrows that no longer exist.
+  - `PRODUCT.md`: "Skeptics" in Users, all of "Brand Personality" (it names Lora and Inter), principle 3 "Impartial by construction". The sceptics stay the main test: a verdict always shows its yardstick.
+  - `DESIGN.md`: everything, its YAML header included (colours and fonts). `.impeccable/design.json` is committed and is made from it: refresh it at the same time (`/impeccable document`).
+  - `CLAUDE.md`: "Current status" (add the redesign, Session R), "Where each piece of KPI text comes from" (verdicts are in `data/verdict.ts`, `local.ts`, `views.ts`), and "Exception, the lens redesign" in Workflow, which ends with the release.
+  - `docs/roadmap.md`: the status at the top, guiding principle 2 "Neutral facts, not verdicts" (keep: nothing about parties or people), Part 4.5 (a new KPI also needs its view, its areas and its yardstick), and "next: Session R" at the end of Part 3, which becomes S. The briefs of finished items are history: leave them.
+
+- [ ] **Step 1: Write the end-to-end tests**, and the failing unit tests: `/depenses` and `/performance` keep their `h1` and offer "Réessayer" after a failure; `/methodologie` has "Comment Fiscoscope compare" with "6 %", and no longer says "sans classement ni comparaison".
 
 ```ts
 test("zoom from the money to its source, and back", async ({ page }) => {
@@ -796,13 +817,15 @@ test("works with reduced motion", ...);   // page.emulateMedia({ reducedMotion: 
 // both education questions, /questions/combien-coute-la-dette?poste=dette; exactly one h1 each
 ```
 
-- [ ] **Step 2: Run** `npx playwright test` — fix what fails until it passes.
-- [ ] **Step 3: Methodology.** Add "Comment Fiscoscope compare": the two yardsticks, the 6 % rule read from `COMPARABLE`, no verdict without a fair yardstick, and that a verdict never says whether spending more is right.
+- [ ] **Step 2: Run** `npx playwright test` — expected: PASS; and `npx vitest run` — expected: the new unit tests FAIL. Then fix the two pages.
+- [ ] **Step 3: Methodology.** Add "Comment Fiscoscope compare": the yardsticks (areas always get two, the share and the effort), the 6 % rule read from `COMPARABLE`, no verdict without a fair yardstick, and that a verdict never says whether spending more is right. Correct the end of "Finances locales".
 - [ ] **Step 4: Share image.** A 1 200 × 630 capture of the lens at 2×, no figure in it that could go out of date; update its `alt` texts.
 - [ ] **Step 5: Accessibility pass** at 1 280, 768 and 360 px on every address: contrast on the ten area colours, keyboard path, visible focus, 200 % zoom.
-- [ ] **Step 6: Read** the 20 answers, 10 area verdicts, 4 views and 3 territories against the live API (`VITE_API_BASE=https://fisc.159-69-91-118.sslip.io npm run dev`). List any sentence that is false or awkward.
+- [ ] **Step 6: Read** the 20 answers, 10 area verdicts, 4 views and 3 territories against the live API (how: "The code today"). List any sentence that is false or awkward.
 - [ ] **Step 7: Documentation.** Rewrite `DESIGN.md` from the shipped CSS. In `README.md`, replace the "Le trajet" homepage with the lens, and the paragraph saying the project does not judge a number with spec section 8. In `PRODUCT.md`, replace the no-verdict position with spec section 8. Update status, page list and copy locations in `CLAUDE.md`, the roadmap, and add Session R to `runtime-discoveries.md`.
 - [ ] **Step 8: Run** `npx vitest run && npm run build && npx eslint . && npx playwright test` — expected: all pass.
 - [ ] **Step 9: Commit** `docs: lens redesign, accessibility pass and share image`
 
-**Owner review 7** (spec step 7). Publishing to `main` waits for the owner's explicit request; the steps are in `docs/roadmap.md` 4.6. The backend needs nothing: every payload is already served.
+**Review hardest:** no document still says that Fiscoscope gives no verdict, or names "Le trajet", Lora or Inter as current; the method page says exactly what `verdict.ts` does; every sentence read against the live data is true.
+
+**Owner review 7** (spec step 7). Pages to look at, and to give the owner: `/methodologie`, `/depenses`, `/performance`, `/inconnue` (the 404 page), the share image, and the list of sentences found false or awkward. Publishing to `main` waits for the owner's explicit request; the steps are in `docs/roadmap.md` 4.6. The backend needs nothing: every payload is already served.
