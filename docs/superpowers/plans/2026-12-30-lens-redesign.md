@@ -29,9 +29,9 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
 - **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
-- **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Step 5 (Task 10): done**, commit `d6609e5`, and the fixes of a review after it. On `dev`, not pushed. **Waiting for owner review 5.**
-- **Next, once the owner has accepted step 5: step 6 (Task 11)**, then stop at owner review 6.
+- **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
+- **Step 5 (Task 10): done**, commits `d6609e5`, and `2059805` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
+- **Next: step 6 (Task 11)**, then stop at owner review 6. The owner has accepted everything before it, so nothing blocks it.
 - **Before Task 11:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 330 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
@@ -691,7 +691,7 @@ it("reads a missing code as zero", ...);                       // GF0907 is abse
 
 ### Task 11: Près de chez vous
 
-**Files:** Create `src/data/local.ts`; Modify `src/pages/LocalFinances.tsx`; Test `src/data/local.test.ts`, `src/pages/LocalFinances.test.tsx`
+**Files:** Create `src/data/local.ts`; Modify `src/pages/LocalFinances.tsx`, `src/components/AppShell.tsx`, `src/data/views.ts` (export its colours), `src/styles/global.css`, `lens.css`, `e2e/smoke.spec.ts`; Test `src/data/local.test.ts`, `src/pages/LocalFinances.test.tsx`
 
 **Interfaces — Produces:**
 
@@ -702,24 +702,64 @@ export function localVerdict(e: LocalEntity, entities: LocalEntity[], level: "de
 export function localFinding(entities: LocalEntity[], level: "departement" | "region"): string;
 ```
 
+**The code today** (checked on 2026-12-31, after step 5):
+
+- `LocalFinances.tsx` is still the page of before the redesign: one column, `h1` "Finances locales", a `<select>`, a `Headline`, then nine charts from `localBlocks(data, entity)` (`adapters.ts`; keep it). It loads its data by hand, and an error stays until the page is reloaded. Use `usePayload<LocalFinancesKpi>(level.file)` instead: it gives `{ data, error, retry }`.
+- Payloads: `local_departements` (97 entities) and `local_regions` (17). An entity has `code`, `name`, `note?`, `series` (€ per inhabitant, by year: `staff`, `capex`, `total_spending` and five more) and `debt_years` (`{ year, value, negative_savings? }`, `value` null when savings are negative). Every series ends in 2025 today.
+- **The same code means two places:** 75 is Paris and Nouvelle-Aquitaine, 11, 84 and others too. Guadeloupe and La Réunion are the name of a département and of a région. `Lens` redraws only when `scene.key` changes, so the key needs both the code and the name.
+- **Width:** `where("/finances-locales")` has no level, so `AppShell` does not give `main` the class `is-wide`, and the two columns of `LensPage` would be squeezed. Add the class for this address in `AppShell`. Keep `where` as it is: its test expects no level and the cream colour, and the page has neither area nor scale.
+- `LensPage` accepts `scale={null}`: no scale. `scene={null}` without a plate shows the grey waiting dots: right before a choice, while loading and after a failure.
+- Colours: `NAVY`, `CORAL` and `SAND` are private constants of `views.ts`. Export them; do not copy them.
+- A group under 10 % of the scene (Gironde's equipment: 60) loses its name in a narrow lens. `GroupList` in `below` lists the groups there, as on area pages. It is hidden on wide screens.
+- `below`: `.lens-page__more` goes under the text on wide screens and after the lens on narrow ones; `.lens-page__sheet` is the block for charts. The sheet is cream and so is this page: check that it does not look like an empty frame.
+- `.perf-controls` styles its `select`, not an `input`, and `/performance` uses it too: add the input to the rule, keep the select. `.local-page*` in `global.css` is used by this page only: remove what is no longer used.
+- `side(value, yardstick, show)` in `verdict.ts` gives 1, 0 or -1, with the 6 % rule. Show years with `fmtYears`.
+- **`<datalist>` in the tests:** the field keeps the role `combobox`, but `getAllByRole("option")` finds nothing: use `{ hidden: true }`, or `document.querySelectorAll("datalist option")`.
+- **The field:** `defaultValue` is the label of the current place, and `key` is the level alone. With the code in the key, the field would be replaced while the reader types, and lose the focus. Browsers only suggest what matches the text already there, so select it all on focus.
+- No place has negative savings in 2025: that case is only visible with a modified copy of a fixture.
+
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 expect(counts(localScene(gironde))).toEqual([185, 60, 755]);
 expect(debtMedian(departements, 2025)).toBe(4.9); expect(debtMedian(regions, 2025)).toBe(6.3);
+expect(debtMedian(departements, 2022)).toBe(2.55);  // 96 values, an even number: the middle of the two
 expect(localVerdict(gironde, departements, "departement")).toBe("Plus long que la moitié des départements : 106,7 ans pour rembourser la dette, contre 4,9 ans pour la médiane, en 2025.");
-expect(localFinding(departements, "departement")).toBe("La moitié des départements pourraient rembourser leur dette en moins de 4,9 ans. Le plus long : Gironde, 106,7 ans.");
+// Cantal (15), 5,0: "Comparable à la médiane des départements : 5,0 ans pour rembourser la dette, contre 4,9 ans, en 2025."
+// Ariège (09), 0,0: "Moins long que la moitié des départements : 0,0 ans …"; Martinique (region 02), 27,2 against 6,3: "… la moitié des régions …"
+expect(localFinding(departements, "departement")).toBe("En 2025, la moitié des départements pourraient rembourser leur dette en 4,9 ans ou moins. Le plus long : Gironde, 106,7 ans.");
+expect(localFinding(regions, "region")).toBe("En 2025, la moitié des régions pourraient rembourser leur dette en 6,3 ans ou moins. Le plus long : Martinique, 27,2 ans.");
+it("gives each place its own scene", ...);  // 114 different keys over both files; the counts of each add up to 1 000
+it("gives no scene when a series is missing", ...);  // copy of Gironde without capex in 2025: null
 it("gives no verdict when savings are negative", ...); // copy of Gironde with value null for 2025: localVerdict undefined, and the median counts 96 values
-// page: typing "33 — Gironde" in the field writes ?niveau=departement&code=33; the four existing tests keep their meaning
-// (the select becomes a field with a list, still role "combobox"; its options are in the <datalist>); the page says why this is not a deeper zoom
+// page:
+// - typing "33 — Gironde" in the field writes ?niveau=departement&code=33; a text that matches no place changes nothing
+// - ?code=33: h1 "Près de chez vous", h2 "Gironde", the verdict, "En 2022 : 4,5 ans.", the nine charts, no scale (no navigation "Grossissement")
+// - the page says why this is not a deeper zoom, before and after a choice
+// - a failure shows "Réessayer", which loads the data
+// - the four existing tests keep their meaning: 97 options, "01 — Ain" first; note of Corse; 17 régions in alphabetical order; changing level clears the choice and the field
 ```
 
 - [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.7. The page starts with an `h1` "Près de chez vous". Other forms of the verdict: "Moins long que la moitié des départements : …" and "Comparable à la médiane des départements : {n} ans pour rembourser la dette, contre {n} ans, en {année}."; "régions" at the other level. Keep the current sentence shown when gross savings are negative. `<input list>` with a `<datalist>`, matched on the full label. Past level in a second sentence when a value exists for an earlier year ("En 2022 : 4,5 ans."). Scale hidden. Staff navy, equipment coral, rest sand. The nine charts go under the heading "Les données". Copy: "Les comptes locaux sont publiés par type de dépense, pas par poste : on change de lame, on ne zoome pas."
-- [ ] **Step 4: Run** `npx vitest run` — expected: PASS.
-- [ ] **Step 5: Commit** `feat: local finances through the lens`
+- [ ] **Step 3: Data** (`local.ts`), pure functions.
+  - The year is the last one of the entity's `total_spending` for the scene, of its `debt_years` for the verdict. The median is taken in that same year, without the null values.
+  - Scene: staff and equipment ÷ total × 1 000, rounded; the rest is what is left to reach 1 000. Labels "Personnel" (navy), "Équipement" (coral), "Autres dépenses" (sand). Our source does not detail that last group: do not list what it holds.
+  - Verdict: the three forms of Step 1, "régions" at the other level.
+- [ ] **Step 4: Page**, spec 6.7.
+  - `usePageTitle("Près de chez vous")` and `h1` "Près de chez vous", then the level, the field, and the text. The "← Tous les indicateurs" link goes: the header has it *(proposed)*.
+  - Before a choice: the finding of the level as the lead sentence, then "Choisir un département pour afficher ses comptes." (or "une région"), and the grey dots.
+  - After a choice: `h2` with the name, the verdict as the lead sentence (`.lens-page__lead`), then the past level: "En {year} : {n} ans.", the last earlier year that has a value (Gironde: 2022). Then the note of the entity when there is one. `Headline` goes; keep its two explanations: how the duration is calculated, and the sentence shown when savings are negative. In that case there is no verdict, and the past level stays.
+  - One sentence says what a dot is: "Chaque point est un euro sur 1 000 € dépensés en {year}." *(proposed)*. It is also the title of `GroupList`, shortened to "Sur 1 000 € dépensés en {year}".
+  - Copy: "Les comptes locaux sont publiés par type de dépense, pas par poste : on change de lame, on ne zoome pas." Keep the explanation of each level (`LEVELS`), and the warning that the two levels do not compare.
+  - The nine charts go in the sheet under the `h2` "Les données", each with an `h3` *(proposed; `h2` today)*, then the method. Add the title style for `h3` in the sheet.
+  - The finding says "En 2025" and "4,9 ans ou moins" *(proposed)*: a figure needs its year, and with 97 départements only 48 are strictly under the median.
+- [ ] **Step 5: Browser test:** add `/finances-locales` without a choice to the 360 px list of `e2e/smoke.spec.ts`; Gironde is already there.
+- [ ] **Step 6: Run** `npx vitest run` — expected: PASS. Then `bash scripts/check.sh` from the root.
+- [ ] **Step 7: Commit** `feat: local finances through the lens`
 
-**Owner review 6** (spec step 6).
+**Review hardest:** going from Paris to Nouvelle-Aquitaine (same code) redraws the dots; typing, choosing and changing level never lose the focus or leave an old name in the field; the page is readable at 1 280 × 720 and at 360 px, with the longest names (Provence-Alpes-Côte d'Azur).
+
+**Owner review 6** (spec step 6). Pages to look at, and to give the owner: `/finances-locales`; the same with `?niveau=departement&code=33` (far above the median, two years without a value), `&code=15` (comparable), `&code=09` (almost no debt), `&code=75` (Paris, with its note); `?niveau=region`; `?niveau=region&code=94` (Corse, with its note) and `&code=02` (Martinique). List the choices marked *(proposed)* so that the owner can change them.
 
 ### Task 12: Other pages, checks and documentation
 
