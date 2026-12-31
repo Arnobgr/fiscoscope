@@ -16,8 +16,8 @@ public-finance data, primarily three groups:
   the "Méthodologie & sources" disclosure, and compare years and peer countries.
   They need the numbers to be quotable and the methodology to be defensible.
 - **Skeptics** — readers who distrust efficiency claims about government from any
-  direction. The interface has to read as scrupulously neutral; any whiff of
-  spin loses them.
+  direction. They are the main test of every verdict: it names its yardstick and
+  shows both figures, so they can redo the comparison. Any whiff of spin loses them.
 
 Context of use: mostly desktop and mobile web, read in short sessions ("what's
 the deficit trend?", "how does France compare to Germany?"), not all-day tools.
@@ -41,24 +41,35 @@ within reach to back it up.
 
 ## Brand Personality
 
-**Neutral, rigorous, trustworthy.** Quiet authority that lets the data speak and
-takes no political side. The voice is editorial and precise, never promotional and
-never outraged. Every claim is sourced; uncertainty and structural breaks are
-disclosed rather than smoothed over. The emotional goal is *calm confidence* — the
-reader should feel they're looking at an honest instrument, not an argument.
+**An examiner: plain, rigorous, fair.** Fiscoscope compares, says the result plainly, and
+shows the yardstick beside it. It never says whether spending more is right, and it takes
+no political side. The voice is direct, never promotional and never outraged. Every claim
+is sourced; uncertainty and structural breaks are disclosed rather than smoothed over.
 
-This is expressed visually through restraint: an editorial cream canvas with a
-Lora/Inter pairing, and a deliberate rule that the French tricolore (bleu/rouge)
-is reserved for **data meaning** — bleu for the France series, rouge only for
-meaningful negatives — while coral carries interaction. Color earns its place;
-it is never decoration.
+The rules of a verdict:
+
+1. It names its yardstick and shows both figures. Allowed yardsticks: a European or OECD
+   average, the series' own past, the State's own targets or forecasts, the median of
+   départements or régions.
+2. Spending areas get two yardsticks, the share and the effort (% of GDP), because they
+   can disagree.
+3. "Comparable" means a gap under 6 %, or two figures equal once rounded as displayed.
+4. Two countries or territories are compared in the same year. Projections are never used.
+5. The words are plus, moins, comparable, au-dessus, en dessous. Never bon, mauvais, trop,
+   seulement, dérapage, or an exclamation mark.
+6. A deficit is worded as a deficit, not as a negative number.
+7. No fair yardstick, no verdict: the figure is only described.
+
+This is expressed visually by one object, the lens: 1 000 dots for 1 000 €, on a cream page.
+Ten colours identify the ten spending areas and nothing else. No colour means good or bad.
+Titles and figures are in Gloock, the rest in Albert Sans. Details: `DESIGN.md`.
 
 ## Anti-references
 
 - **Government portal.** Not the dated, cluttered, low-trust official-administration
   look (service-public.fr era). Density without hierarchy reads as bureaucracy.
 - **Partisan / activist.** No political coloring, no editorializing chrome, no
-  outrage framing or "shocking" callouts. Tricolore is data, not flag-waving.
+  outrage framing or "shocking" callouts, no red for "too much".
 - **Generic SaaS dashboard.** No hero-metric template (big number / tiny label /
   gradient accent), no endless identical icon-card grids, no gradient text.
 - **Crypto / fintech flash.** No dark-neon, no animated tickers, no hype motion.
@@ -71,8 +82,9 @@ it is never decoration.
 2. **Earn trust by showing your work.** Every figure carries its source and method
    within one interaction. Disclose breaks, gaps, and assumptions instead of
    hiding them — skeptics are a primary audience, not an edge case.
-3. **Impartial by construction.** Neutrality is a design constraint, not a tone we
-   add later. No framing that pushes a verdict; let the reader draw conclusions.
+3. **A verdict always shows its yardstick.** Say plainly whether a figure is more, less or
+   comparable, against something the reader can check. Without a fair yardstick, describe
+   and stop there. Whether to spend more or less is the reader's conclusion, never ours.
 4. **Legible to a non-expert, rigorous for an analyst.** Plain-language framing on
    the surface, full methodology a click deeper. Don't make the citizen read like
    an economist, and don't make the analyst distrust the simplification.
@@ -82,10 +94,9 @@ it is never decoration.
 ## Accessibility & Inclusion
 
 Target **WCAG 2.1 AA**, already reflected in the codebase: the text colours
-(`--ink`, `--ink-soft`, `--coral-ink`) are tuned for AA contrast on
-the cream canvas, focus-visible outlines are present, and all motion has a
+(`--ink`, `--ink-soft`, `--fg` on each area's colour) are tuned for AA contrast, focus-visible outlines are present, and all motion has a
 `prefers-reduced-motion` path. Because color carries data meaning, encodings must
-not rely on hue alone — pair color with line style (the OECD average is dashed),
+not rely on hue alone — pair color with a name, an amount and line style (averages are dashed),
 labels, and direction so the charts remain readable for color-vision deficiency.
 Maintain tabular numerals for scannable figures and keep body line length within a
 readable measure (`--measure: 64ch`).

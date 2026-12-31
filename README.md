@@ -4,7 +4,7 @@ A dashboard for asking a question the official numbers don't really answer: for 
 
 Government communications tend to report spending the way a household reports its grocery bill ("we spent €X on education"). That tells you nothing about what the money produced, what fraction was eaten by the apparatus moving it around, or whether other countries get more out of the same euro. Fiscoscope tries to compute that.
 
-The dashboard is built for people who want to look at public finance numbers without someone explaining first why they're good or bad. Mostly: journalists, researchers, and anyone who's tired of budget debates that never cite a denominator.
+It compares each figure with a yardstick (the European average, the same figure ten years earlier, the State's own targets), says plainly whether it is more, less or comparable, and shows both numbers. It never says whether spending more would be right. That part is yours. The readers are mostly journalists, researchers, and anyone who's tired of budget debates that never cite a denominator.
 
 It is available [here](https://fiscoscope.pages.dev/)
 
@@ -42,16 +42,21 @@ No institutional backing. The code and the methodology are in this repo.
 | Social Protection / Investment Ratio | Total social protection spending (COFOG GF10 — pensions, unemployment, family, etc.) vs. gross fixed capital formation, as a multiple |
 | Economic Affairs, Environment & Housing Share | Share of expenditure on COFOG GF04–GF06 (economic affairs, environmental protection, housing & community amenities) |
 | Old-Age Expenditure | Pensions and old-age care (COFOG GF1002) as % of public spending and of GDP |
+| Education Effort | Public spending on education (COFOG GF09) as % of GDP, France since 1995 and the EU27 |
+| Education by Level | How €100 of education spending splits between schools, higher education and support services, France and the EU27 |
 | Spend vs. Outcome (health) | Public health spend (% of GDP) and life expectancy at birth, shown as two parallel series (education/PISA not yet available) |
 | State Performance Targets Met | Share of the State budget's performance indicators whose target was met, per annual performance report since 2007 (the ministry's own targets and results), with a page listing every indicator's target and result, mission by mission, for 2022–2025 |
 | Tax Expenditure Cost | Cost of *niches fiscales* (GTED estimate; lower than the official PLF figure) as % of revenue |
 | Monthly Budget Execution | Live cumulative revenues, spending, and balance for the current year |
 
-The homepage, **Le trajet**, follows €1,000 of public spending through ten streams: how the split has changed since 1995, and how it compares with the EU and five other countries. **Les questions** answers 18 plain-language questions, one per indicator, each with a sentence, a picture, and a link to its data and method.
+The site works like a microscope. The homepage is a lens holding 1,000 dots, one per euro of public spending, seen in four ways: where the money goes, where it comes from, who it pays, and what it delivers. Each step is a closer look:
 
-A **Finances locales** page shows each département's and région's accounts (OFGL) in euros per inhabitant, with the debt-repayment period, one territory at a time.
+- **×1, the whole:** `/`, the four views.
+- **×10, an area:** `/postes/:id`, ten spending areas, each compared with the EU27 on its share of spending and on its share of GDP.
+- **×100, a question:** `/questions`, 20 plain-language questions, one per indicator, each answered by a sentence, a picture and a yardstick.
+- **×1000, the data:** `/kpi/:slug`, the full series with its source and method. `/depenses` splits every €1,000 by COFOG function and sub-function, for any year since 1995, next to a peer country or the EU27.
 
-The detailed page behind Le trajet (`/depenses`) splits every €1,000 of public spending by COFOG function and sub-function (Eurostat), for any year since 1995, next to a peer country or the EU27.
+**Tous les indicateurs** (`/indicateurs`) shows every KPI on one page. **Près de chez vous** (`/finances-locales`) opens the accounts of a département or a région (OFGL): what €1,000 pays for there, and how long its debt would take to repay, against the median of the others.
 
 The original KPI specifications are in [`docs/PRD.md`](docs/PRD.md) §5; the indicators added since are specified in [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -166,7 +171,16 @@ fiscoscope/
 
 ## Methodology notes
 
-The project tries not to tell you whether a number is good or bad. Each KPI is named after what it measures — usually a COFOG function or a national-accounts aggregate — rather than a judgement like "productive" or "administrative", and the year-on-year arrow is coloured only where a rise is uncontroversially better or worse.
+Fiscoscope gives verdicts, but only against a yardstick it names. The rules, also explained on the site's [Méthodologie](https://fiscoscope.pages.dev/methodologie) page:
+
+- **Both figures are shown**, for the same year when two countries or territories are compared. Projections are never used.
+- **The yardstick** is an average (OECD, EU27 or six countries) when the data has one, otherwise the same series ten years earlier, otherwise its start. The State is compared with its own targets and forecasts, a département or a région with the median of the others.
+- **Spending areas get two yardsticks**, the share and the effort (% of GDP), because they can disagree.
+- **"Comparable"** means a gap under 6 %, or two figures that are equal once rounded for display.
+- **No fair yardstick, no verdict:** monthly execution, the deficit by sub-sector and tax expenditure are only described.
+- **No opinion on the level of spending.** The words are more, less, comparable, above and below, never good, bad or too much, and no colour means good or bad.
+
+Each KPI is named after what it measures, usually a COFOG function or a national-accounts aggregate, rather than a judgement like "productive" or "administrative".
 
 KPIs in euros or in % of GDP (deficit and debt, deficit by sub-sector, debt interest, pensions, health spending, tax burden, tax expenditure) also have a "€ par habitant" view: the annual amount divided by INSEE's average population and converted to constant euros of the latest full year with INSEE's consumer price index (from 1996). That view is France-only, because comparing euros per head across countries would need purchasing-power corrections; cross-country comparisons stay on the ratios.
 

@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePageTitle } from "../components/usePageTitle";
+import { fmtNumber } from "../data/format";
+import { COMPARABLE } from "../data/verdict";
 
 export function Methodology() {
   usePageTitle("Méthodologie");
@@ -11,6 +13,32 @@ export function Methodology() {
         Fiscoscope mesure la productivité et l’efficacité de l’administration publique française
         à partir de données publiques, sous forme de ratios (par euro dépensé), sur longue période
         (depuis 1995) et, lorsque c’est possible, en comparaison d’autres pays européens.
+      </p>
+      <h2>Comment Fiscoscope compare</h2>
+      <p>
+        Fiscoscope ne laisse pas un chiffre seul&nbsp;: il le compare à un repère, nomme ce repère et montre
+        les deux valeurs. Il dit si c’est plus, moins ou comparable. Il ne dit jamais s’il faudrait
+        dépenser plus ou moins, ni si un résultat est bon ou mauvais.
+      </p>
+      <ul>
+        <li><strong>Les dix postes de dépense</strong> ont deux repères, tous deux dans l’Union européenne à 27&nbsp;: la part (combien d’euros sur 1&nbsp;000&nbsp;€ dépensés) et l’effort (combien en % du PIB). Les deux peuvent se contredire&nbsp;: un pays qui dépense plus en tout peut consacrer à un poste une plus petite part, mais un effort plus grand. Si l’Europe n’est pas encore publiée pour l’année, le poste n’a pas de verdict.</li>
+        <li><strong>Les questions et les indicateurs</strong> sont comparés à une moyenne quand les données en ont une (OCDE, Union européenne à 27 ou six pays européens), la dernière année connue des deux côtés. Sinon, le repère est la même série dix ans plus tôt, ou à son début si elle est plus courte.</li>
+        <li><strong>Les niveaux d’éducation</strong>&nbsp;: seules les écoles, les collèges et les lycées sont comparés à l’Europe. L’enseignement supérieur ne l’est pas, car la recherche universitaire n’est pas comptée partout au même endroit.</li>
+        <li><strong>Les objectifs et les prévisions de l’État</strong> ont pour repère ce que l’État avait lui-même annoncé.</li>
+        <li><strong>Les départements et les régions</strong> sont comparés à la médiane de leur niveau, la même année, pour la durée de désendettement seulement.</li>
+      </ul>
+      <p>
+        «&nbsp;Comparable&nbsp;» veut dire que l’écart avec le repère est de moins de {fmtNumber(COMPARABLE * 100)}&nbsp;%, ou que les deux
+        chiffres sont égaux une fois arrondis comme ils sont affichés. L’écart est calculé avant cet
+        arrondi. Quand les deux valeurs sont des
+        déficits, c’est leur taille qui est comparée. Les années qui ne sont encore que des projections
+        n’entrent dans aucun verdict. Une évolution racontée dans le texte («&nbsp;la part a gagné 10&nbsp;€&nbsp;»)
+        est donnée telle quelle, sans cette règle.
+      </p>
+      <p>
+        Sans repère juste, il n’y a pas de verdict. C’est le cas de l’exécution mensuelle du budget, du
+        déficit par sous-secteur et des dépenses fiscales&nbsp;: ces dernières sont en euros courants, et leur
+        hausse peut n’être que celle des prix.
       </p>
       <h2>Sources</h2>
       <ul>
@@ -56,8 +84,10 @@ export function Methodology() {
         Rhône et la Métropole de Lyon, 2016 pour les régions (nouvelle carte) et 2018 pour la
         Corse (collectivité unique). Depuis la réforme de 2021, départements et régions reçoivent
         une part de la TVA à la place de la plupart de leurs impôts locaux : la ligne « Impôts et
-        taxes », qui l’inclut, reste continue. Chaque territoire est présenté seul, sans
-        classement ni comparaison.
+        taxes », qui l’inclut, reste continue. La durée de désendettement de chaque
+        territoire est comparée à la médiane de tous les départements, ou de toutes les régions, la
+        même année ; cette médiane laisse de côté ceux dont l’épargne brute est négative. Les autres
+        chiffres sont présentés sans comparaison.
       </p>
       <h2>Où vont 1&nbsp;000&nbsp;€ de dépense publique</h2>
       <p>

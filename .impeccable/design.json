@@ -1,115 +1,492 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-06-29T00:00:00Z",
+  "generatedAt": "2026-12-31T00:00:00Z",
   "title": "Design System: Fiscoscope",
   "extensions": {
     "colorMeta": {
-      "bleu": { "role": "primary", "displayName": "Republic Bleu", "canonical": "#0055a4", "tonalRamp": ["#0a1726", "#0e2540", "#123a66", "#0055a4", "#2f78c0", "#6aa3d6", "#a9caea", "#dce9f6"] },
-      "coral": { "role": "secondary", "displayName": "Editorial Coral", "canonical": "#cc785c", "tonalRamp": ["#341c14", "#532c20", "#7c4131", "#a8553a", "#cc785c", "#dd9a83", "#ecc1b1", "#f6e3da"] },
-      "rouge": { "role": "tertiary", "displayName": "Signal Rouge", "canonical": "#ef4135", "tonalRamp": ["#350b08", "#561310", "#871d17", "#b3261e", "#ef4135", "#f47a71", "#f9aaa4", "#fcdcd9"] },
-      "positive-ink": { "role": "tertiary", "displayName": "Positive Ink", "canonical": "#2c6e49", "tonalRamp": ["#0c1f15", "#143726", "#1f523a", "#2c6e49", "#3f9466", "#69b58c", "#9fd2b6", "#d6ede0"] },
-      "taupe": { "role": "tertiary", "displayName": "OECD Taupe", "canonical": "#8a8576", "tonalRamp": ["#221f1a", "#393529", "#5c5648", "#7a745f", "#8a8576", "#aaa698", "#cbc8bd", "#e7e5de"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#28261f", "tonalRamp": ["#161510", "#28261f", "#3b3830", "#514c40", "#6f695a", "#8a8576", "#b3aea0", "#ddd9cf"] },
-      "cream": { "role": "neutral", "displayName": "Cream Canvas", "canonical": "#f4f1ea", "tonalRamp": ["#2a281f", "#46422f", "#6c6650", "#968f74", "#c2bca5", "#ddd8c8", "#ece7db", "#f4f1ea"] },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#fbfaf6", "tonalRamp": ["#2c2b25", "#4a473c", "#716c59", "#9c9680", "#c8c3ae", "#e2dccd", "#f1eee6", "#fbfaf6"] }
+      "navy": {
+        "role": "primary",
+        "displayName": "Navy",
+        "canonical": "#0b1f4b",
+        "tonalRamp": [
+          "#030916",
+          "#061129",
+          "#09193c",
+          "#0b1f4b",
+          "#485778",
+          "#858fa5",
+          "#bbc0cd",
+          "#e2e4e9"
+        ]
+      },
+      "coral": {
+        "role": "secondary",
+        "displayName": "Coral",
+        "canonical": "#cc785c",
+        "tonalRamp": [
+          "#3d241c",
+          "#704233",
+          "#a3604a",
+          "#cc785c",
+          "#d99a85",
+          "#e6bcae",
+          "#f1d9d1",
+          "#f9efeb"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#424d6e",
+        "tonalRamp": [
+          "#141721",
+          "#242a3c",
+          "#353e58",
+          "#424d6e",
+          "#717a92",
+          "#a0a6b6",
+          "#cacdd6",
+          "#e8eaee"
+        ]
+      },
+      "taupe": {
+        "role": "neutral",
+        "displayName": "Average Taupe",
+        "canonical": "#6d6a60",
+        "tonalRamp": [
+          "#21201d",
+          "#3c3a35",
+          "#57554d",
+          "#6d6a60",
+          "#928f88",
+          "#b6b4b0",
+          "#d6d5d2",
+          "#ededec"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "#d3cab4",
+        "tonalRamp": [
+          "#3f3d36",
+          "#746f63",
+          "#a9a290",
+          "#d3cab4",
+          "#ded7c7",
+          "#e9e4da",
+          "#f3f0ea",
+          "#faf9f6"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#f4f1ea",
+        "tonalRamp": [
+          "#494846",
+          "#868581",
+          "#c3c1bb",
+          "#f4f1ea",
+          "#f7f4ef",
+          "#faf8f4",
+          "#fcfbf9",
+          "#fefdfc"
+        ]
+      },
+      "cream-deep": {
+        "role": "neutral",
+        "displayName": "Cream Deep",
+        "canonical": "#ece7db",
+        "tonalRamp": [
+          "#474542",
+          "#827f78",
+          "#bdb9af",
+          "#ece7db",
+          "#f1ede4",
+          "#f6f3ed",
+          "#faf8f5",
+          "#fdfcfb"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fbfaf6",
+        "tonalRamp": [
+          "#4b4b4a",
+          "#8a8a87",
+          "#c9c8c5",
+          "#fbfaf6",
+          "#fcfbf8",
+          "#fdfcfa",
+          "#fefefc",
+          "#fffefe"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Lens White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4c4c4c",
+          "#8c8c8c",
+          "#cccccc",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#e2dccd",
+        "tonalRamp": [
+          "#44423e",
+          "#7c7971",
+          "#b5b0a4",
+          "#e2dccd",
+          "#e9e5da",
+          "#f0eee6",
+          "#f7f5f1",
+          "#fcfbf9"
+        ]
+      },
+      "area-retraites": {
+        "role": "tertiary",
+        "displayName": "Retraites et vieillesse",
+        "canonical": "#003ca6",
+        "tonalRamp": [
+          "#001232",
+          "#00215b",
+          "#003085",
+          "#003ca6",
+          "#406dbc",
+          "#809ed2",
+          "#b8c8e6",
+          "#e0e8f4"
+        ]
+      },
+      "area-sante": {
+        "role": "tertiary",
+        "displayName": "Santé",
+        "canonical": "#ff7e2e",
+        "tonalRamp": [
+          "#4c260e",
+          "#8c4519",
+          "#cc6525",
+          "#ff7e2e",
+          "#ff9e62",
+          "#ffbe96",
+          "#ffdbc4",
+          "#fff0e6"
+        ]
+      },
+      "area-social": {
+        "role": "tertiary",
+        "displayName": "Autres aides sociales",
+        "canonical": "#ffcd00",
+        "tonalRamp": [
+          "#4c3e00",
+          "#8c7100",
+          "#cca400",
+          "#ffcd00",
+          "#ffda40",
+          "#ffe680",
+          "#fff1b8",
+          "#fff9e0"
+        ]
+      },
+      "area-education": {
+        "role": "tertiary",
+        "displayName": "Éducation",
+        "canonical": "#007852",
+        "tonalRamp": [
+          "#002419",
+          "#00422d",
+          "#006042",
+          "#007852",
+          "#409a7d",
+          "#80bca8",
+          "#b8d9cf",
+          "#e0efea"
+        ]
+      },
+      "area-economie": {
+        "role": "tertiary",
+        "displayName": "Économie et transports",
+        "canonical": "#cf009e",
+        "tonalRamp": [
+          "#3e002f",
+          "#720057",
+          "#a6007e",
+          "#cf009e",
+          "#db40b6",
+          "#e780ce",
+          "#f2b8e4",
+          "#f9e0f3"
+        ]
+      },
+      "area-administration": {
+        "role": "tertiary",
+        "displayName": "Administration générale",
+        "canonical": "#756c00",
+        "tonalRamp": [
+          "#232000",
+          "#403b00",
+          "#5e5600",
+          "#756c00",
+          "#989140",
+          "#bab680",
+          "#d8d6b8",
+          "#eeede0"
+        ]
+      },
+      "area-dette": {
+        "role": "tertiary",
+        "displayName": "Intérêts de la dette",
+        "canonical": "#62259d",
+        "tonalRamp": [
+          "#1d0b2f",
+          "#361456",
+          "#4e1e7e",
+          "#62259d",
+          "#895cb6",
+          "#b092ce",
+          "#d3c2e4",
+          "#ece5f3"
+        ]
+      },
+      "area-defense": {
+        "role": "tertiary",
+        "displayName": "Défense",
+        "canonical": "#704b1c",
+        "tonalRamp": [
+          "#221608",
+          "#3e290f",
+          "#5a3c16",
+          "#704b1c",
+          "#947855",
+          "#b8a58e",
+          "#d7cdbf",
+          "#eee9e4"
+        ]
+      },
+      "area-securite": {
+        "role": "tertiary",
+        "displayName": "Police, justice, secours",
+        "canonical": "#fa9aba",
+        "tonalRamp": [
+          "#4b2e38",
+          "#8a5566",
+          "#c87b95",
+          "#fa9aba",
+          "#fbb3cb",
+          "#fcccdc",
+          "#fee3ec",
+          "#fef3f7"
+        ]
+      },
+      "area-cadre-de-vie": {
+        "role": "tertiary",
+        "displayName": "Cadre de vie et culture",
+        "canonical": "#6eca97",
+        "tonalRamp": [
+          "#213d2d",
+          "#3c6f53",
+          "#58a279",
+          "#6eca97",
+          "#92d7b1",
+          "#b6e4cb",
+          "#d6f0e2",
+          "#eef9f3"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Brand wordmark and page H1s; Lora serif." },
-      "headline": { "displayName": "Headline", "purpose": "Section titles, each led by a coral tick." },
-      "figure": { "displayName": "Figure", "purpose": "The hero statistic on a KPI detail page; Lora, tabular nums." },
-      "body": { "displayName": "Body", "purpose": "All prose; Inter, held to a 64ch measure." },
-      "label": { "displayName": "Label", "purpose": "Badges, pills, uppercase metadata; Inter 600." }
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "Title of the homepage and of an area; Gloock."
+      },
+      "answer": {
+        "displayName": "Answer",
+        "purpose": "Title of a question page; Gloock."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Sections below the lens; Gloock."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The value of an indicator; Gloock."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All prose; Albert Sans, 64ch at most."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Names in the lens; Albert Sans 600, never under 14px."
+      }
     },
     "shadows": [
-      { "name": "card-rest", "value": "0 1px 2px rgba(40, 38, 31, 0.04)", "purpose": "Barely-there seam under a resting surface." },
-      { "name": "lift-hover", "value": "0 12px 30px -12px rgba(40, 38, 31, 0.22)", "purpose": "Hover/active state for interactive cards; the only real depth in the system." }
+      {
+        "name": "lens",
+        "value": "0 22px 44px -14px rgba(11, 31, 75, 0.4)",
+        "purpose": "The lens, the only object with depth at rest."
+      },
+      {
+        "name": "card-rest",
+        "value": "0 1px 2px rgba(11, 31, 75, 0.04)",
+        "purpose": "A resting card."
+      },
+      {
+        "name": "lift-hover",
+        "value": "0 12px 30px -12px rgba(11, 31, 75, 0.22)",
+        "purpose": "A card under the pointer; chart tooltips."
+      }
     ],
     "motion": [
-      { "name": "card-transition", "value": "transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease", "purpose": "Card hover lift and border-color shift." },
-      { "name": "rise", "value": "0.5s ease (translateY 10px → 0, opacity 0 → 1)", "purpose": "Entrance for sections and cards; staggered 50ms across the KPI grid. Gated behind prefers-reduced-motion: no-preference." }
+      {
+        "name": "dots",
+        "value": "1s",
+        "purpose": "Dots regroup when the scene changes, then rest within 5 s."
+      },
+      {
+        "name": "flood",
+        "value": "0.85s cubic-bezier(.3, .8, .2, 1)",
+        "purpose": "An area's colour spreads from the click."
+      },
+      {
+        "name": "plate",
+        "value": "border-radius 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The circle becomes the plate."
+      },
+      {
+        "name": "rise",
+        "value": "0.45s cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "Entrance of the dashboard's cards. None of these run with prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "620px" },
-      { "name": "md", "value": "720px" },
-      { "name": "lg", "value": "1024px" },
-      { "name": "container", "value": "1120px" }
+      {
+        "name": "phone",
+        "value": "620px"
+      },
+      {
+        "name": "list",
+        "value": "860px"
+      },
+      {
+        "name": "two-columns",
+        "value": "1200px"
+      },
+      {
+        "name": "wide",
+        "value": "1600px"
+      }
     ]
   },
   "components": [
     {
+      "name": "Lens",
+      "kind": "custom",
+      "refersTo": "lens",
+      "description": "The eyepiece: dots on a canvas, names and amounts over them as real links.",
+      "html": "<div class=\"ds-lens\"><a class=\"ds-lens__group\" href=\"#\"><b>235&nbsp;€</b> Retraites</a></div>",
+      "css": ".ds-lens { position: relative; width: 320px; aspect-ratio: 1; background: #fff; color: #0b1f4b; border: 9px solid #0b1f4b; border-radius: 50%; box-shadow: 0 22px 44px -14px rgba(11,31,75,0.4); display: grid; place-items: center; } .ds-lens__group { padding: 3px 8px; background: #fff; border-radius: 5px; font: 600 14px/1.15 'Albert Sans', system-ui, sans-serif; color: inherit; text-align: center; text-decoration: none; } .ds-lens__group b { display: block; font: 400 20px Gloock, Georgia, serif; } .ds-lens__group:hover { background: #0b1f4b; color: #fff; } .ds-lens__group:focus-visible { outline: 3px solid #0b1f4b; }"
+    },
+    {
+      "name": "View Button",
+      "kind": "button",
+      "refersTo": "view-button",
+      "description": "One of the four views of the homepage; the pressed one is filled.",
+      "html": "<button class=\"ds-view\" aria-pressed=\"true\">Où il va</button> <button class=\"ds-view\" aria-pressed=\"false\">D’où il vient</button>",
+      "css": ".ds-view { min-height: 44px; padding: 0 16px; background: none; color: #0b1f4b; border: 1.5px solid currentColor; border-radius: 99px; font: 600 16px 'Albert Sans', system-ui, sans-serif; cursor: pointer; } .ds-view:hover { text-decoration: underline; text-underline-offset: 4px; } .ds-view[aria-pressed=\"true\"] { background: #0b1f4b; color: #f4f1ea; } .ds-view:focus-visible { outline: 2px solid #0b1f4b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Pair Bars",
+      "kind": "custom",
+      "refersTo": "pair",
+      "description": "France filled, its yardstick outlined, both figures written.",
+      "html": "<dl class=\"ds-pair\"><div><dt>France</dt><dd><i style=\"width:92%\"></i><b>89&nbsp;€</b></dd></div><div class=\"is-other\"><dt>UE à 27</dt><dd><i style=\"width:100%\"></i><b>97&nbsp;€</b></dd></div></dl>",
+      "css": ".ds-pair { width: 420px; margin: 0; font: 17px 'Albert Sans', system-ui, sans-serif; color: #0b1f4b; } .ds-pair > div { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: center; margin-top: 5px; } .ds-pair dd { margin: 0; display: grid; grid-template-columns: 1fr 62px; gap: 12px; align-items: center; } .ds-pair i { height: 20px; border: 2px solid currentColor; background: currentColor; } .ds-pair .is-other i { background: none; } .ds-pair b { text-align: right; }"
+    },
+    {
       "name": "KPI Card",
       "kind": "card",
       "refersTo": "kpi-card",
-      "description": "The primary navigation unit on the overview — a linked card showing a KPI title, its latest figure, a year-over-year delta, and a sparkline.",
-      "html": "<a class=\"ds-kpi-card\" href=\"#\"><h3 class=\"ds-kpi-card__title\">Taux de frais administratifs</h3><div class=\"ds-kpi-card__figure\"><span class=\"ds-kpi-card__value\">8,4&nbsp;%</span><span class=\"ds-kpi-card__yoy ds-yoy--good\">▼ 0,3&nbsp;pt</span></div><span class=\"ds-kpi-card__asof\">données jusqu’à 2024</span><span class=\"ds-kpi-card__badge\">vs moyenne OCDE</span></a>",
-      "css": ".ds-kpi-card { display: flex; flex-direction: column; gap: 0.75rem; min-height: 200px; padding: 1.5rem; background: var(--paper, #fbfaf6); border: 1px solid var(--rule, #e2dccd); border-radius: 12px; box-shadow: 0 1px 2px rgba(40,38,31,0.04); text-decoration: none; color: var(--ink, #28261f); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; } .ds-kpi-card:hover { transform: translateY(-3px); border-color: var(--coral, #cc785c); box-shadow: 0 12px 30px -12px rgba(40,38,31,0.22); } .ds-kpi-card__title { font-family: Lora, Georgia, serif; font-size: 1.12rem; font-weight: 600; } .ds-kpi-card__figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 0.75rem; } .ds-kpi-card__value { font-family: Lora, Georgia, serif; font-size: 2.1rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink, #28261f); } .ds-kpi-card__yoy { display: inline-flex; align-items: center; gap: 0.35em; font-family: Inter, sans-serif; font-size: 0.82rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-yoy--good { color: #2c6e49; } .ds-kpi-card__asof { font-family: Inter, sans-serif; font-size: 0.7rem; color: #8a8576; } .ds-kpi-card__badge { display: inline-flex; align-items: center; gap: 0.45em; font-family: Inter, sans-serif; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; color: #8a8576; } .ds-kpi-card__badge::before { content: ''; width: 1.1rem; height: 0; border-top: 2px dashed #8a8576; }"
+      "description": "An indicator on the dashboard: value, year, verdict, and the areas it concerns.",
+      "html": "<a class=\"ds-kpi-card\" href=\"#\"><h3>Poids des intérêts de la dette</h3><span class=\"ds-kpi-card__value\">4,20&nbsp;%</span><span>des recettes publiques, en 2025</span><p>Comparable à la moyenne de l’UE à 27&nbsp;: 4,20&nbsp;% contre 4,08&nbsp;% en 2025.</p></a>",
+      "css": ".ds-kpi-card { display: flex; flex-direction: column; gap: 0.75rem; max-width: 320px; padding: 1.5rem; background: #fbfaf6; color: #0b1f4b; border: 1px solid #e2dccd; border-radius: 12px; box-shadow: 0 1px 2px rgba(11,31,75,0.04); font: 15px/1.4 'Albert Sans', system-ui, sans-serif; text-decoration: none; transition: transform 0.18s cubic-bezier(0.25,1,0.5,1), box-shadow 0.18s, border-color 0.18s; } .ds-kpi-card:hover { transform: translateY(-3px); border-color: #cc785c; box-shadow: 0 12px 30px -12px rgba(11,31,75,0.22); } .ds-kpi-card:focus-visible { outline: 2px solid #0b1f4b; outline-offset: 2px; } .ds-kpi-card h3 { margin: 0; font: 400 1.12rem/1.12 Gloock, Georgia, serif; } .ds-kpi-card__value { font: 400 2.1rem Gloock, Georgia, serif; } .ds-kpi-card p { margin: 0; padding-top: 0.75rem; border-top: 1px solid #e2dccd; font-weight: 600; }"
     },
     {
-      "name": "Stat Callout",
-      "kind": "custom",
-      "refersTo": "stat-callout",
-      "description": "The hero figure on a KPI detail page. Paper surface with a 4px Republic-Bleu left edge — sanctioned because it is a data signal (France's figure), not decoration.",
-      "html": "<div class=\"ds-stat-callout\"><span class=\"ds-stat-callout__value\">110,6&nbsp;%</span><span class=\"ds-stat-callout__year\">en 2024</span><span class=\"ds-stat-callout__yoy ds-yoy--bad\">▲ 2,1&nbsp;pt sur un an</span></div>",
-      "css": ".ds-stat-callout { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.75rem 1.5rem; padding: 1.5rem 2rem; background: var(--paper, #fbfaf6); border: 1px solid var(--rule, #e2dccd); border-left: 4px solid var(--bleu, #0055a4); border-radius: 12px; } .ds-stat-callout__value { font-family: Lora, Georgia, serif; font-size: clamp(2.6rem, 6vw, 3.6rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink, #28261f); } .ds-stat-callout__year { font-family: Inter, sans-serif; font-size: 0.95rem; color: #8a8576; } .ds-stat-callout__yoy { font-family: Inter, sans-serif; font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-yoy--bad { color: #b3261e; }"
-    },
-    {
-      "name": "Last-updated Pill",
-      "kind": "chip",
-      "refersTo": "last-updated-pill",
-      "description": "A rounded metadata chip in the masthead showing the data freshness date.",
-      "html": "<span class=\"ds-pill\">Dernière mise à jour : 29 juin 2026</span>",
-      "css": ".ds-pill { display: inline-flex; align-items: center; font-family: Inter, sans-serif; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: #8a8576; background: var(--paper, #fbfaf6); border: 1px solid var(--rule, #e2dccd); border-radius: 999px; padding: 0.35em 0.85em; white-space: nowrap; }"
-    },
-    {
-      "name": "Methodology Disclosure",
-      "kind": "custom",
-      "refersTo": "methodology",
-      "description": "A collapsible 'Méthodologie & sources' panel — the trust mechanism, available on every KPI. Coral summary with a rotating caret.",
-      "html": "<details class=\"ds-methodology\" open><summary class=\"ds-methodology__summary\">Méthodologie &amp; sources</summary><div class=\"ds-methodology__body\">Ratio des dépenses de fonctionnement sur les dépenses totales (COFOG, base 2020). Source&nbsp;: INSEE, comptes des administrations publiques.</div></details>",
-      "css": ".ds-methodology { border: 1px solid var(--rule, #e2dccd); border-radius: 12px; background: var(--paper, #fbfaf6); } .ds-methodology__summary { list-style: none; cursor: pointer; padding: 1rem 1.5rem; font-family: Inter, sans-serif; font-weight: 600; color: #a8553a; display: flex; align-items: center; gap: 0.6em; } .ds-methodology__summary::-webkit-details-marker { display: none; } .ds-methodology__summary::before { content: '\\25b8'; color: var(--coral, #cc785c); transition: transform 0.18s ease; } .ds-methodology[open] .ds-methodology__summary::before { transform: rotate(90deg); } .ds-methodology__body { padding: 0 1.5rem 1rem; color: #514c40; font-size: 0.95rem; max-width: 64ch; }"
-    },
-    {
-      "name": "Inline Link",
-      "kind": "nav",
-      "refersTo": "link",
-      "description": "The primary interaction affordance in a read-only dashboard. Coral-ink text with a thin underline; hover shifts to ink.",
-      "html": "<a class=\"ds-link\" href=\"#\">Méthodologie</a>",
-      "css": ".ds-link { font-family: Inter, sans-serif; color: #a8553a; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; } .ds-link:hover { color: var(--ink, #28261f); } .ds-link:focus-visible { outline: 2px solid var(--coral, #cc785c); outline-offset: 2px; border-radius: 3px; }"
+      "name": "Menu",
+      "kind": "input",
+      "refersTo": "perf-controls",
+      "description": "A native menu with a border at 3:1 or more on its panel.",
+      "html": "<label class=\"ds-menu\">Année <select><option>2024</option></select></label>",
+      "css": ".ds-menu { display: inline-flex; align-items: center; gap: 0.5rem; font: 600 0.9rem 'Albert Sans', system-ui, sans-serif; color: #424d6e; } .ds-menu select { padding: 0.3em 0.6em; font: inherit; font-weight: 400; color: #0b1f4b; background: #f4f1ea; border: 1px solid #424d6e; border-radius: 6px; } .ds-menu select:focus-visible { outline: 2px solid #0b1f4b; outline-offset: 2px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Public Ledger",
-    "overview": "Fiscoscope reads like an honest civic instrument, not an argument. The system is built on editorial restraint: a warm cream canvas, a Lora serif for figures and headings, an Inter sans for prose, and color spent almost entirely on meaning. The data is the protagonist; the interface is the quiet, well-set page it sits on. The single most distinctive decision is a strict separation of roles for color: the French tricolore is reserved for data semantics (bleu is the France series, rouge marks meaningful negatives only) while coral carries all interaction. Color never decorates; if it appears, it means something. The system rejects the government-portal look, partisan coloring, the generic SaaS dashboard, and crypto/fintech flash.",
+    "northStar": "The Microscope",
+    "overview": "Fiscoscope is an examiner: it compares, says the result plainly, and shows the yardstick beside it. It never says whether spending more is right. The design serves that: the verdict is the page title, both figures sit under it, and the source is one level deeper. It rejects the government portal (dense, undifferentiated), anything partisan (outrage, red for \"too much\"), the generic SaaS dashboard (metric tiles, gradient accents) and fintech flash (neon, tickers).",
     "keyCharacteristics": [
-      "Warm cream editorial canvas (#f4f1ea), never stark white, paired with a serif — a committed identity choice, not the AI sand-beige cliché.",
-      "Lora serif for every figure and heading; Inter for body. Contrast by axis (serif × sans).",
-      "Tricolore = data only; coral = interaction only. The two never cross.",
-      "Flat surfaces at rest, hairline borders, lift only on hover.",
-      "Tabular numerals wherever figures are read; a 64ch measure for prose."
+      "A white, round lens with a thick navy rim, holding 1 000 dots worth one euro each.",
+      "Ten colours, one per spending area. Colour identifies an area and nothing else.",
+      "Cream page for the whole budget; the page takes the area's colour once an area is open.",
+      "Gloock for titles, verdicts and large figures; Albert Sans for everything else.",
+      "Motion shows where the dots go. It never delays reading, and stops within 5 seconds."
     ],
     "rules": [
-      { "name": "The Tricolore-Is-Data Rule", "body": "Bleu and rouge belong to the data layer and nowhere else. Coral owns interaction. If you are reaching for blue or red to style a button, a header, or a card, you are wrong — use coral or ink. The flag is never decoration.", "section": "colors" },
-      { "name": "The Color-Earns-Its-Place Rule", "body": "On any given screen, meaningful color covers a small fraction of the surface. The default state of everything is ink-on-cream. Rarity is what makes a colored mark legible.", "section": "colors" },
-      { "name": "The Serif-For-Numbers Rule", "body": "Every figure the reader is meant to weigh is set in Lora with tabular numerals. Numbers carry the editorial authority; sans is for the words around them.", "section": "typography" },
-      { "name": "The One-Measure Rule", "body": "Prose never exceeds the 64ch measure. A wide column of body text is the government-portal tell.", "section": "typography" },
-      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest, defined by tone and a 1px rule. Shadow is earned by interaction, never applied for decoration.", "section": "elevation" }
+      {
+        "name": "The Colour-Is-An-Area Rule",
+        "body": "A saturated colour means one of the ten areas. Never use one for a state, a category of another kind, or decoration. There is no good or bad colour, and no arrow is coloured.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Alone Rule",
+        "body": "A colour always comes with a name and an amount. An average is dashed or outlined, not only grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The `--fg` Rule",
+        "body": "A page sets --bg, --fg, --area and --edge. A panel that changes the background sets --fg and color on itself. --ink and --ink-soft stay navy: use them only on light surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy-Minus Rule",
+        "body": "Gloock's minus sign is a hairline: −5 % would read as 5 %. U+2212 comes from a system font, through @font-face \"Minus\", first in --font-display.",
+        "section": "typography"
+      },
+      {
+        "name": "The Displayed-Figure Rule",
+        "body": "A comparison never contradicts the figures beside it: two values equal once rounded are never \"plus\" or \"moins\".",
+        "section": "typography"
+      },
+      {
+        "name": "The One-Object Rule",
+        "body": "The lens is the only thing that looks like an object. Nothing else competes.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do keep bleu and rouge for the data layer only; style all interaction with coral (#cc785c / Coral Ink #a8553a for text).",
-      "Do set every reader-facing figure in Lora with tabular numerals.",
-      "Do keep surfaces flat at rest and let depth appear only on hover (0 12px 30px -12px rgba(40,38,31,0.22) + coral border).",
-      "Do pair color encodings with a second cue — the OECD line is dashed, not just taupe — so charts survive color-vision deficiency.",
-      "Do hold prose to the 64ch measure and use the cream canvas (#f4f1ea), never stark white.",
-      "Do disclose breaks and caveats in a rouge-ruled note below the chart, not hidden."
+      "Do put the yardstick and both figures beside every verdict.",
+      "Do write verdicts with plus, moins, comparable, au-dessus, en dessous.",
+      "Do say a deficit is a deficit (\"un déficit plus élevé que\"), never compare negative numbers.",
+      "Do keep targets at 44px or more for the main controls, and text at 14px or more.",
+      "Do check a new colour pair: 4.5:1 for text, 3:1 for a mark or the border of a field."
     ],
     "donts": [
-      "Don't look like a government portal: no dense undifferentiated tables, no full-width prose, no low-trust clutter.",
-      "Don't read as partisan or activist: no flag-waving chrome, no outrage callouts, no editorializing color.",
-      "Don't fall into the generic SaaS dashboard: no hero-metric template, no identical icon-card grids, no gradient text.",
-      "Don't add crypto/fintech flash: no dark-neon theme, no animated tickers, no hype motion.",
-      "Don't use a border-left/border-right colored stripe as decoration. The only sanctioned thick edge is the 4px bleu stat-callout edge, because it is a data signal.",
-      "Don't apply shadow to a resting surface, and don't put a heavy shadow anywhere — it reads as a 2014 app.",
-      "Don't introduce a third type family or pair two similar sans; the system is Lora × Inter, full stop."
+      "Don't use bon, mauvais, trop, seulement, dérapage or an exclamation mark.",
+      "Don't use red, green or any area colour to mean good, bad, success or error.",
+      "Don't compare amounts in current euros with an earlier year in a verdict: it may be inflation.",
+      "Don't let motion block a click or delay a text.",
+      "Don't add a third type family, a coloured stripe on the side of a box, or a gradient.",
+      "Don't put a chart directly on an area colour."
     ]
   }
 }

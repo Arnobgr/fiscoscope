@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { configure, render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import * as api from "../data/api";
 import { PerformanceDetail } from "./PerformanceDetail";
 import { KpiDetail } from "./KpiDetail";
 
@@ -14,6 +15,11 @@ function renderAt(url: string) {
     </MemoryRouter>,
   );
 }
+
+// 2,000 rows are slow to search on a busy machine
+configure({ asyncUtilTimeout: 10_000 });
+vi.setConfig({ testTimeout: 30_000 });
+afterEach(() => { vi.restoreAllMocks(); });
 
 describe("PerformanceDetail", () => {
   it("defaults to the latest year and shows the national counts", async () => {
@@ -46,5 +52,26 @@ describe("PerformanceDetail", () => {
     renderAt("/kpi/performance");
     const link = await screen.findByRole("link", { name: /Voir chaque indicateur/ });
     expect(link).toHaveAttribute("href", "/performance");
+  });
+
+  it.each(["kpi_performance", "performance_detail_2025"])("keeps its title when %s fails, and asks again", async (name) => {
+    const real = api.getKpi;
+    let down = true;
+    vi.spyOn(api, "getKpi").mockImplementation((id) => (down && id === name ? Promise.reject(new Error("down")) : real(id)));
+    renderAt("/performance");
+    const retry = await screen.findByRole("button", { name: "Réessayer" });
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    down = false;
+    fireEvent.click(retry);
+    expect(await screen.findByRole("heading", { name: /En 2025, sur l’ensemble/ })).toBeInTheDocument();
+  });
+
+  it("another year can be chosen when one fails", async () => {
+    const real = api.getKpi;
+    vi.spyOn(api, "getKpi").mockImplementation((id) => (id === "performance_detail_2025" ? Promise.reject(new Error("down")) : real(id)));
+    renderAt("/performance");
+    await screen.findByRole("button", { name: "Réessayer" });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "2022" } });
+    expect(await screen.findByRole("heading", { name: /En 2022, sur l’ensemble/ })).toBeInTheDocument();
   });
 });

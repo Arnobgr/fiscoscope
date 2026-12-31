@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getKpi } from "../data/api";
 import { EUROSTAT_PEERS } from "../data/adapters";
 import { fmtEurBn, fmtEurHab, fmtPercent } from "../data/format";
 import { hasDetail } from "../data/streams";
+import { usePayload } from "../data/useData";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
 import type { SpendingBreakdownData, SpendingYear } from "../data/types";
 import { usePageTitle } from "../components/usePageTitle";
@@ -33,23 +32,19 @@ function borrowedText(borrowed: number): string {
 
 export function SpendingBreakdown() {
   usePageTitle("Où vont 1\u00a0000\u00a0€ de dépense publique");
-  const [data, setData] = useState<SpendingBreakdownData | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    getKpi("spending_breakdown")
-      .then((raw) => live && setData(raw as SpendingBreakdownData))
-      .catch(() => live && setError(true));
-    return () => { live = false; };
-  }, []);
-
+  const { data, error, retry } = usePayload<SpendingBreakdownData>("spending_breakdown");
   return (
     <article className="perf-page">
       <nav className="breadcrumb"><Link to="/">← Vue d’ensemble</Link></nav>
       <h1>Où vont 1&nbsp;000&nbsp;€ de dépense publique</h1>
-      {data ? <Breakdown data={data} />
-        : <p className="state">{error ? "La répartition des dépenses n’a pas pu être chargée." : "Chargement…"}</p>}
+      {data && <Breakdown data={data} />}
+      {error && (
+        <div className="state state--error">
+          <p>La répartition des dépenses n’a pas pu être chargée.</p>
+          <button type="button" className="link-button" onClick={retry}>Réessayer</button>
+        </div>
+      )}
+      {!data && !error && <p className="state">Chargement…</p>}
     </article>
   );
 }

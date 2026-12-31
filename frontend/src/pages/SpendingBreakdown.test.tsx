@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
+import * as api from "../data/api";
 import { SpendingBreakdown } from "./SpendingBreakdown";
 
 function Where() {
@@ -47,5 +48,14 @@ describe("SpendingBreakdown", () => {
     expect(rowOf("Protection sociale").getByText("Italie :")).toBeInTheDocument();
     expect(rowOf("Vieillesse").queryByText("Italie :")).toBeNull();
     expect(screen.getAllByText("Italie : détail non publié pour 1996.")).toHaveLength(10);
+  });
+
+  it("keeps its title when the data fails, and asks again", async () => {
+    vi.spyOn(api, "getKpi").mockRejectedValueOnce(new Error("down"));
+    renderAt("/depenses");
+    fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(await screen.findByText("Protection sociale")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Réessayer" })).toBeNull();
   });
 });

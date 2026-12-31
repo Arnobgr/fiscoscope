@@ -72,6 +72,9 @@ ul {
 .app-shell.has-bar {
   padding-bottom: 58px; /* the area bar */
 }
+html:has(.has-bar) {
+  scroll-padding-bottom: 78px; /* a link that takes the focus stops above it */
+}
 h1:focus {
   outline: none; /* focused by the script on each new page */
 }
@@ -432,7 +435,7 @@ h1:focus {
   font-weight: 400;
   color: var(--ink);
   padding: 0.3em 0.6em;
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--ink-soft);
   border-radius: var(--radius);
   background: var(--cream);
 }
@@ -505,7 +508,6 @@ h1:focus {
   content: "▸";
   position: absolute;
   left: 0;
-  color: var(--coral);
   transition: transform 0.18s ease;
 }
 .perf-mission[open] > summary::before {
@@ -704,7 +706,6 @@ h1:focus {
 .methodology > summary::before {
   content: "▸";
   transition: transform 0.18s ease;
-  color: var(--coral);
 }
 .methodology[open] > summary::before {
   transform: rotate(90deg);
@@ -737,6 +738,10 @@ h1:focus {
 }
 .methodology-page li {
   margin-bottom: var(--space-2);
+}
+.methodology-page p + :is(p, ul),
+.methodology-page ul + p {
+  margin-top: var(--space-3);
 }
 
 .state {

@@ -1,6 +1,6 @@
 # Roadmap — Fiscoscope for citizens: transparency & accountability
 
-Written 2026-10-26, last updated 2026-12-30. This is the forward plan;
+Written 2026-10-26, last updated 2026-12-31. This is the forward plan;
 `known-gaps.md` stays the reference for what is blocked and
 `runtime-discoveries.md` for why existing KPIs are built the way they are.
 
@@ -16,9 +16,11 @@ built (2026-12-15): 17 KPIs. 5.1 (competition in public procurement,
 Part 9, Session N) is done and live since 2026-12-18: 18 KPIs. Communes
 are postponed again (owner, 2026-12-18: too hard data-wise for now). 2.2
 ("Où vont 1 000 €", Part 10, Session O) is done and live since
-2026-12-29. The front-end redesign (Session Q, 2026-12-30: "Le trajet"
-homepage, "Les questions", dashboard at `/indicateurs`) is done and live since
-2026-12-30. **The next items, easiest first, are 5.2, 2.5 and 2.3** (Part 3); 6.1 (CSV
+2026-12-29. A first front-end redesign (Session Q) is live since 2026-12-30.
+The lens redesign that replaces it (Session R, 2026-12-31: one lens from the
+whole budget to the data, verdicts against a yardstick, two education
+questions, 20 KPIs) is built on `dev` and waits for its release; its spec is
+`docs/superpowers/specs/2026-12-30-lens-redesign-design.md`. **The next items, easiest first, are 5.2, 2.5 and 2.3** (Part 3); 6.1 (CSV
 download) is a nice-to-have, kept for the very end.
 
 **Start here (new session).**
@@ -64,9 +66,11 @@ appendix). Status legend:
 1. **Credibility before reach.** One misleading label lets critics dismiss the
    whole site. Every number must survive a hostile fact-check; Phase 0 exists
    for that reason.
-2. **Neutral facts, not verdicts.** Show who was in office, what was targeted,
-   what happened — never editorialise about parties or people. Accountability
-   comes from the juxtaposition, not from adjectives.
+2. **Verdicts only against a yardstick.** Say plainly whether a figure is more,
+   less or comparable, name the yardstick and show both figures (rules: section 8
+   of the lens redesign spec, and `/methodologie`). Never say whether spending
+   more is right, and never editorialise about parties or people. Replaces
+   "Neutral facts, not verdicts" (owner, 2026-12-30).
 3. **Official primary sources first.** Third-party compilations (GTED, the DECP
    consolidation) are allowed only when labelled as such on screen.
 4. **Automated, with one declared exception.** Everything is fetched by the
@@ -456,7 +460,7 @@ a session entry to `runtime-discoveries.md` (Session J, K, … — Session H was
 Phase 1, Session I item 3.1, Session J item 2.1, Session K item 2.4,
 Session L items 4.0–4.3, Session M item 3.2, Session N item 5.1,
 Session O item 2.2, Session P the monthly revenue fix, Session Q the
-front-end redesign; next: Session R), update the README's KPI table if a KPI was added, and move the
+front-end redesign, Session R the lens redesign; next: Session S), update the README's KPI table if a KPI was added, and move the
 "▶ NEXT" marker above.
 
 ---
@@ -589,8 +593,14 @@ Filters are repeated query params (`geo=FR&geo=DE`); `sinceTimePeriod=1995`.
    ("productive", "administrative" were both removed in Phase 0). There is no
    good/bad colour: arrows show the direction only (Session Q).
    Then add its question in `frontend/src/data/questions.ts` (sentence,
-   visual, limits), every figure and comparison word computed from the data.
-2. Add its `kpi_<id>` to `ALL_APP_IDS` in `frontend/src/data/api.ts`.
+   visual, limits), every figure and comparison word computed from the data,
+   with its **views** (`views`, the first is its home), its **areas**
+   (`streams`, empty for the whole budget) and its **yardstick**: leave
+   `yardstick` out for the general rule of `data/verdict.ts` (average, else ten
+   years earlier), give a function for another one, or `null` when none is fair,
+   as for amounts in current euros. A new kind of yardstick must be explained
+   on `pages/Methodology.tsx`.
+2. Nothing to add in `frontend/src/data/api.ts`: payloads are fetched by name.
 3. Put a real pipeline output copy in `frontend/src/fixtures/kpi_<id>.json`
    (used in dev/tests when `VITE_API_BASE` is empty).
 4. Non-standard payload → add an adapter in `adapters.ts` and types in
@@ -609,11 +619,11 @@ Filters are repeated query params (`geo=FR&geo=DE`); `sinceTimePeriod=1995`.
    (`adaptStandard` already does); pass `{ value }` for a public balance
    so its extremes read as deficits.
 5. Update the KPI counts in `src/data/registry.test.ts` and
-   `src/pages/Overview.test.tsx` (18 today).
+   `src/pages/Overview.test.tsx` (20 today).
 6. New page → route in `frontend/src/App.tsx` (routes today: `/`,
-   `/questions`, `/questions/:slug`, `/indicateurs`, `/kpi/:slug`,
+   `/postes/:id`, `/questions`, `/questions/:slug`, `/indicateurs`, `/kpi/:slug`,
    `/finances-locales`, `/depenses`, `/methodologie`, `/performance`), its
-   path in the phone-width test (`e2e/smoke.spec.ts`), and a link to it (header nav
+   path in the page-width tests (`e2e/smoke.spec.ts`), and a link to it (header nav
    in `components/AppShell.tsx`, or from a KPI page via `KpiView.drilldown`).
    The only table is the performance drill-down (`pages/PerformanceDetail.tsx`:
    semantic table, stacked cards under 620 px); reuse its pattern. Any new

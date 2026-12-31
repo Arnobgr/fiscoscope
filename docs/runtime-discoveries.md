@@ -1188,3 +1188,32 @@ section below, then commit.
       selector.
     - **Deploy** (done 2026-12-30): after the Session P fix ran on the VPS,
       the 18 answers were read against the live API, then `main` was pushed.
+- **Session R (2026-12-30 and 31) — the lens redesign.** Replaces Session Q's look, its
+      structure and its "No judgement" rule. Spec and plan:
+      `docs/superpowers/specs/2026-12-30-lens-redesign-design.md` and
+      `docs/superpowers/plans/2026-12-30-lens-redesign.md` ("Where things stand" lists every
+      choice made while building). Frontend only.
+    - **One path.** `/` (four views of the same 1 000 €), `/postes/:id` (ten areas),
+      `/questions/:slug`, `/kpi/:slug`. `?poste=` remembers the area. `/?flux=<id>` redirects.
+    - **Verdicts** (`data/verdict.ts`): the average in the last year both have, else ten years
+      earlier, else the start of the series. Under 6 %, or equal once displayed: "comparable",
+      never "la même part" (owner). The gap is measured on the values before display rounding.
+      Areas compare a share and an effort. The rules are explained on `/methodologie`.
+    - **No verdict on tax expenditure:** it is in current euros, so "plus qu'en 2014" was
+      inflation. Same for the monthly execution and the deficit by sub-sector (no fair yardstick).
+    - **Two education KPIs** read `spending_breakdown`, without a payload of their own. Higher
+      education is never in a verdict: university research is not always counted in GF09.
+    - **Local verdict:** debt-repayment years against the median, which leaves out negative savings.
+    - **Accessibility pass** (1 280, 768, 360, and 640 and 320 px for 200 % and 400 % zoom): text
+      contrast is at 4.5:1 on the ten colours; fields now have a border over 3:1; on area pages the
+      fixed bar hid links that took the focus (`scroll-padding-bottom`). The faded step of the
+      magnification scale stays under 4.5:1 on some colours: it is inactive, which WCAG exempts.
+    - **Share image:** the lens without its labels, so that no figure in it goes out of date.
+    - **Known mismatch.** `/postes/sante` shows an effort of 9.0 % of GDP and the health question
+      8.9 % (Eurostat's published figure). The effort is amount ÷ total × `pct_gdp`, and Eurostat
+      publishes that last share with one decimal: 57.3 gives 8.951. Dividing the amount by nominal
+      GDP, or using Eurostat's own share per function, would fix it (backend change).
+    - **Another gap in time.** The 38 % of State targets met is for 2024, the last year of the
+      ministry's summary; `/performance` opens on 2025, whose report is already published.
+    - **Read against the live API** on 2026-12-31: 20 answers, 10 areas, 4 views, 3 territories and
+      the two lists of places. Not tested: Safari, Firefox, a real phone.

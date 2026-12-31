@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePageTitle } from "../components/usePageTitle";
-import { getKpi } from "../data/api";
 import { PERFORMANCE_STATUS } from "../data/adapters";
 import { fmtValue } from "../data/format";
+import { usePayload } from "../data/useData";
 import type {
   PerformanceKpi, PerformanceDetail as Detail, PerfCounts, PerfMission, PerfRow, PerfStatus,
 } from "../data/types";
@@ -124,36 +124,13 @@ function Mission({ mission, index }: { mission: PerfMission; index: number }) {
 export function PerformanceDetail() {
   usePageTitle("Cibles et résultats de l’État");
   const [params, setParams] = useSearchParams();
-  const [years, setYears] = useState<number[] | null>(null);
-  const [loaded, setLoaded] = useState<Detail | null>(null);
-  const [error, setError] = useState(false);
+  const { data, error, retry } = usePayload<PerformanceKpi>("kpi_performance");
   const [filter, setFilter] = useState<Filter>("all");
 
-  useEffect(() => {
-    getKpi("kpi_performance")
-      .then((raw) => setYears((raw as PerformanceKpi).detail_years))
-      .catch(() => setError(true));
-  }, []);
-
+  const years = data?.detail_years;
   const asked = Number(params.get("annee"));
   const year = years?.length ? (years.includes(asked) ? asked : years[years.length - 1]) : null;
 
-  useEffect(() => {
-    if (year == null) return;
-    let live = true;
-    getKpi(`performance_detail_${year}`)
-      .then((raw) => live && setLoaded(raw as Detail))
-      .catch(() => live && setError(true));
-    return () => { live = false; };
-  }, [year]);
-
-  const detail = loaded?.year === year ? loaded : null;
-  const missions = useMemo(
-    () => (detail?.missions ?? []).map((m) => filterMission(m, filter)).filter((m): m is PerfMission => !!m),
-    [detail, filter],
-  );
-
-  if (error) return <p className="state">Les indicateurs n’ont pas pu être chargés. <Link to="/kpi/performance">Retour</Link></p>;
   return (
     <article className="perf-page">
       <nav className="breadcrumb"><Link to="/kpi/performance">← Part des cibles de performance atteintes</Link></nav>
@@ -190,28 +167,48 @@ export function PerformanceDetail() {
         </div>
       )}
 
-      {!detail ? <p className="state">Chargement…</p> : (
-        <>
-          <section className="perf-summary" aria-label={`Bilan ${detail.year}`}>
-            <h2>En {detail.year}, sur l’ensemble des missions</h2>
-            <dl className="perf-summary__list">
-              {COUNTED.map((k) => (
-                <div key={k}><dt>{PERFORMANCE_STATUS[k]}</dt><dd>{detail.counts[k]}</dd></div>
-              ))}
-            </dl>
-            <p className="perf-page__note">
-              Non comptés : {detail.counts.not_retained} indicateurs non retenus
-              et {detail.counts.unassessed} sans évaluation.
-            </p>
-          </section>
-
-          {missions.length === 0
-            ? <p className="state">Aucun indicateur ne correspond à ce filtre en {detail.year}.</p>
-            : missions.map((m, i) => <Mission key={m.mission} mission={m} index={i} />)}
-
-          <p className="perf-page__source"><strong>Source :</strong> {detail.source}</p>
-        </>
-      )}
+      {year != null ? <YearDetail year={year} filter={filter} /> : <Waiting error={error} retry={retry} />}
     </article>
+  );
+}
+
+function Waiting({ error, retry }: { error: boolean; retry: () => void }) {
+  if (!error) return <p className="state">Chargement…</p>;
+  return (
+    <div className="state state--error">
+      <p>Les indicateurs n’ont pas pu être chargés.</p>
+      <button type="button" className="link-button" onClick={retry}>Réessayer</button>
+    </div>
+  );
+}
+
+function YearDetail({ year, filter }: { year: number; filter: Filter }) {
+  const { data: detail, error, retry } = usePayload<Detail>(`performance_detail_${year}`);
+  const missions = useMemo(
+    () => (detail?.missions ?? []).map((m) => filterMission(m, filter)).filter((m): m is PerfMission => !!m),
+    [detail, filter],
+  );
+  if (!detail) return <Waiting error={error} retry={retry} />;
+  return (
+    <>
+      <section className="perf-summary" aria-label={`Bilan ${detail.year}`}>
+        <h2>En {detail.year}, sur l’ensemble des missions</h2>
+        <dl className="perf-summary__list">
+          {COUNTED.map((k) => (
+            <div key={k}><dt>{PERFORMANCE_STATUS[k]}</dt><dd>{detail.counts[k]}</dd></div>
+          ))}
+        </dl>
+        <p className="perf-page__note">
+          Non comptés : {detail.counts.not_retained} indicateurs non retenus
+          et {detail.counts.unassessed} sans évaluation.
+        </p>
+      </section>
+
+      {missions.length === 0
+        ? <p className="state">Aucun indicateur ne correspond à ce filtre en {detail.year}.</p>
+        : missions.map((m, i) => <Mission key={m.mission} mission={m} index={i} />)}
+
+      <p className="perf-page__source"><strong>Source :</strong> {detail.source}</p>
+    </>
   );
 }
