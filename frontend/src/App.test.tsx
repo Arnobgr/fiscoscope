@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, RouterProvider, createMemoryRouter } from "react-router-dom";
 import App from "./App";
 import * as api from "./data/api";
 
@@ -73,6 +73,13 @@ describe("routes", () => {
     expect(await screen.findByText(/n’a pas pu être chargé/)).toBeInTheDocument();
     expect(title).toBeInTheDocument(); // the same element: it keeps the focus
     down.mockRestore();
+  });
+  it.each([["dette", "/postes/dette"], ["xyz", "/"]])("sends the old link /?flux=%s to %s, in place", async (flux, path) => {
+    const router = createMemoryRouter([{ path: "*", element: <App /> }], { initialEntries: ["/methodologie", `/?flux=${flux}`], initialIndex: 1 });
+    render(<RouterProvider router={router} />);
+    await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe(path));
+    await act(() => router.navigate(-1));
+    expect(router.state.location.pathname).toBe("/methodologie");
   });
   it("shows a French 404 on an unknown route", () => {
     renderAt("/nimporte/quoi");

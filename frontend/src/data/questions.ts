@@ -613,7 +613,6 @@ const having = <T,>(id: T, read: (q: Question) => T[]) =>
   [...QUESTIONS.filter((q) => read(q)[0] === id), ...QUESTIONS.filter((q) => read(q).indexOf(id) > 0)];
 export const questionsOf = (view: ViewId) => having(view, (q) => q.views);
 export const questionsAbout = (id: StreamId) => having(id, (q) => q.streams);
-export const questionForStream = (id: StreamId) => questionsAbout(id).at(0);
 export const questionForKpi = (kpiId?: string) => QUESTIONS.find((q) => q.kpiId === kpiId);
 export const questionBySlug = (slug?: string) => QUESTIONS.find((q) => q.slug === slug);
 

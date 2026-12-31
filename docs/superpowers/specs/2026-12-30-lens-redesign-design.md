@@ -204,8 +204,9 @@ drawings.
 The overview dashboard stays at `/indicateurs`: every KPI on one page, for readers who
 want the figures at a glance. Questions answer in sentences; this page answers in numbers.
 
-- All KPIs, the two education ones included, **grouped by the same four views** as the
-  homepage instead of today's three themes, so that it reads as the same site.
+- All KPIs, the two education ones included, in **today's three sections**, "Efficacité
+  administrative" first. Grouping by the four views would have removed that title; the owner
+  chose to keep it for now (2026-12-31).
 - Each card: title, latest value and year, what it is a share of, change over one year,
   small curve, and the comparison with its yardstick when there is one (section 8).
 - Each card carries the dots of the areas it concerns, in their colours. Cards about the

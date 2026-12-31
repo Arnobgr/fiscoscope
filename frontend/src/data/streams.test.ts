@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import raw from "../fixtures/spending_breakdown.json";
 import { fmtEurHab, fmtPercent } from "./format";
-import { STREAMS, streamEffort, streamParts, streamValues, biggestMoves, hasDetail } from "./streams";
+import { STREAMS, streamEffort, streamParts, streamValues, hasDetail } from "./streams";
 import type { SpendingBreakdownData } from "./types";
 import { side } from "./verdict";
 
@@ -27,20 +27,16 @@ describe("streams of the 1 000 €", () => {
     expect(parts("retraites")).toEqual([]);
     expect(parts("dette")).toEqual([]);
   });
+  it("has a short name for every line too long for the lens, every year", () => {
+    const names = Object.values(years).flatMap(({ FRA }) => STREAMS.flatMap((s) => streamParts(s, FRA, labels)));
+    expect(names.find((p) => p.label === "Services récréatifs et sportifs")!.short).toBe("Sport, loisirs");
+    expect([...new Set(names.map((p) => p.short ?? p.label))].filter((name) => name.length > 18)).toEqual([]);
+  });
   it("splits every stream into its exact total, every year", () => {
     for (const [year, { FRA }] of Object.entries(years)) for (const s of STREAMS) {
       const parts = streamParts(s, FRA, labels);
       if (parts.length) expect(parts.reduce((total, p) => total + p.euros, 0), `${s.id} ${year}`).toBe(streamValues(FRA)[s.id]);
     }
-  });
-  it("finds what grew and what shrank most", () => {
-    const { up, down } = biggestMoves(streamValues(years["1995"].FRA), streamValues(years["2024"].FRA));
-    expect(up.map((s) => s.id)).toEqual(["retraites", "sante"]);
-    expect(down.map((s) => s.id)).toEqual(["dette", "social"]);
-  });
-  it("finds no move between identical years", () => {
-    const y = streamValues(years["2024"].FRA);
-    expect(biggestMoves(y, y)).toEqual({ up: [], down: [] });
   });
   it("knows a country without the detail the streams need", () => {
     expect(hasDetail(years["2024"].DEU)).toBe(true);

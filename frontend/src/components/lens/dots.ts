@@ -1,4 +1,4 @@
-import { pack, placeDot, type Circle } from "./pack";
+import { dotSize, pack, placeDot, type Circle } from "./pack";
 
 // The 1 000 dots. Their positions live here, outside React, so they carry on when the page changes.
 export interface Group { id: string; label: string; short?: string; amount: string; count: number; color: string; edge?: string; to?: string }
@@ -32,9 +32,10 @@ function placesIn(scene: Scene | null): (Place | undefined)[] {
   if (!scene) return [];
   if (!scene.groups.length) return dots.map((_, k) => waiting(k));
   const circles = pack(scene.groups.map((g) => g.count));
+  const size = Math.min(...scene.groups.flatMap((g, i) => (g.count ? [dotSize(circles[i], g.count)] : []))); // a dot is a euro in every group
   return [
     ...new Array<undefined>(scene.offset).fill(undefined),
-    ...scene.groups.flatMap((g, i) => Array.from({ length: g.count }, (_, j) => place(placeDot(circles[i], j, g.count), g.color, g.edge))),
+    ...scene.groups.flatMap((g, i) => Array.from({ length: g.count }, (_, j) => place(placeDot(circles[i], j, g.count, size), g.color, g.edge))),
   ];
 }
 

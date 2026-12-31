@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { useMeta } from "./data/useData";
+import { Area } from "./pages/Area";
 import { Overview } from "./pages/Overview";
 import { KpiDetail } from "./pages/KpiDetail";
 import { Methodology } from "./pages/Methodology";
@@ -30,6 +31,7 @@ export default function App() {
     <AppShell lastUpdated={meta?.last_run}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/postes/:id" element={<Area />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/questions/:slug" element={<QuestionPage />} />
         <Route path="/indicateurs" element={<Overview />} />

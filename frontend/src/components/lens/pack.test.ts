@@ -31,6 +31,14 @@ describe("pack", () => {
     const [first, again] = [pack(CASES[0]), pack([...CASES[0]])];
     expect(again).toEqual(first);
   });
+  it("gives a tiny group the room of its label, with its only dot above it", () => {
+    const [large, , , , , tiny] = pack([65, 55, 26, 5, 4, 1]);
+    expect((tiny.r / large.r) ** 2).toBeCloseTo((156 * 0.03) / 65, 2);
+    const dot = placeDot(tiny, 0, 1, 0.035);
+    expect(dot.x).toBe(tiny.x);
+    expect(dot.y + dot.r).toBeLessThan(tiny.y - 0.04); // the amount is written in the middle
+    expect(tiny.y - dot.y + dot.r).toBeLessThanOrEqual(tiny.r + 1e-9);
+  });
   it("ignores empty groups", () => {
     const [none, all] = pack([0, 5]);
     expect(none.r).toBe(0);

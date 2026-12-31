@@ -4,6 +4,7 @@ import { aim, reducedMotion, step, type Dot, type Scene } from "./dots";
 import { pack } from "./pack";
 import "../../styles/lens.css";
 
+const LONG = 24; // characters: a longer name covers the dots of its own group
 const WAITING: Scene = { key: "waiting", offset: 0, groups: [] };
 
 function draw(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, dots: readonly Dot[]) {
@@ -34,18 +35,19 @@ export function Lens({ scene, loading, children }: { scene: Scene | null; loadin
   const target = scene ?? (children ? null : WAITING);
 
   useEffect(() => {
-    const context = canvas.current!.getContext("2d");
+    const element = canvas.current!; // React clears the ref before this effect ends: a frame can come in between
+    const context = element.getContext("2d");
     if (!context) return;
     let frame = 0;
     const run = (now: number) => {
       const { dots, settled } = step(now, reducedMotion());
-      draw(canvas.current!, context, dots);
+      draw(element, context, dots);
       frame = settled || document.hidden ? 0 : requestAnimationFrame(run);
     };
     wake.current = () => { if (!frame) frame = requestAnimationFrame(run); };
     wake.current();
     const resized = window.ResizeObserver && new ResizeObserver(() => wake.current());
-    resized?.observe(canvas.current!);
+    resized?.observe(element);
     const seen = () => wake.current();
     document.addEventListener("visibilitychange", seen);
     return () => {
@@ -81,7 +83,7 @@ export function Lens({ scene, loading, children }: { scene: Scene | null; loadin
               const text = (
                 <>
                   <span className="sr-only">{g.label}, {g.amount}</span>
-                  <span className="lens__label" aria-hidden="true"><b>{g.amount}</b> <span className="lens__full">{g.label}</span><span className="lens__short">{g.short ?? g.label}</span></span>
+                  <span className="lens__label" aria-hidden="true"><b>{g.amount}</b> <span className="lens__full">{g.label.length > LONG && g.short ? g.short : g.label}</span><span className="lens__short">{g.short ?? g.label}</span></span>
                 </>
               );
               return (

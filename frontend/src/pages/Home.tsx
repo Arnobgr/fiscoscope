@@ -1,9 +1,11 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { questionsOf } from "../data/questions";
+import { STREAMS } from "../data/streams";
 import type { PerformanceKpi, SpendingBreakdownData, StdSeriesKpi } from "../data/types";
 import { usePayload } from "../data/useData";
 import { VIEWS, resultsView, sourceView, spendingView, staffView, type ViewContent } from "../data/views";
 import { scaleLinks, type ViewId } from "../data/where";
+import { GroupList } from "../components/lens/GroupList";
 import { LensPage } from "../components/lens/LensPage";
 import { usePageTitle } from "../components/usePageTitle";
 
@@ -29,10 +31,14 @@ export function Home() {
   let content: ViewContent | null = null, failed = down.length > 0;
   try { content = contentOf(view, spending.data, own.data); } catch { failed = true; }
 
+  // Links to an area from before the lens
+  const old = params.get("flux");
+  if (old !== null) return <Navigate to={STREAMS.some((s) => s.id === old) ? `/postes/${old}` : "/"} replace />;
+
   return (
     <LensPage scene={content?.scene ?? null} loading={!content && !failed} scale={scaleLinks({ level: 1, view })}
-      below={view === "ou" ? content && <Areas {...content} /> : (
-        <ul className="next-list">
+      below={view === "ou" ? content && <GroupList title="Les dix postes" groups={content.scene.groups} /> : (
+        <ul className="next-list lens-page__more">
           {questionsOf(view).map((q) => <li key={q.slug}><Link to={`/questions/${q.slug}`}>{q.question}</Link></li>)}
         </ul>
       )}>
@@ -52,21 +58,5 @@ export function Home() {
         </div>
       )}
     </LensPage>
-  );
-}
-
-// On phones, where small groups have no room for their name.
-function Areas({ scene }: ViewContent) {
-  return (
-    <section className="areas">
-      <h2 id="areas">Les dix postes</h2>
-      <ul aria-labelledby="areas">
-        {scene.groups.map((g) => (
-          <li key={g.id}>
-            <Link to={g.to!}><i style={{ background: g.color, borderColor: g.edge }} /><span>{g.label}</span> <b>{g.amount}</b></Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

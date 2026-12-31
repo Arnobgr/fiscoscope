@@ -23,6 +23,13 @@ describe("dots", () => {
     expect(visible(11000)).toEqual(Array.from({ length: 89 }, (_, i) => 571 + i));
     expect(step(11000, false).dots[571]).toMatchObject({ color: "#007852", edge: "#007852" });
   });
+  it("draws every euro at the same size, even alone in its group", () => {
+    const groups = [65, 55, 26, 5, 4, 1].map((count, i) => ({ id: `${i}`, label: "", amount: "", count, color: "#ff7e2e" }));
+    aim({ key: "sante", offset: 235, groups }, 0);
+    const sizes = step(1100, true).dots.filter((d) => d.visible).map((d) => d.r.toFixed(6));
+    expect(sizes).toHaveLength(156);
+    expect(new Set(sizes).size).toBe(1);
+  });
   it("continues from where the dots are when the scene changes midway", () => {
     const xy = () => step(300, false).dots.map((d) => [d.x, d.y]);
     aim(home, 0);

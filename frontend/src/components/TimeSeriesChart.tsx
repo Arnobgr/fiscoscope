@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine,
+  ResponsiveContainer, ComposedChart, LineChart, Area, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ReferenceLine,
 } from "recharts";
 import type { KpiView, ViewSeries } from "../data/types";
 import { fmtValue, fmtAxis } from "../data/format";
@@ -30,9 +30,13 @@ function merge(seriesList: ViewSeries[]): Record<string, number | string | null>
   return [...byX.values()].sort((a, b) => String(a.x).localeCompare(String(b.x)));
 }
 
-export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: string[] }) {
-  const [shown, setShown] = useState<Set<string>>(new Set(initial));
+// `fill`: the area under France, in this colour. `compare` false: every comparison is shown, without the checkboxes.
+export function TimeSeriesChart({ view, initial, fill, compare = true }: {
+  view: Pick<KpiView, "unit" | "series" | "comparison" | "peers" | "breaks">; initial?: string[]; fill?: string; compare?: boolean;
+}) {
   const options = [...(view.comparison ? [view.comparison] : []), ...(view.peers ?? [])];
+  const [shown, setShown] = useState<Set<string>>(new Set(compare ? initial : options.map((s) => s.id)));
+  const Chart = fill ? ComposedChart : LineChart;
   const toggle = (id: string) => setShown((prev) => {
     const next = new Set(prev);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -43,7 +47,7 @@ export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: st
   const data = merge(active);
   return (
     <div className="chart">
-      {options.length > 0 && (
+      {compare && options.length > 0 && (
         <fieldset className="chart__compare">
           <legend className="chart__compare-label">Comparer à</legend>
           {options.map((s) => (
@@ -55,7 +59,7 @@ export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: st
         </fieldset>
       )}
       <ResponsiveContainer width="100%" height={360}>
-        <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+        <Chart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#E7E2D6" />
           <XAxis dataKey="x" />
           <YAxis width={76} tickFormatter={(v: number) => fmtAxis(v, view.unit)} />
@@ -68,6 +72,8 @@ export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: st
               label={{ value: b.label, position: "insideTopRight", fill: "#4A4740", fontSize: 14 }} />
           ))}
           <Legend />
+          {fill && <Area type="monotone" dataKey={view.series[0].id} fill={fill} fillOpacity={0.35} stroke="none"
+            legendType="none" tooltipType="none" activeDot={false} isAnimationActive={false} />}
           {active.map((s) => {
             // A series with gaps (null values) keeps them visible and shows its
             // points, so a year standing alone after a gap is not lost.
@@ -78,7 +84,7 @@ export function TimeSeriesChart({ view, initial }: { view: KpiView; initial?: st
               strokeDasharray={s.role === "oecd" ? "6 4" : undefined}
               dot={gaps ? { r: 3 } : false} isAnimationActive={false} connectNulls={!gaps} />;
           })}
-        </LineChart>
+        </Chart>
       </ResponsiveContainer>
     </div>
   );

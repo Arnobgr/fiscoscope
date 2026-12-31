@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { QUESTIONS, questionForKpi, questionForStream, questionsAbout, questionsOf, referencesOf } from "./questions";
+import { QUESTIONS, questionForKpi, questionsAbout, questionsOf, referencesOf } from "./questions";
 import { REGISTRY, buildView } from "./registry";
 import { STREAMS } from "./streams";
 import type { Visual } from "./types";
@@ -185,7 +185,7 @@ describe("questions config", () => {
   });
   it("gives a stream the question closest to it", () => {
     expect((["retraites", "sante", "dette", "administration", "economie", "social", "defense", "securite", "education", "cadre-de-vie"] as const)
-      .map((id) => questionForStream(id)?.kpiId))
+      .map((id) => questionsAbout(id).at(0)?.kpiId))
       .toEqual(["pensions", "outcomes", "debt_service", "admin_overhead", "productive_spend", "pension_investment", "friction_ratio", "friction_ratio", undefined, "productive_spend"]);
   });
   it("puts a space that cannot break before units and double punctuation", () => {

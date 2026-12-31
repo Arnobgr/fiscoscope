@@ -18,7 +18,7 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 
 **Decided by the owner, not to be reopened:** the examiner's tone (verdicts, always with a yardstick); the lens of dots; today's cream and coral with the ten area colours, no purple theme; no coloured bar on the homepage; the name "Le trajet" goes; the page with all KPIs stays at `/indicateurs`; two education questions; one release at the end. The word "efficacité" stays in the dashboard introduction and on `/methodologie`.
 
-**One point still open:** grouping the dashboard by the four views removes the section title "Efficacité administrative", which the owner had asked to keep. They were told and have not answered. Ask before Task 9; without an answer, use the four views.
+**Decided on 2026-12-31:** the dashboard keeps the section title "Efficacité administrative" for now, so `/indicateurs` keeps its three sections instead of the four views. `/questions` is still grouped by the four views.
 
 **How to run it:** `superpowers:executing-plans`, in the main conversation, directly on `dev` (no worktree, no new branch). Do not start other agents, including a final reviewer, unless the owner asks. That skill says not to pause between tasks: here the owner reviews below win. Its ledger already exists on the owner's machine, `.superpowers/sdd/2026-12-30-lens-redesign/progress.md`: continue it.
 
@@ -27,7 +27,7 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 ## Where things stand
 
 - **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
-- **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Waiting for owner review 2.
+- **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
 - **Next: step 3 (Task 7)**, then stop at owner review 3. If the owner asks you to start step 3, they have accepted step 2.
 - **Before Task 7:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; `npx vitest run` passes 277 tests; ESLint reports no error (the 11 older ones are fixed: add none).
 
@@ -483,7 +483,7 @@ it("lists the ten areas under the lens", ...);         // list named "Les dix po
 // TimeSeriesChart gains: fill?: string (area under France), compare?: boolean (default true; false hides the checkboxes)
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```tsx
 it("gives the verdict and both yardsticks", async () => {
@@ -501,11 +501,11 @@ it("shows the 404 page for an unknown area", ...);      // /postes/xyz: heading 
 it("sends old links to the area", ...);     // "/?flux=dette" → path /postes/dette; "/?flux=xyz" → "/"; the entry is replaced
 ```
 
-- [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.2. The `h1` holds the area name (small line) and the verdict. Copy: "La part, sur 1 000 € dépensés"; "L’effort, en % de la richesse produite (PIB)"; bars "France" and "UE à 27"; "Depuis {première année}, la part a gagné|perdu {n} €." or "… n’a pas changé."; then `covers`, `elsewhereText` and the questions. Countries without the detail (`hasDetail`) are left out. The filled area of `TimeSeriesChart` needs Recharts' `ComposedChart` with `Area`; without `fill` nothing changes. The scene's `offset` is the sum of the areas before it, so its own dots stay in the lens. Below the lens: "Depuis 1995" (share, France and EU 27) and "Chez nos voisins". Question links use `withArea`.
-- [ ] **Step 4: Delete** `pages/Trajet.tsx`, `pages/Trajet.test.tsx`, `components/trajet/`, `styles/trajet.css`; move any rule still used to `lens.css`. Remove `biggestMoves`, `questionForStream` and their tests: `questionsAbout` replaces the second. The error message of `/depenses` also links to "Le trajet". Point the "← Le trajet" links of `/depenses` to "Vue d’ensemble".
-- [ ] **Step 5: Run** `npx vitest run && npm run build` — expected: PASS. `grep -rniE "trajet|biggestMoves" src --include=*.ts --include=*.tsx --include=*.css` prints nothing.
-- [ ] **Step 6: Commit** `feat: area pages with their verdict`
+- [x] **Step 2: Run** — expected: FAIL.
+- [x] **Step 3: Implement** spec 6.2. The `h1` holds the area name (small line) and the verdict. Copy: "La part, sur 1 000 € dépensés"; "L’effort, en % de la richesse produite (PIB)"; bars "France" and "UE à 27"; "Depuis {première année}, la part a gagné|perdu {n} €." or "… n’a pas changé."; then `covers`, `elsewhereText` and the questions. Countries without the detail (`hasDetail`) are left out. The filled area of `TimeSeriesChart` needs Recharts' `ComposedChart` with `Area`; without `fill` nothing changes. The scene's `offset` is the sum of the areas before it, so its own dots stay in the lens. Below the lens: "Depuis 1995" (share, France and EU 27) and "Chez nos voisins". Question links use `withArea`.
+- [x] **Step 4: Delete** `pages/Trajet.tsx`, `pages/Trajet.test.tsx`, `components/trajet/`, `styles/trajet.css`; move any rule still used to `lens.css`. Remove `biggestMoves`, `questionForStream` and their tests: `questionsAbout` replaces the second. The error message of `/depenses` also links to "Le trajet". Point the "← Le trajet" links of `/depenses` to "Vue d’ensemble".
+- [x] **Step 5: Run** `npx vitest run && npm run build` — expected: PASS. `grep -rniE "trajet|biggestMoves" src --include=*.ts --include=*.tsx --include=*.css` prints nothing.
+- [x] **Step 6: Commit** `feat: area pages with their verdict`
 
 **Owner review 3** (spec step 3).
 
@@ -551,14 +551,14 @@ for (const { kpiId } of QUESTIONS) expect(`${say(kpiId)} ${verdict(kpiId) ?? ""}
 ```ts
 // Questions: h1 "Toutes les questions"; h2 are the four view labels then "Et près de chez moi ?"; every question appears once,
 // under its first view; each line shows its bold lead; one failure leaves the others, with "Réessayer"
-// Overview: visible h1 "Tous les indicateurs"; same four h2; one card per REGISTRY entry (18 now); the debt card has the dot of
+// Overview: visible h1 "Tous les indicateurs"; its three h2 of today, "Efficacité administrative" first; one card per REGISTRY entry (18 now); the debt card has the dot of
 // "Intérêts de la dette" and its yardstick sentence; the tax card has no dot; the existing failure tests still pass
 ```
 
 - [ ] **Step 2: Run** — expected: FAIL.
-- [ ] **Step 3: Implement** spec 6.5 and 6.6. Order and grouping come from `questionsOf`, so `theme` and `THEMES` leave `registry.ts`, and `FEATURED` leaves `questions.ts`. The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict"), `registry.test.ts` and the first test of `e2e/smoke.spec.ts`, which looks for "Efficacité administrative".
+- [ ] **Step 3: Implement** spec 6.5 and 6.6. The order and grouping of `/questions` come from `questionsOf`, and `FEATURED` leaves `questions.ts`. The dashboard keeps `theme` and `THEMES` of `registry.ts` (owner, 2026-12-31). The verdict on a card replaces the "vs UE à 27" badge. Keep the "efficacité" wording of the dashboard introduction as it is (owner's decision). The line "Où vont 1 000 € de dépense publique ?" now links to `/depenses`, where the year can still be chosen. Update `App.test.tsx` (its dashboard test is named "without any verdict").
 - [ ] **Step 4: Run** `npx vitest run && npm run build` — expected: PASS.
-- [ ] **Step 5: Commit** `feat: index of questions and dashboard by view`
+- [ ] **Step 5: Commit** `feat: index of questions by view, restyled dashboard`
 
 **Owner review 4** (spec step 4).
 

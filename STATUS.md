@@ -11,7 +11,7 @@ Nothing is published: the site gets one release at the end.
 - Spec: `docs/superpowers/specs/2026-12-30-lens-redesign-design.md`
 - Plan: `docs/superpowers/plans/2026-12-30-lens-redesign.md` (read "Start here" and "Where things stand")
 
-**Next: the owner's review of step 2, then step 3, Task 7** (the area pages, `/postes/:id`). Until
+**Next: step 3, Task 7** (the area pages, `/postes/:id`). Until
 then, a click on an area leads to "Page introuvable".
 
 After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 11), 2.5 and 2.3.
@@ -25,9 +25,7 @@ After the redesign: roadmap items 5.2 (procurement buyer lookup, brief in Part 1
 
 ## For the user
 
-- Review step 2 of the redesign on `dev`. Asking for step 3 counts as accepting it.
-- Before Task 9: may the dashboard lose the section title "Efficacité administrative"? Without an
-  answer, the plan groups it by the four views.
+- Nothing is waiting: step 2 is accepted, and the dashboard keeps its three sections for now.
 
 ## Good to know
 

@@ -11,14 +11,12 @@ import { usePageTitle } from "../components/usePageTitle";
 // ?vue=habitant switches to the "€ par habitant" view (roadmap 2.1), so the view can be linked.
 const PER_CAPITA_PARAM = "habitant";
 
-function Block({ view, block }: { view: KpiView; block: SecondaryBlock }) {
+function Block({ block }: { block: SecondaryBlock }) {
   return (
     <section className="kpi-detail__secondary">
       <h2>{block.title}</h2>
       {block.note && <p className="kpi-detail__note">{block.note}</p>}
-      <TimeSeriesChart view={{ ...view, unit: block.unit, series: block.series,
-        comparison: block.comparison, peers: block.peers, breaks: block.breaks,
-        secondary: undefined, panels: undefined }} />
+      <TimeSeriesChart view={block} />
     </section>
   );
 }
@@ -93,7 +91,7 @@ function Detail({ view }: { view: KpiView }) {
       {view.drilldown && (
         <p className="kpi-detail__drilldown"><Link to={view.drilldown.to}>{view.drilldown.label} →</Link></p>
       )}
-      {blocks.map((block) => <Block key={block.title} view={view} block={block} />)}
+      {blocks.map((block) => <Block key={block.title} block={block} />)}
       {!perCapita && view.tables?.map((table, i) => <Table key={table.title} table={table} index={i} />)}
       <MethodologyDisclosure source={view.source} methodology={view.methodology} />
     </>

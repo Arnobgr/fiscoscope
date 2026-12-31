@@ -4,6 +4,7 @@ export interface Circle { x: number; y: number; r: number }
 
 const GOLDEN = 2.39996; // the angle of a sunflower: points never line up
 const STARTS = 40;
+const SMALLEST = 0.03; // of the whole: below, a group takes the room of its label
 
 // One pass: moves apart the circles that overlap. False when none did.
 function separate(circles: Circle[], room: number): boolean {
@@ -33,10 +34,11 @@ function enclose(circles: Circle[]): Circle {
 }
 
 function packAll(sizes: number[]): Circle[] {
+  const floor = SMALLEST * sizes.reduce((a, b) => a + b);
   let best: Circle[] = [], tightest = Infinity;
   for (let start = 0; start < STARTS; start++) {
     const circles = sizes.map((size, i) => ({
-      x: Math.cos(i * (2.4 + start)) * Math.sqrt(i) * 9, y: Math.sin(i * (2.4 + start)) * Math.sqrt(i) * 9, r: Math.sqrt(size),
+      x: Math.cos(i * (2.4 + start)) * Math.sqrt(i) * 9, y: Math.sin(i * (2.4 + start)) * Math.sqrt(i) * 9, r: Math.sqrt(Math.max(size, floor)),
     }));
     for (let round = 0; round < 350; round++) {
       for (const c of circles) { c.x *= 0.98; c.y *= 0.98; }
@@ -64,8 +66,10 @@ export function pack(sizes: number[]): Circle[] {
   return packed.get(key)!;
 }
 
-export function placeDot(c: Circle, index: number, count: number): Circle {
-  const r = Math.min((0.66 * c.r) / Math.sqrt(count), 0.12);
+export const dotSize = (c: Circle, count: number) => Math.min((0.66 * c.r) / Math.sqrt(count), 0.12);
+
+export function placeDot(c: Circle, index: number, count: number, r = dotSize(c, count)): Circle {
+  if (count === 1) return { x: c.x, y: c.y - (c.r - r), r }; // above the amount, which would hide it
   const distance = (c.r - r) * Math.sqrt((index + 0.5) / count);
   return { x: c.x + distance * Math.cos(index * GOLDEN), y: c.y + distance * Math.sin(index * GOLDEN), r };
 }

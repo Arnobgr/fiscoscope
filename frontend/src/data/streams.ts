@@ -74,27 +74,30 @@ export function streamEffort(s: Stream, y: SpendingYear): number | null {
   return y.pct_gdp === null ? null : (amount(s, y, 0) / y.total_eur_bn) * y.pct_gdp;
 }
 
+// Sub-functions whose official name is too long for the lens.
+const SHORT_PARTS: Record<string, string> = {
+  GF0101: "Exécutif, finances", GF0102: "Aide extérieure", GF0104: "Recherche",
+  GF0201: "Armées", GF0203: "Aide", GF0204: "Recherche",
+  GF0301: "Police", GF0302: "Secours", GF0304: "Prisons",
+  GF0401: "Économie, emploi", GF0402: "Agriculture", GF0403: "Énergie", GF0407: "Autres branches", GF0408: "Recherche",
+  GF0501: "Déchets", GF0602: "Équipements",
+  GF0701: "Produits médicaux", GF0702: "Soins de ville", GF0703: "Hôpital", GF0704: "Santé publique", GF0705: "Recherche",
+  GF0801: "Sport, loisirs", GF0802: "Culture", GF0803: "Médias",
+  GF0901: "Primaire", GF0902: "Secondaire", GF0904: "Supérieur", GF0905: "Non réparti", GF0906: "Services annexes",
+  GF1001: "Maladie, handicap", GF1004: "Famille",
+};
+
 // What a stream contains: its five largest sub-functions, then the rest, so that the lines add up to
 // the stream. Empty for a stream that is a single sub-function.
-export function streamParts(s: Stream, y: SpendingYear, labels: Record<string, string>): { label: string; euros: number }[] {
+export function streamParts(s: Stream, y: SpendingYear, labels: Record<string, string>): { label: string; short?: string; euros: number }[] {
   const parts = Object.entries(y.values)
     .filter(([code]) => code.length === 6 && s.plus.includes(code.slice(0, 4)) && !s.minus?.includes(code))
     .sort(([, a], [, b]) => b[0] - a[0])
     // "n.c.a." is the unclassified rest of a function, except for social exclusion, where it is only part of the name
-    .map(([code, [, euros]]) => ({ euros, label: code === "GF1007" ? "Exclusion sociale" : labels[code] }));
+    .map(([code, [, euros]]) => ({ euros, short: SHORT_PARTS[code], label: code === "GF1007" ? "Exclusion sociale" : labels[code] }));
   const named = parts.filter((p) => p.euros > 0 && !p.label.endsWith("n.c.a.")).slice(0, 5);
   const rest = parts.filter((p) => !named.includes(p)).reduce((total, p) => total + p.euros, 0);
   return rest ? [...named, { label: "Autres", euros: rest }] : named;
 }
 
 export const elsewhereText = (s: Stream, y: SpendingYear) => s.elsewhere?.text(fmtEurHab(y.values[s.elsewhere.code]?.[1] ?? 0));
-
-// The two streams that grew most and the two that shrank most.
-export function biggestMoves(from: StreamValues, to: StreamValues): { up: Stream[]; down: Stream[] } {
-  const change = (s: Stream) => to[s.id] - from[s.id];
-  const sorted = [...STREAMS].sort((a, b) => change(b) - change(a));
-  return {
-    up: sorted.filter((s) => change(s) > 0).slice(0, 2),
-    down: sorted.reverse().filter((s) => change(s) < 0).slice(0, 2),
-  };
-}

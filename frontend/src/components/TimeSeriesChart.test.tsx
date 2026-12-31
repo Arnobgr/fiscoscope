@@ -39,6 +39,10 @@ describe("TimeSeriesChart", () => {
     expect(deu).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Suède" })).not.toBeChecked();
   });
+  it("can show its comparisons without toggles", () => {
+    render(<TimeSeriesChart view={view} compare={false} fill="#62259d" />);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
   it("renders no toggle when there is no comparison", () => {
     render(<TimeSeriesChart view={{ ...view, comparison: undefined }} />);
     expect(screen.queryByRole("checkbox")).toBeNull();

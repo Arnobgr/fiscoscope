@@ -24,6 +24,13 @@ describe("Lens", () => {
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getAllByRole("listitem")).toHaveLength(2); // an empty group has no label
   });
+  it("uses the short name of a large group when the full one would cover its dots", () => {
+    const [education, others] = scene.groups;
+    const long = { ...others, label: "Produits, appareils et matériels médicaux", short: "Produits médicaux" };
+    show({ scene: { ...scene, key: "long", groups: [education, long] } });
+    expect(document.querySelector("li:last-child .lens__full")).toHaveTextContent(/^Produits médicaux$/);
+    expect(screen.getByText(/^Produits, appareils et matériels médicaux, 911\s€$/)).toBeInTheDocument();
+  });
   it("hides the groups when it holds a plate", () => {
     show({ scene, children: <p>Une courbe</p> });
     expect(screen.getByText("Une courbe")).toBeInTheDocument();
