@@ -608,7 +608,8 @@ export const QUESTIONS = ENTRIES.filter((q): q is Question => q.kpiId !== null);
 export const FEATURED = "debt_service"; // at the top of the list
 
 export const questionForStream = (id: StreamId) => QUESTIONS.find((q) => q.streams?.includes(id));
-export const questionForKpi = (kpiId: string) => QUESTIONS.find((q) => q.kpiId === kpiId);
+export const questionForKpi = (kpiId?: string) => QUESTIONS.find((q) => q.kpiId === kpiId);
+export const questionBySlug = (slug?: string) => QUESTIONS.find((q) => q.slug === slug);
 
 export interface ReferencePoint { label: string; value: string; of?: string }
 export function referencesOf(question: Question, view: KpiView): ReferencePoint[] {

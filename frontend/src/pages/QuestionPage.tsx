@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { QUESTIONS, referencesOf, type Question } from "../data/questions";
+import { QUESTIONS, questionBySlug, referencesOf, type Question } from "../data/questions";
 import { fmtValue } from "../data/format";
 import { useKpiView } from "../data/useData";
 import type { KpiView } from "../data/types";
@@ -12,7 +12,7 @@ import "../styles/questions.css";
 
 export function QuestionPage() {
   const { slug } = useParams();
-  const question = QUESTIONS.find((q) => q.slug === slug);
+  const question = questionBySlug(slug);
   return question ? <Page key={slug} question={question} /> : <NotFound />;
 }
 

@@ -239,7 +239,7 @@ export function withArea(path: string, area?: Stream): string; // adds ?poste=id
 export function scaleLinks(at: { level: Level; view?: ViewId; area?: Stream; question?: { slug: string; kpiId: string } }): { level: Level; label: string; to?: string }[];
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 it.each([
@@ -266,10 +266,10 @@ In these tests `question` is `{ slug: "combien-coute-la-dette", kpiId: "debt_ser
 
 Labels: "L’ensemble", "Un poste", "Une question", "Les données". `ViewId = "ou" | "dou" | "qui" | "quoi"` is declared here and re-used by Task 6.
 
-- [ ] **Step 2: Run** `npx vitest run src/data/where.test.ts` — expected: FAIL, module not found.
-- [ ] **Step 3: Implement** the three functions.
-- [ ] **Step 4: Run** again — expected: PASS.
-- [ ] **Step 5: Commit** `feat: read the zoom level and area from the address`
+- [x] **Step 2: Run** `npx vitest run src/data/where.test.ts` — expected: FAIL, module not found.
+- [x] **Step 3: Implement** the three functions.
+- [x] **Step 4: Run** again — expected: PASS.
+- [x] **Step 5: Commit** `feat: read the zoom level and area from the address`
 
 ### Task 4: The lens
 
