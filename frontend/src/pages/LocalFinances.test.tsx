@@ -6,6 +6,9 @@ import * as api from "../data/api";
 import type { LocalFinancesKpi } from "../data/types";
 import { LocalFinances } from "./LocalFinances";
 
+const drawn = vi.hoisted(() => vi.fn());
+vi.mock("../components/TimeSeriesChart", () => ({ TimeSeriesChart: () => { drawn(); return null; } }));
+
 function Where() {
   const { search } = useLocation();
   return <><output data-testid="search">{search}</output><Link to="/finances-locales">Près de chez vous (menu)</Link></>;
@@ -102,6 +105,40 @@ describe("LocalFinances", () => {
     await userEvent.click(screen.getByRole("link", { name: /menu/ }));
     await ready();
     expect(field()).toHaveValue("");
+  });
+
+  // A tap does not always take the focus away from the field.
+  it("clears the field even when it keeps the focus", async () => {
+    renderAt("/finances-locales");
+    await ready();
+    await userEvent.type(field(), "Giro");
+    fireEvent.click(screen.getByRole("radio", { name: "Régions" }));
+    await ready();
+    expect(field()).toHaveValue("");
+    await userEvent.type(field(), "Corse");
+    fireEvent.click(screen.getByRole("link", { name: /menu/ }));
+    await ready();
+    expect(field()).toHaveValue("");
+  });
+
+  it("accepts the number of a département alone, but not the code of a région", async () => {
+    renderAt("/finances-locales");
+    await ready();
+    await userEvent.type(field(), "67a");
+    expect(screen.getByRole("heading", { name: "Alsace" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Régions" }));
+    await ready();
+    await userEvent.type(field(), "75"); // Paris for most people, Nouvelle-Aquitaine in the data
+    expect(screen.getByTestId("search")).toHaveTextContent(/^\?niveau=region$/);
+  });
+
+  it("does not draw the charts again at each key", async () => {
+    renderAt("/finances-locales?code=33");
+    await screen.findByRole("heading", { name: "Gironde" });
+    drawn.mockClear();
+    await userEvent.type(field(), "Atl");
+    expect(field()).toHaveValue("Atl");
+    expect(drawn).not.toHaveBeenCalled();
   });
 
   it("explains negative savings instead of giving a verdict", async () => {

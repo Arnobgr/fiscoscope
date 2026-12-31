@@ -31,9 +31,9 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 3 (Task 7): done**, commits `b21a0ce`, `b554a02`, and the "comparable" wording after them. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 4 (Tasks 8 and 9): done**, commits `b04dd2c`, `e8c9fb0`, and `d2ea4d9` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 5 (Task 10): done**, commits `d6609e5`, and `2059805` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
-- **Step 6 (Task 11): built**, commit `75b9561`, waiting for owner review 6. Not pushed, not published.
+- **Step 6 (Task 11): built**, commit `75b9561`, and fixes after a review. Pushed to `dev`, not published. Waiting for owner review 6.
 - **Next: step 7 (Task 12)**, once the owner has accepted step 6. It ends with owner review 7.
-- **Before Task 12:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 342 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
+- **Before Task 12:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 345 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -92,6 +92,8 @@ What step 6 left, where it differs from the text of Task 11:
 
 - The field is controlled: it shows the typed text, and the current place again once left. With `defaultValue`, the menu's link "Près de chez vous" would leave the old name in it. It is there from the start, disabled until the places are known.
 - It also accepts a bare name, whatever the accents, capitals and punctuation ("ile de france"): some phone browsers show no suggestions, and nobody types "33 — Gironde" by hand.
+- The number alone works for a département, not for a région: 75 is also the code of Nouvelle-Aquitaine.
+- `PlaceField` keeps the typed text to itself: in the page, each key drew the nine charts again (190 ms on a slow phone, 8 ms now).
 - How the duration is calculated is always shown, before a choice too, and says that the median leaves out the places with negative savings.
 - On phones, `GroupList` comes right after the lens, before the text.
 - The lens is at the top of the page, not centred on the text, which is long. `.lens-page__sheet.is-bare` has no padding: the sheet is cream on cream.

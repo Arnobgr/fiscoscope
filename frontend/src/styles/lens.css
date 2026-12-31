@@ -384,8 +384,7 @@
 .lens-page__text h2 {
   font-size: clamp(26px, 2.5vw, 37px);
 }
-.lens-page__text .lens-page__lead + p,
-.lens-page__text .lens-page__lead + p + p {
+.lens-page__text .lens-page__lead ~ p {
   max-width: 60ch;
   margin-top: 12px;
 }

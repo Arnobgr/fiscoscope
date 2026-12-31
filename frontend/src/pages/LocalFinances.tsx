@@ -30,7 +30,6 @@ const same = (a: string, b: string) => a.localeCompare(b, "fr", { sensitivity: "
 export function LocalFinances() {
   usePageTitle("Près de chez vous");
   const [params, setParams] = useSearchParams();
-  const [typed, setTyped] = useState<string | null>(null); // null: the field shows the current place
   const level = LEVELS.find((l) => l.id === params.get("niveau")) ?? LEVELS[0];
   const { data, error, retry } = usePayload<LocalFinancesKpi>(level.file);
 
@@ -40,11 +39,6 @@ export function LocalFinances() {
   const entity = entities.find((e) => e.code === params.get("code"));
   const scene = entity ? localScene(entity) : null;
   const year = entity?.series.total_spending?.at(-1)?.year;
-  const type = (text: string) => {
-    setTyped(text);
-    const found = entities.find((e) => text === nameIn(level.id, e) || same(text, e.name));
-    if (found) setParams({ niveau: level.id, code: found.code }, { replace: true });
-  };
 
   return (
     <LensPage scene={scene} loading={!data && !error} scale={null}
@@ -78,15 +72,8 @@ export function LocalFinances() {
             </label>
           ))}
         </fieldset>
-        <label className="perf-controls__year">
-          {level.one}
-          <input list="places" autoComplete="off" placeholder={level.pick} disabled={!data}
-            value={typed ?? (entity ? nameIn(level.id, entity) : "")}
-            onChange={(e) => type(e.target.value)} onFocus={(e) => e.target.select()} onBlur={() => setTyped(null)} />
-        </label>
-        <datalist id="places">
-          {entities.map((e) => <option key={e.code} value={nameIn(level.id, e)} />)}
-        </datalist>
+        <PlaceField level={level} entities={entities} entity={entity}
+          onPick={(code) => setParams({ niveau: level.id, code }, { replace: true })} />
       </div>
       {error ? (
         <div className="state state--error">
@@ -100,6 +87,40 @@ export function LocalFinances() {
         </>
       ))}
     </LensPage>
+  );
+}
+
+// Apart from the page, so that a key does not draw the nine charts again.
+function PlaceField({ level, entities, entity, onPick }: {
+  level: (typeof LEVELS)[number]; entities: LocalEntity[]; entity?: LocalEntity; onPick: (code: string) => void;
+}) {
+  const [typed, setTyped] = useState<string | null>(null); // null: the field shows the current place
+  // The choice is cleared: so is the text, even when a tap leaves the focus in the field.
+  const choice = `${level.id} ${entity?.code ?? ""}`;
+  const [last, setLast] = useState(choice);
+  if (choice !== last) {
+    setLast(choice);
+    if (!entity) setTyped(null);
+  }
+  // The number alone for a département only: 75 is also the code of Nouvelle-Aquitaine.
+  const namesOf = (e: LocalEntity) => [nameIn(level.id, e), e.name, ...(level.id === "departement" ? [e.code] : [])];
+  const type = (text: string) => {
+    setTyped(text);
+    const found = entities.find((e) => namesOf(e).some((name) => same(text, name)));
+    if (found) onPick(found.code);
+  };
+  return (
+    <>
+      <label className="perf-controls__year">
+        {level.one}
+        <input list="places" autoComplete="off" placeholder={level.pick} disabled={!entities.length}
+          value={typed ?? (entity ? nameIn(level.id, entity) : "")}
+          onChange={(e) => type(e.target.value)} onFocus={(e) => e.target.select()} onBlur={() => setTyped(null)} />
+      </label>
+      <datalist id="places">
+        {entities.map((e) => <option key={e.code} value={nameIn(level.id, e)} />)}
+      </datalist>
+    </>
   );
 }
 

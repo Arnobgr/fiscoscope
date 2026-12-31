@@ -13,7 +13,7 @@ Nothing is published: the site gets one release at the end.
 - Spec: `docs/superpowers/specs/2026-12-30-lens-redesign-design.md`
 - Plan: `docs/superpowers/plans/2026-12-30-lens-redesign.md` (read "Start here" and "Where things stand")
 
-Step 6 (Près de chez vous) is built on `dev`, not pushed, and waits for the owner's review.
+Step 6 (Près de chez vous) is built and pushed on `dev`, and waits for the owner's review.
 
 **Next: owner review 6**, then step 7, Task 12 of the plan (other pages, checks, documentation).
 
