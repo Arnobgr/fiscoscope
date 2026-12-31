@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'test-results']), // Playwright deletes the second one while ESLint runs
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

@@ -66,6 +66,7 @@ What step 4 left, where it differs from the text of Tasks 8 and 9:
 
 - `Question.visual` is `"line"` (the KPI's curve with its average) or a function that returns a drawing; `page` is gone. Every grid has ten columns; `perRow` is gone.
 - `verdictOf(question, view, show?)`: question pages write the yardstick as the answer is (4,20 €), dashboard cards in the unit of their own figure (4,20 %).
+- `tax_expenditure` has `yardstick: null` (found in review): in current euros, "Plus qu’en 2014" was inflation. The general rule in `verdict.ts` is unchanged.
 - `nextQuestions` starts after the current question and wraps round, so that every question is linked from another.
 - Without an area, ×1 goes back to the question's own view; with one, to `/`.
 - An unknown `/kpi/x` shows the 404 page.

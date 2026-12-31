@@ -111,9 +111,6 @@
   border-radius: 50%;
   background: var(--shape);
 }
-.visual-grid > .is-on {
-  background: linear-gradient(90deg, var(--on) var(--fill, 100%), var(--shape) var(--fill, 100%));
-}
 .visual-grid.is-square > div,
 .visual-key i {
   border-radius: 3px;

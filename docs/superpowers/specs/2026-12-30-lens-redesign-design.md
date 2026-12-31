@@ -276,8 +276,9 @@ the yardstick. It never says whether spending more is right.
    seulement, dérapage, or an exclamation mark.
 6. **Deficits** are worded as deficits ("un déficit plus élevé que…"), never by comparing
    negative numbers.
-7. **No fair yardstick, no verdict.** `monthly_execution` and `deficit_subsector` only
-   describe.
+7. **No fair yardstick, no verdict.** `monthly_execution`, `deficit_subsector` and
+   `tax_expenditure` only describe. The last one is in current euros: it is up since 2014
+   (75.7 to 88.0 Md€), but down per inhabitant once corrected for inflation.
 
 Area sentence, built from the two comparisons:
 

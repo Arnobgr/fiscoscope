@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { BarRow, Column, GridGroup, Visual, VisualLine } from "../../data/types";
 
 // The picture of an answer. Assistive tech reads `alt` instead of the shapes.
@@ -64,14 +63,14 @@ function Columns({ columns }: { columns: Column[] }) {
   );
 }
 
-// Dots or squares, filled group after group; the last one of a group may be partly filled.
+// Dots or squares, filled group after group. Counts are whole numbers.
 function Grid({ groups, total, square }: { groups: GridGroup[]; total?: number; square?: boolean }) {
-  const cells = groups.flatMap((g) => Array.from({ length: Math.ceil(g.count) }, (_, i) => ({ tone: g.tone, fill: Math.min(1, g.count - i) })));
+  const cells = groups.flatMap((g) => Array.from({ length: g.count }, () => g.tone));
   const rest = Math.max(0, (total ?? 0) - cells.length);
   return (
     <>
       <div className={square ? "visual-grid is-square" : "visual-grid"}>
-        {cells.map((c, i) => <div key={i} className={`is-${c.tone}`} style={c.fill < 1 ? { "--fill": percent(c.fill) } as CSSProperties : undefined} />)}
+        {cells.map((tone, i) => <div key={i} className={`is-${tone}`} />)}
         {Array.from({ length: rest }, (_, i) => <div key={`rest-${i}`} />)}
       </div>
       {groups.some((g) => g.label) && (

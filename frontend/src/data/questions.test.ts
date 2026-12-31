@@ -124,6 +124,7 @@ describe("verdicts", () => {
   it("are missing where there is no fair yardstick", () => {
     expect(verdict("monthly_execution")).toBeUndefined();
     expect(verdict("deficit_subsector")).toBeUndefined();
+    expect(verdict("tax_expenditure")).toBeUndefined(); // current euros: up since 2014, but down per inhabitant once corrected for inflation
   });
   it("never judge", () => {
     for (const { kpiId } of QUESTIONS)

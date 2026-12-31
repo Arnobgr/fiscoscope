@@ -47,14 +47,14 @@ function averageSentence(view: KpiView, name = "européenne"): string | undefine
 }
 
 // ---- Building a visual ----
-// One bar per series, all in the year of the answer; an older figure says its year.
-function countryBars(view: KpiView, series: ViewSeries[], outOf?: number): Visual {
+// France and the average out of 100, in the year of the answer; an older figure says its year.
+function countryBars(view: KpiView): Visual {
   const { year } = read(view);
-  const rows = series.flatMap((s, i) => {
+  const rows = [view.series[0], ...(view.comparison ? [view.comparison] : [])].flatMap((s, i) => {
     const p = upTo(s.points, year);
     return p ? [{ label: p.x === year ? s.label : `${s.label} (${p.x})`, value: p.y, text: euros(p.y), on: i === 0 }] : [];
   });
-  return { kind: "bars", rows, outOf, alt: `En ${year}. ${rows.map((r) => `${r.label}\u00a0: ${r.text}`).join(", ")}.` };
+  return { kind: "bars", rows, outOf: 100, alt: `En ${year}. ${rows.map((r) => `${r.label}\u00a0: ${r.text}`).join(", ")}.` };
 }
 
 function lineOf(s: ViewSeries, on: boolean, write: (v: number) => string): VisualLine {
@@ -175,7 +175,7 @@ const ENTRIES: (Question | Pending)[] = [
       lead: `${per100(view.latest!.value)} de dépense publique en ${view.latest!.year}.`,
       rest: averageSentence(view),
     }),
-    visual: (view) => countryBars(view, [view.series[0], ...(view.comparison ? [view.comparison] : [])], 100),
+    visual: countryBars,
     chartTitle: "Économie, environnement et logement, en € pour 100\u00a0€ de dépense publique",
     unit: "per100",
     of: "sur 100\u00a0€",
@@ -276,6 +276,7 @@ const ENTRIES: (Question | Pending)[] = [
     unit: "eur_bn",
     of: "",
     references: ["tenYearsAgo", "perCapita"],
+    yardstick: null, // its amounts include inflation, so ten years earlier is not comparable
     limits: "C’est une estimation des recettes auxquelles l’État renonce. Supprimer un dispositif ne rapporterait pas forcément le même montant. Les milliards d’euros ne sont pas corrigés de l’inflation.",
     source: "Sources\u00a0: Global Tax Expenditures Database, et INSEE pour le montant par habitant.",
   },
