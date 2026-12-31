@@ -23,4 +23,8 @@ describe("AppShell", () => {
     ]);
     expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Explorer");
   });
+  it("gives the page of local finances the width of the lens", () => {
+    render(<MemoryRouter initialEntries={["/finances-locales?code=33"]}><AppShell>contenu</AppShell></MemoryRouter>);
+    expect(screen.getByRole("main")).toHaveClass("is-wide");
+  });
 });

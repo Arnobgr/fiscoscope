@@ -15,10 +15,10 @@ export const VIEWS: { id: ViewId; label: string }[] = [
 export interface ViewContent { headline: string; text: string; scene: Scene }
 
 const THOUSAND = "1\u00a0000";
-const NAVY = "#0b1f4b", CORAL = "#cc785c";
-const SAND = { color: "#d3cab4", edge: "#9a8f73" };
+export const NAVY = "#0b1f4b", CORAL = "#cc785c";
+export const SAND = { color: "#d3cab4", edge: "#9a8f73" };
 
-const euros = (group: Omit<Group, "amount">): Group => ({ ...group, amount: fmtEurHab(group.count) });
+export const euros = (group: Omit<Group, "amount">): Group => ({ ...group, amount: fmtEurHab(group.count) });
 const at = (points: RawPoint[] | undefined, year: number) => points?.find((p) => p.year === year)?.value;
 const latest = (data: SpendingBreakdownData) => detailedYears(data).at(-1)!;
 

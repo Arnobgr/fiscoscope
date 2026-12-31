@@ -306,38 +306,6 @@ h1:focus {
 .breadcrumb a {
   font-weight: 600;
 }
-.kpi-detail > h1 {
-  font-size: clamp(2rem, 4.5vw, 3.1rem);
-  margin-bottom: var(--space-4);
-}
-.kpi-detail__explainer {
-  font-size: 1.18rem;
-  color: var(--ink-soft);
-  max-width: var(--measure);
-  margin-bottom: var(--space-6);
-}
-.kpi-detail__secondary {
-  margin-top: var(--space-7);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--rule);
-}
-.kpi-detail__secondary h2 {
-  font-size: clamp(1.3rem, 2.6vw, 1.7rem);
-  margin-bottom: var(--space-5);
-}
-.kpi-detail__note {
-  color: var(--ink-soft);
-  max-width: var(--measure);
-  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
-}
-
-.local-page__entity {
-  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
-  margin: var(--space-6) 0 var(--space-4);
-}
-.local-page__note {
-  margin-top: 0;
-}
 
 /* ---- Où vont 1 000 € -------------------------------------------------- */
 .overview__teaser {
@@ -458,7 +426,7 @@ h1:focus {
   font-weight: 600;
   color: var(--ink-soft);
 }
-.perf-controls__year select {
+.perf-controls__year :is(select, input) {
   min-width: 0; /* long names shrink instead of widening the page */
   font: inherit;
   font-weight: 400;
@@ -883,7 +851,6 @@ h1:focus {
 /* ---- Motion ---------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Route-level entrance for single-column pages (no children to stagger). */
-  .kpi-detail,
   .perf-page,
   .methodology-page {
     animation: rise 0.5s var(--ease-out-quart) backwards;

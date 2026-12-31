@@ -1,78 +1,72 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { getKpi } from "../data/api";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { localBlocks } from "../data/adapters";
 import { fmtYears } from "../data/format";
-import { TimeSeriesChart } from "../components/TimeSeriesChart";
+import { localFinding, localScene, localVerdict, type LocalLevel } from "../data/local";
+import type { LocalEntity, LocalFinancesKpi } from "../data/types";
+import { usePayload } from "../data/useData";
+import { GroupList } from "../components/lens/GroupList";
+import { LensPage } from "../components/lens/LensPage";
 import { MethodologyDisclosure } from "../components/MethodologyDisclosure";
-import type { KpiView, LocalEntity, LocalFinancesKpi } from "../data/types";
+import { TimeSeriesChart } from "../components/TimeSeriesChart";
 import { usePageTitle } from "../components/usePageTitle";
 
 // ?niveau=departement|region&code=33 (roadmap 4.3), so a territory can be linked.
-type Level = "departement" | "region";
-const LEVELS: { id: Level; label: string; file: string; pick: string; explainer: string }[] = [
+const LEVELS: { id: LocalLevel; label: string; one: string; file: string; pick: string; explainer: string }[] = [
   {
-    id: "departement", label: "Départements", file: "local_departements", pick: "Choisir un département",
+    id: "departement", label: "Départements", one: "Département", file: "local_departements", pick: "Choisir un département",
     explainer: "Les départements financent surtout l’action sociale (RSA, allocation personnalisée d’autonomie, prestation de compensation du handicap), les collèges et les routes départementales.",
   },
   {
-    id: "region", label: "Régions", file: "local_regions", pick: "Choisir une région",
+    id: "region", label: "Régions", one: "Région", file: "local_regions", pick: "Choisir une région",
     explainer: "Les régions financent surtout les transports (trains et cars régionaux), les lycées, la formation professionnelle et les aides aux entreprises.",
   },
 ];
 
-function Headline({ entity }: { entity: LocalEntity }) {
-  const last = entity.debt_years[entity.debt_years.length - 1];
-  if (!last) return null;
-  return (
-    <div className="stat-callout">
-      <span className="stat-callout__value">{last.value == null ? "Épargne brute négative" : fmtYears(last.value)}</span>
-      <span className="stat-callout__year">{last.value == null ? "" : "de désendettement "}en {last.year}</span>
-      <p className="stat-callout__context">
-        {last.value == null
-          ? "Les dépenses de fonctionnement ont dépassé les recettes de fonctionnement : la durée de désendettement n’est pas calculée."
-          : "Encours de dette ÷ épargne brute : le nombre d’années d’épargne qu’il faudrait pour rembourser toute la dette."}
-      </p>
-    </div>
-  );
-}
+const nameIn = (level: LocalLevel, e: LocalEntity) => (level === "region" ? e.name : `${e.code} — ${e.name}`);
+// Whatever the accents, capitals and punctuation: some phones suggest nothing, and names are typed by hand.
+const same = (a: string, b: string) => a.localeCompare(b, "fr", { sensitivity: "base", ignorePunctuation: true }) === 0;
 
 export function LocalFinances() {
-  usePageTitle("Finances locales");
+  usePageTitle("Près de chez vous");
   const [params, setParams] = useSearchParams();
+  const [typed, setTyped] = useState<string | null>(null); // null: the field shows the current place
   const level = LEVELS.find((l) => l.id === params.get("niveau")) ?? LEVELS[0];
-  const [loaded, setLoaded] = useState<{ file: string; data: LocalFinancesKpi } | null>(null);
-  const [error, setError] = useState(false);
+  const { data, error, retry } = usePayload<LocalFinancesKpi>(level.file);
 
-  useEffect(() => {
-    let live = true;
-    getKpi(level.file)
-      .then((raw) => live && setLoaded({ file: level.file, data: raw as LocalFinancesKpi }))
-      .catch(() => live && setError(true));
-    return () => { live = false; };
-  }, [level.file]);
-
-  const data = loaded?.file === level.file ? loaded.data : null;
   const entities = !data ? [] : level.id === "region"
     ? [...data.entities].sort((a, b) => a.name.localeCompare(b.name, "fr"))
     : data.entities;
   const entity = entities.find((e) => e.code === params.get("code"));
-  const base: KpiView | null = data && entity ? {
-    slug: "finances_locales", apiId: level.file, title: entity.name, explainer: "", unit: "eur_hab",
-    xKind: "year", series: [], source: data.source, methodology: data.methodology,
-  } : null;
+  const scene = entity ? localScene(entity) : null;
+  const year = entity?.series.total_spending?.at(-1)?.year;
+  const type = (text: string) => {
+    setTyped(text);
+    const found = entities.find((e) => text === nameIn(level.id, e) || same(text, e.name));
+    if (found) setParams({ niveau: level.id, code: found.code }, { replace: true });
+  };
 
-  if (error) return <p className="state">Les finances locales n’ont pas pu être chargées. <Link to="/indicateurs">Tous les indicateurs</Link></p>;
   return (
-    <article className="kpi-detail local-page">
-      <nav className="breadcrumb"><Link to="/indicateurs">← Tous les indicateurs</Link></nav>
-      <h1>Finances locales</h1>
-      <p className="kpi-detail__explainer">
-        Les comptes de chaque département et de chaque région, en euros par habitant, publiés par
-        l’Observatoire des finances et de la gestion publique locales (OFGL). Chaque niveau a ses
-        propres compétences : les montants d’un département et ceux d’une région ne se comparent pas.
-      </p>
-
+    <LensPage scene={scene} loading={!data && !error} scale={null}
+      below={
+        <>
+          {scene && <GroupList title={`Sur 1\u00a0000\u00a0€ dépensés en ${year}`} groups={scene.groups} />}
+          <div className="lens-page__more">
+            {scene && <p>Chaque point est un euro sur 1&nbsp;000&nbsp;€ dépensés en {year}.</p>}
+            <p>
+              Durée pour rembourser la dette&nbsp;: encours de dette ÷ épargne brute, soit le nombre d’années d’épargne qu’il faudrait
+              pour rembourser toute la dette. Elle n’est pas calculée quand l’épargne brute est négative, et la médiane n’en tient pas compte.
+            </p>
+            <p>{level.explainer}</p>
+            <p>
+              Les comptes locaux sont publiés par type de dépense, pas par poste&nbsp;: on change de lame, on ne zoome pas.
+              Chaque niveau a ses propres compétences&nbsp;: les montants d’un département et ceux d’une région ne se comparent pas.
+            </p>
+          </div>
+          {data && entity && <Data data={data} entity={entity} />}
+        </>
+      }>
+      <h1>Près de chez vous</h1>
       <div className="perf-controls">
         <fieldset className="perf-controls__filter">
           <legend>Niveau</legend>
@@ -84,38 +78,60 @@ export function LocalFinances() {
             </label>
           ))}
         </fieldset>
-        {data && (
-          <label className="perf-controls__year">
-            {level.id === "region" ? "Région" : "Département"}
-            <select value={entity?.code ?? ""}
-              onChange={(e) => setParams({ niveau: level.id, code: e.target.value }, { replace: true })}>
-              <option value="" disabled>{level.pick}</option>
-              {entities.map((e) => (
-                <option key={e.code} value={e.code}>{level.id === "region" ? e.name : `${e.code} — ${e.name}`}</option>
-              ))}
-            </select>
-          </label>
-        )}
+        <label className="perf-controls__year">
+          {level.one}
+          <input list="places" autoComplete="off" placeholder={level.pick} disabled={!data}
+            value={typed ?? (entity ? nameIn(level.id, entity) : "")}
+            onChange={(e) => type(e.target.value)} onFocus={(e) => e.target.select()} onBlur={() => setTyped(null)} />
+        </label>
+        <datalist id="places">
+          {entities.map((e) => <option key={e.code} value={nameIn(level.id, e)} />)}
+        </datalist>
       </div>
-      <p className="perf-page__note">{level.explainer}</p>
-
-      {!data ? <p className="state">Chargement…</p> : !entity || !base ? (
-        <p className="state">{level.pick} pour afficher ses comptes.</p>
-      ) : (
+      {error ? (
+        <div className="state state--error">
+          <p>Les comptes des {level.label.toLowerCase()} n’ont pas pu être chargés.</p>
+          <button type="button" className="link-button" onClick={retry}>Réessayer</button>
+        </div>
+      ) : data && (entity ? <Place entity={entity} verdict={localVerdict(entity, entities, level.id)} /> : (
         <>
-          <h2 className="local-page__entity">{entity.name}</h2>
-          <Headline entity={entity} />
-          {entity.note && <p className="kpi-detail__note local-page__note">{entity.note}</p>}
-          {localBlocks(data, entity).map((block) => (
-            <section key={block.title} className="kpi-detail__secondary">
-              <h2>{block.title}</h2>
-              {block.note && <p className="kpi-detail__note">{block.note}</p>}
-              <TimeSeriesChart view={{ ...base, unit: block.unit, series: block.series }} />
-            </section>
-          ))}
-          <MethodologyDisclosure source={data.source} methodology={data.methodology} />
+          <p className="lens-page__lead">{localFinding(entities, level.id)}</p>
+          <p>{level.pick} pour afficher ses comptes.</p>
         </>
+      ))}
+    </LensPage>
+  );
+}
+
+function Place({ entity, verdict }: { entity: LocalEntity; verdict?: string }) {
+  const last = entity.debt_years.at(-1);
+  const past = entity.debt_years.slice(0, -1).filter((d) => d.value !== null).at(-1);
+  return (
+    <>
+      <h2>{entity.name}</h2>
+      {verdict ? <p className="lens-page__lead">{verdict}</p> : last?.value === null && (
+        <p className="lens-page__lead">
+          En {last.year}, les dépenses de fonctionnement ont dépassé les recettes de fonctionnement&nbsp;: la durée de désendettement n’est pas calculée.
+        </p>
       )}
-    </article>
+      {past && <p>En {past.year}&nbsp;: {fmtYears(past.value!)}.</p>}
+      {entity.note && <p>{entity.note}</p>}
+    </>
+  );
+}
+
+function Data({ data, entity }: { data: LocalFinancesKpi; entity: LocalEntity }) {
+  return (
+    <div className="lens-page__sheet is-bare">
+      <h2>Les données</h2>
+      {localBlocks(data, entity).map((block) => (
+        <section key={block.title}>
+          <h3>{block.title}</h3>
+          {block.note && <p>{block.note}</p>}
+          <TimeSeriesChart view={block} fill="var(--area)" />
+        </section>
+      ))}
+      <MethodologyDisclosure source={data.source} methodology={data.methodology} />
+    </div>
   );
 }

@@ -38,7 +38,7 @@ test("no page scrolls sideways on a 360 px phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/postes/sante", "/postes/dette", "/questions", "/questions/combien-coute-la-dette", "/questions/a-quel-niveau-va-l-argent-de-l-education",
     "/indicateurs", "/kpi/debt_service", "/kpi/education_levels",
-    "/finances-locales?niveau=departement&code=33", "/depenses", "/performance", "/methodologie", "/inconnue"]) {
+    "/finances-locales", "/finances-locales?niveau=departement&code=33", "/depenses", "/performance", "/methodologie", "/inconnue"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(360);

@@ -353,6 +353,43 @@
   accent-color: var(--fg);
 }
 
+/* ---- Près de chez vous: the level, the field, the place ---- */
+.lens-page__text .perf-controls {
+  gap: 4px 28px;
+  margin: 20px 0;
+  padding: 10px 14px 14px;
+}
+.lens-page__text .perf-controls label,
+.lens-page__text .perf-controls legend {
+  font-size: 16px;
+}
+.lens-page__text .perf-controls legend {
+  line-height: 44px;
+}
+.lens-page:has(.perf-controls) .lens-page__lens {
+  align-self: start; /* the text is long: centred, the lens would leave the first screen */
+}
+.lens-page__text .perf-controls__year {
+  flex-wrap: wrap;
+  width: 100%;
+}
+.lens-page__text .perf-controls input[list] {
+  flex: 1 1 290px; /* the longest name: on a phone, under the label */
+  min-height: 44px;
+}
+.lens-page__text .perf-controls input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.lens-page__text h2 {
+  font-size: clamp(26px, 2.5vw, 37px);
+}
+.lens-page__text .lens-page__lead + p,
+.lens-page__text .lens-page__lead + p + p {
+  max-width: 60ch;
+  margin-top: 12px;
+}
+
 /* ---- Every value, by period ---- */
 .values {
   max-width: 760px; /* close enough to read a row across */
@@ -394,9 +431,16 @@
   color: var(--fg);
   border-radius: var(--radius-lg);
 }
+.lens-page__sheet.is-bare {
+  padding: 0; /* the page is cream too */
+}
 .lens-page__sheet h2 {
   margin-bottom: 10px;
   font-size: clamp(26px, 2.4vw, 34px);
+}
+.lens-page__sheet h3 {
+  margin-bottom: 10px;
+  font-size: 22px;
 }
 .lens-page__sheet .chart {
   margin-top: 16px;

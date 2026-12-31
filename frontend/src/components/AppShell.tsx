@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useMatch } from "react-router-dom";
 import { fmtDateFr } from "../data/format";
 import { where, type Where } from "../data/where";
 import { AreaBar } from "./AreaBar";
@@ -15,6 +15,7 @@ export function AppShell({ lastUpdated, children }: { lastUpdated?: string; chil
   const { pathname, search } = useLocation();
   const here = where(pathname, search);
   const colors = colorsOf(here);
+  const local = useMatch("/finances-locales"); // it has the lens, but no zoom level
   return (
     <div className={here.area ? "app-shell has-bar" : "app-shell"} style={colors as CSSProperties}>
       <Flood color={colors["--bg"]} />
@@ -27,7 +28,7 @@ export function AppShell({ lastUpdated, children }: { lastUpdated?: string; chil
           <NavLink to="/finances-locales">Près de chez vous</NavLink>
         </nav>
       </header>
-      <main className={here.level ? "is-wide" : undefined}>{children}</main>
+      <main className={here.level || local ? "is-wide" : undefined}>{children}</main>
       <footer className="app-footer">
         <p>
           Sources&nbsp;: INSEE, Eurostat, OCDE (Government at a Glance), GTED (CC-BY-4.0), OFGL, DECP consolidées (data.gouv.fr). Données publiques.{" "}
