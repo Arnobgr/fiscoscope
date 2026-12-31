@@ -27,8 +27,9 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 ## Where things stand
 
 - **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
-- **Next: step 2 (Tasks 3 to 6)**, then stop at owner review 2. If the owner asks you to start step 2, they have accepted step 1.
-- **Before Task 3:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed, and this plan if its last update is not committed yet (add it to Task 3's commit); `npx vitest run` passes 207 tests.
+- **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Waiting for owner review 2.
+- **Next: step 3 (Task 7)**, then stop at owner review 3. If the owner asks you to start step 3, they have accepted step 2.
+- **Before Task 7:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; `npx vitest run` passes 277 tests; ESLint reports no error (the 11 older ones are fixed: add none).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -38,6 +39,16 @@ What step 1 left, where it differs from the text of Tasks 1 and 2:
 - `body`, links and the focus outline use `--fg`. A dark panel sets `--fg: var(--cream); color: var(--fg)` on itself (see `.entry--featured`). Most other text uses `--ink` or `--ink-soft`, which stay navy on any background.
 - The chart's vertical axis is 76 px wide: narrower cuts the minus signs off.
 - `side`, `areaVerdict`, `yardstick`, `streamEffort` and the area colours exist and are tested. No page uses them yet.
+
+What step 2 left, where it differs from the text of Tasks 3 to 6:
+
+- An unknown question or indicator has no level and stays cream.
+- `Scene` with `groups: []` waits in grey; `null` makes every dot leave. `Group` also has `short`, used for small groups and in a lens under 540 px (container query). A group is small under 10 % of its scene.
+- `LensPage` puts `below` after the lens. A `.next-list` in it goes under the text on wide screens. Two columns start above 1 200 px.
+- `usePayload(name)` in `useData.ts` returns `{ data, error, retry }` for any payload; `detailedYears(data)` in `streams.ts` lists the years with French detail.
+- `/depenses` already has its title before its data, and its links already say "Vue d’ensemble" (Task 7 asks for it).
+- The footer is as wide as the header on every page.
+- For Task 12: the area bar shows "Sécurité" and "Social", but their accessible names are the full ones (WCAG 2.5.3).
 
 ## Traps in this codebase
 
