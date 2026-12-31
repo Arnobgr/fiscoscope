@@ -3,6 +3,8 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { KpiCard } from "./KpiCard";
 import debt from "../fixtures/kpi_debt_service.json";
+import outcomes from "../fixtures/kpi_outcomes.json";
+import deficits from "../fixtures/kpi_deficit_subsector.json";
 import monthly from "../fixtures/kpi_monthly_execution.json";
 import spending from "../fixtures/spending_breakdown.json";
 import overhead from "../fixtures/kpi_overhead_rate.json";
@@ -28,6 +30,15 @@ describe("KpiCard", () => {
     renderCard(debt, "debt_service");
     expect(screen.getByRole("link")).toHaveTextContent("Comparable à la moyenne de l’UE à 27 : 4,20 % contre 4,08 % en 2025.");
     expect(screen.getByRole("link")).toHaveTextContent("Poste : Dette");
+  });
+  it("adds no decimal to a figure published with one", () => {
+    renderCard(outcomes, "outcomes");
+    expect(screen.getByTestId("kpi-latest").textContent).toMatch(/^8,9\s%$/);
+    expect(screen.getByRole("link")).toHaveTextContent("8,9 % contre 8,3 %.");
+  });
+  it("adds none to the deficits by sub-sector either", () => {
+    renderCard(deficits, "deficit_subsector");
+    expect(screen.getByTestId("kpi-latest").textContent).toMatch(/^−\d,\d\s%$/);
   });
   it("shows neither yardstick nor area when there is none", () => {
     renderCard(monthly, "monthly_execution");

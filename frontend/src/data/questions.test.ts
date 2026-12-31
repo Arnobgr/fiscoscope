@@ -69,16 +69,16 @@ const januaryOnly = (r: any) => { // eslint-disable-line @typescript-eslint/no-e
 
 describe("answers", () => {
   it.each([
-    ["tax_burden", "43,46 € sur 100 € de richesse produite en 2024. La moyenne de l’OCDE est de 34,06 €."],
+    ["tax_burden", "43,46 € sur 100 € de richesse produite en 2024."],
     ["tax_expenditure", "88 milliards d’euros en 2024, répartis sur 411 dispositifs."],
     ["pensions", "Oui : 23,45 % de la dépense publique en 2024, contre 19,56 % en 1995. La part est proche de celle de 2015."],
     ["outcomes", "Les deux ont augmenté. Depuis 1995, la dépense publique de santé est passée de 6,9 % à 8,9 % du PIB, et l’espérance de vie de 78,1 à 83 ans."],
-    ["productive_spend", "14,27 € sur 100 € de dépense publique en 2024. La moyenne européenne est de 13,95 €."],
-    ["pension_investment", "En 2024, 5,46 € de protection sociale pour 1 € d’investissement public. La moyenne européenne est de 5,38 €."],
+    ["productive_spend", "14,27 € sur 100 € de dépense publique en 2024."],
+    ["pension_investment", "En 2024, 5,46 € de protection sociale pour 1 € d’investissement public."],
     ["friction_ratio", "19,12 € sur 100 € de recettes en 2024, contre 24,09 € en 1995. Ce socle réunit administration générale, intérêts de la dette, défense et sécurité."],
     ["public_employment", "21 travailleurs sur 100 en 2023. Ils étaient 23 en 2007."],
     ["overhead_rate", "21,58 € sur 100 € en 2025, contre 24,11 € en 1995."],
-    ["admin_overhead", "2,85 € sur 100 € de dépense publique en 2024, contre 4,06 € en 1995. C’est la moyenne européenne."],
+    ["admin_overhead", "2,85 € sur 100 € de dépense publique en 2024, contre 4,06 € en 1995."],
     ["wage_ratio", "En 2025, 50 € de salaires publics pour 100 € de salaires privés. C’était 57 € en 1997."],
     ["sustainability", "Oui, chaque année depuis 1995. En 2025, l’écart atteint 5,07 % du PIB."],
     ["deficit_subsector", "En 2025, 130 des 152 milliards d’euros de déficit viennent de l’État et de ses organismes."],
@@ -97,7 +97,6 @@ describe("answers", () => {
     expect(say("outcomes", (r) => { last(r.health.life_expectancy_years).value = 78; }))
       .toMatch(/^La dépense a augmenté, l’espérance de vie a baissé\. Depuis 1995/);
     expect(say("outcomes", (r) => { r.health.life_expectancy_years.push({ year: 2025, value: 84 }); })).toMatch(/de 78,1 à 83 ans\.$/);
-    expect(say("admin_overhead", (r) => { last(r.peers.EU27_AVG).value = 2.86; })).toMatch(/La moyenne européenne est de 2,86 €\.$/);
     expect(say("sustainability", (r) => { r.france[5].value = 0.4; })).toMatch(/^Oui, 30 années sur 31 depuis 1995\. En 2025/);
     expect(say("sustainability", (r) => { last(r.france).value = r.latest.value = 0.4; }))
       .toBe("Non : en 2025, ils ont reçu plus qu’ils n’ont dépensé. L’écart atteint 0,40 % du PIB.");
@@ -105,10 +104,11 @@ describe("answers", () => {
     expect(say("procurement_competition", (r) => { r.latest.value = 22.3; })).toMatch(/^Environ un sur cinq en 2025/); // nearer 20 than 25
     expect(say("monthly_execution", januaryOnly)).toMatch(/^En janvier 2026, l’État a dépensé 34 milliards/);
   });
-  it("give an older average its year, and leave a missing one out", () => {
-    expect(say("productive_spend", (r) => { r.peers.EU27_AVG.pop(); })).toMatch(/La moyenne européenne est de [\d,]+ € \(en 2023\)\.$/);
-    for (const kpi of ["tax_burden", "productive_spend", "pension_investment", "admin_overhead"])
-      expect(say(kpi, (r) => { r.peers = {}; })).not.toMatch(/moyenne|undefined|NaN/);
+  it("leave the average to the verdict", () => {
+    for (const kpi of ["tax_burden", "productive_spend", "pension_investment", "admin_overhead"]) {
+      expect(say(kpi)).not.toMatch(/moyenne/);
+      expect(verdict(kpi)).toMatch(/ la moyenne .* contre [\d,]+ € en 2024\.$/);
+    }
   });
 });
 

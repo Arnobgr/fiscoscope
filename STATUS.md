@@ -22,9 +22,6 @@ and 2.3.
 ## For the user
 
 - Try "Près de chez vous" and the lens on your phone. Only Chromium was tested.
-- Three sentences are still open, in the plan under "What step 7 left": the health effort (9.0 % on
-  the area page, 8.9 % on the question, needs the backend), the year missing from the homepage, and
-  averages said twice.
 
 ## Good to know
 

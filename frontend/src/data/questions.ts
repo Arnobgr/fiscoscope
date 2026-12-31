@@ -40,12 +40,6 @@ function read(view: KpiView) {
 const euros = (v: number) => fmtValue(v, "per100");
 const plain = (v: number) => fmtValue(v, "mixed"); // no trailing zeros: 83, not 83,0
 
-function averageSentence(view: KpiView, name = "européenne"): string | undefined {
-  const { year } = read(view);
-  const p = upTo(view.comparison?.points, year);
-  return p && `La moyenne ${name} est de ${euros(p.y)}${p.x === year ? "" : ` (en ${p.x})`}.`;
-}
-
 // ---- Building a visual ----
 // France and the average out of 100, in the year of the answer; an older figure says its year.
 function countryBars(view: KpiView): Visual {
@@ -174,7 +168,6 @@ const ENTRIES: (Question | Pending)[] = [
     question: "Combien pour la protection sociale, combien pour l’investissement\u00a0?",
     answer: (view) => ({
       lead: `En ${view.latest!.year}, ${euros(view.latest!.value)} de protection sociale pour 1\u00a0€ d’investissement public.`,
-      rest: averageSentence(view),
     }),
     visual: ({ latest }) => ({
       kind: "bars",
@@ -264,7 +257,6 @@ const ENTRIES: (Question | Pending)[] = [
     question: "Combien pour l’économie, l’environnement et le logement\u00a0?",
     answer: (view) => ({
       lead: `${per100(view.latest!.value)} de dépense publique en ${view.latest!.year}.`,
-      rest: averageSentence(view),
     }),
     visual: countryBars,
     chartTitle: "Économie, environnement et logement, en € pour 100\u00a0€ de dépense publique",
@@ -331,7 +323,6 @@ const ENTRIES: (Question | Pending)[] = [
     question: "Combien prélève-t-on en impôts et cotisations\u00a0?",
     answer: (view) => ({
       lead: `${per100(view.latest!.value)} de richesse produite en ${view.latest!.year}.`,
-      rest: averageSentence(view, "de l’OCDE"),
     }),
     visual: "line",
     chartTitle: "Impôts et cotisations, en € pour 100\u00a0€ de richesse produite (PIB)",
@@ -532,11 +523,9 @@ const ENTRIES: (Question | Pending)[] = [
     question: "Combien coûtent les salaires de l’administration générale\u00a0?",
     answer: (view) => {
       const { year, value, first } = read(view);
-      const average = at(view.comparison?.points, year);
-      const same = average && compare(value, average.y, 2) === "autant";
       return {
         lead: `${per100(value)} de dépense publique en ${year},`,
-        rest: [`contre ${euros(first.y)} en ${first.x}.`, same ? "C’est la moyenne européenne." : averageSentence(view)].filter(Boolean).join(" "),
+        rest: `contre ${euros(first.y)} en ${first.x}.`,
       };
     },
     visual: "line",

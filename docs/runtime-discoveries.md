@@ -1210,13 +1210,21 @@ section below, then commit.
       fixed bar hid links that took the focus (`scroll-padding-bottom`). The faded step of the
       magnification scale stays under 4.5:1 on some colours: it is inactive, which WCAG exempts.
     - **Share image:** the lens without its labels, so that no figure in it goes out of date.
-    - **Known mismatch.** `/postes/sante` shows an effort of 9.0 % of GDP and the health question
-      8.9 % (Eurostat's published figure). The effort is amount ÷ total × `pct_gdp`, and Eurostat
-      publishes that last share with one decimal: 57.3 gives 8.951. Dividing the amount by nominal
-      GDP, or using Eurostat's own share per function, would fix it (backend change).
+    - **Efforts that match Eurostat.** `/postes/sante` showed 9.0 % of GDP and the health question
+      8.9 % (published): the effort is amount ÷ total × `pct_gdp`, and Eurostat rounds that last
+      share to one decimal (57.3 gives 8.951). `total_pct_gdp` now takes the middle of the GDPs that
+      fit every published share of the year (57.271 for France 2024). No GDP series is fetched: it
+      could be of another vintage. 60 of 2,323 shares differed from the published ones before; 2 do
+      now, for NLD and SWE, because the browser reads amounts already rounded.
+    - **One decimal** (`percent1`) for shares published with one: health, deficit by sub-sector, old
+      age in % of GDP, debt holders.
+    - **The average is given by the verdict only**, not by the answer; each homepage text ends with
+      the year of its figures.
     - **Two years for the State's targets.** The 38 % is for 2024, the last year of the ministry's
       summary, while the 2025 report is already published (35 % when counted by the same rule).
       `/performance` opens on the year of the summary, and 2025 is in its menu.
     - **Read against the live API** on 2026-12-31: 20 answers, 10 areas, 4 views, 3 territories and
       the two lists of places. Not tested: Safari, Firefox, a real phone.
-    - **Deploy** (2026-12-31): `main` pushed. Frontend only: no new output file, no pipeline run.
+    - **Deploy** (2026-12-31): `main` pushed. Frontend only: no new output file, no pipeline run. The
+      fixes above came the same day; they need the image rebuilt and `spending_breakdown.json`
+      recomputed on the VPS.

@@ -33,7 +33,7 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 - **Step 5 (Task 10): done**, commits `d6609e5`, and `2059805` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 6 (Task 11): done**, commits `75b9561`, and `1059a8e` after a review. Pushed to `dev`, not published. Accepted by the owner on 2026-12-31.
 - **Step 7 (Task 12): done**, commit `4372f64` and the fixes after it. Accepted by the owner on 2026-12-31, who asked for the release the same day.
-- **Next:** nothing in this plan. What is left open is under "What step 7 left".
+- **Next:** nothing in this plan.
 - **Checked before Task 12:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; from `frontend/`, `npx vitest run` passes 345 tests; from the root, `bash scripts/check.sh` ends with "Checks passed." (tests, lint, build, 4 browser tests).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
@@ -106,11 +106,11 @@ What step 7 left, where it differs from the text of Task 12:
 - The browser tests run three at a time. `PerformanceDetail.test.tsx` has longer time limits: it timed out on a busy machine.
 - On area pages, `scroll-padding-bottom` keeps the link that takes the focus above the fixed bar.
 - The share image is made by hand from the homepage: labels hidden, name, tagline and address added.
-- Sentences read against the live API on 2026-12-31. The owner chose to fix 2 and 5 before the release; 1, 3 and 4 are open:
-  1. **False by rounding:** the effort of `/postes/sante` is 9.0 % of GDP, the health question says 8.9 % (Eurostat). Needs the backend.
+- Sentences read against the live API on 2026-12-31. The owner chose to fix 2 and 5 before the release, then 1, 3 and 4 the same day:
+  1. **Fixed. False by rounding:** the effort of `/postes/sante` is 9.0 % of GDP, the health question says 8.9 % (Eurostat). Both now say 8.9 % (`total_pct_gdp` in the backend).
   2. **Fixed. Two years for one subject:** 38 targets met out of 100 is for 2024; `/performance` opened on 2025 (684 of 1 937, or 35 %). It now opens on 2024.
-  3. **No year:** the headlines and texts of the four views do not say that the figures are for 2024.
-  4. **Said twice:** three answers give the average, then the verdict gives it again (`pension_investment`, `productive_spend`, `tax_burden`). `admin_overhead` says "C’est la moyenne européenne", then "2,85 € contre 2,85 €".
+  3. **Fixed. No year:** the headlines and texts of the four views did not say that the figures are for 2024. Each text now ends with "Chiffres de 2024."
+  4. **Fixed. Said twice:** three answers gave the average, then the verdict gave it again (`pension_investment`, `productive_spend`, `tax_burden`). `admin_overhead` said "C’est la moyenne européenne", then "2,85 € contre 2,85 €". Only the verdict gives it now.
   5. **Fixed. Unclear subject:** on the health question, "Plus qu’en 2014" followed a sentence about both spending and life expectancy. It now reads "La dépense de santé pèse plus qu’en 2014".
   6. **Looks wrong, is right:** "21 sur 100 contre 22 sur 100" reads as "moins", because the gap before rounding is 7.4 %. `/methodologie` says so.
 

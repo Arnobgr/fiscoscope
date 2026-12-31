@@ -5,7 +5,7 @@ import type { PerformanceKpi, RawPoint, SpendingBreakdownData, StdSeriesKpi } fr
 import { side } from "./verdict";
 import type { ViewId } from "./where";
 
-// The homepage: four ways to look at the same 1 000 €. Every figure and comparison is computed from the payload.
+// The homepage: four ways to look at the same 1 000 €. Each text ends with the year; every figure and comparison is computed from the payload.
 export const VIEWS: { id: ViewId; label: string }[] = [
   { id: "ou", label: "Où il va" },
   { id: "dou", label: "D’où il vient" },
@@ -19,6 +19,7 @@ export const NAVY = "#0b1f4b", CORAL = "#cc785c";
 export const SAND = { color: "#d3cab4", edge: "#9a8f73" };
 
 export const euros = (group: Omit<Group, "amount">): Group => ({ ...group, amount: fmtEurHab(group.count) });
+const dated = (year: number | string) => `Chiffres de ${year}.`;
 const at = (points: RawPoint[] | undefined, year: number) => points?.find((p) => p.year === year)?.value;
 const latest = (data: SpendingBreakdownData) => detailedYears(data).at(-1)!;
 
@@ -30,7 +31,7 @@ export function spendingView(data: SpendingBreakdownData): ViewContent {
   return {
     headline: `Sur ${THOUSAND}\u00a0€ d’argent public, ${now[top.id]} partent ${top.to}.`,
     text: `C’est ${gap ? `${fmtEurHab(Math.abs(gap))} de ${gap > 0 ? "plus" : "moins"}` : "autant"} qu’en ${first}. `
-      + "Chaque point est un euro. Choisissez un groupe pour le regarder de plus près.",
+      + `Chaque point est un euro. Choisissez un groupe pour le regarder de plus près. ${dated(last)}`,
     scene: {
       key: "ou", offset: 0,
       groups: STREAMS.map(({ id, label, short, color, edge }) => euros({ id, label, short, color, edge, count: now[id], to: `/postes/${id}` })),
@@ -50,6 +51,7 @@ export function sourceView(data: SpendingBreakdownData): ViewContent {
     text: [
       europe !== null && `La moyenne de l’Union européenne est de ${fmtEurHab(europe)}.`,
       more && `La France finance donc une plus ${more > 0 ? "grande" : "petite"} part de ses dépenses par l’emprunt.`,
+      dated(year),
     ].filter(Boolean).join(" "),
     scene: {
       key: "dou", offset: 0, groups: [
@@ -70,7 +72,7 @@ export function staffView(data: SpendingBreakdownData, raw: StdSeriesKpi): ViewC
     && `C’est ${{ [-1]: "moins que", 0: "comparable à", 1: "plus que" }[side(share * 10, average * 10, fmtEurHab)]} la moyenne de six pays européens\u00a0: ${fmtEurHab(average * 10)}.`;
   return {
     headline: `${fmtEurHab(staff)} sur ${THOUSAND} paient les agents publics.`,
-    text: [comparison, "On y compte les enseignants, les soignants et les policiers."].filter(Boolean).join(" "),
+    text: [comparison, "On y compte les enseignants, les soignants et les policiers.", dated(year)].filter(Boolean).join(" "),
     scene: {
       key: "qui", offset: 0, groups: [
         euros({ id: "agents", label: "Agents publics", short: "Agents", count: staff, color: NAVY }),
@@ -100,7 +102,7 @@ export function resultsView(raw: PerformanceKpi): ViewContent {
   ];
   return {
     headline: `L’État atteint ${counts[0]} de ses objectifs sur 100.`,
-    text: "Ici, un point n’est plus un euro\u00a0: il représente 1\u00a0% des objectifs que l’État s’est fixés. Le repère est donc le sien.",
+    text: `Ici, un point n’est plus un euro\u00a0: il représente 1\u00a0% des objectifs que l’État s’est fixés. Le repère est donc le sien. ${dated(raw.latest!.year)}`,
     scene: { key: "quoi", offset: 0, groups: groups.map((g, i) => ({ ...g, count: counts[i], amount: fmtNumber(counts[i]) })) },
   };
 }

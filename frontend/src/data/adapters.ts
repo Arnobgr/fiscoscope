@@ -103,7 +103,7 @@ export function adaptSustainability(raw: SustainabilityKpi, b: AdaptBase): KpiVi
       peers: peerSeries(debtPeers),
     },
     panels: raw.debt_holders ? [{
-      title: "Qui détient la dette ? (% du PIB)", unit: "percent",
+      title: "Qui détient la dette ? (% du PIB)", unit: "percent1",
       note: "Ventilation publiée par Eurostat depuis 2020. « Autres résidents » : banques, assurances, fonds, ménages…",
       series: [
         { id: "non_residents", label: "Non-résidents", role: "france", points: yearPoints(raw.debt_holders.france.non_residents) },
@@ -125,7 +125,7 @@ export function adaptPensions(raw: PensionsKpi, b: AdaptBase): KpiView {
   return {
     ...adaptStandard(raw, b),
     secondary: {
-      title: "Dépenses de vieillesse (% du PIB)", unit: "percent",
+      title: "Dépenses de vieillesse (% du PIB)", unit: "percent1",
       series: [franceSeries(raw.pct_gdp.france)],
       comparison: averageSeries(raw.pct_gdp.peers),
       peers: peerSeries(raw.pct_gdp.peers),
@@ -146,11 +146,11 @@ export function adaptDeficitSubsector(raw: DeficitSubsectorKpi, b: AdaptBase): K
   }));
   return {
     slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
-    unit: "percent", xKind: "year",
+    unit: "percent1", xKind: "year",
     series: lines("pct_gdp"),
     secondary: { title: "En milliards d’euros courants", unit: "eur_bn", series: lines("eur_bn") },
     perCapita: perCapitaView(raw.per_capita, "% du PIB", [{ title: "Solde par habitant", lines: SUBSECTORS }]),
-    latest: latestFrom(raw.france, "percent", raw.latest),
+    latest: latestFrom(raw.france, "percent1", raw.latest),
     context: fmtContext(raw.context, "percent", raw.france[raw.france.length - 1]),
     ...meta(raw),
   };
@@ -294,12 +294,12 @@ export function adaptOutcomes(raw: OutcomesKpi, b: AdaptBase): KpiView {
   ]);
   return {
     slug: b.slug, apiId: `kpi_${b.slug}`, title: b.title, explainer: b.explainer,
-    unit: "percent", xKind: "year",
+    unit: "percent1", xKind: "year",
     series: [{ id: "health_spend", label: "Dépenses de santé (% du PIB)", role: "france", points: yearPoints(spend) }],
     secondary: lifeBlock,
     // Life expectancy stays next to the spending in either view.
     perCapita: perCapita && { ...perCapita, blocks: [...perCapita.blocks, lifeBlock] },
-    latest: latestFrom(spend, "percent"),
+    latest: latestFrom(spend, "percent1"),
     context: fmtContext(raw.context, "percent"),
     ...meta(raw),
   };

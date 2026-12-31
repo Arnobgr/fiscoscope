@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import outcomes from "../fixtures/kpi_outcomes.json";
 import raw from "../fixtures/spending_breakdown.json";
 import { fmtEurHab, fmtPercent } from "./format";
 import { STREAMS, streamEffort, streamParts, streamValues, hasDetail } from "./streams";
@@ -62,6 +63,11 @@ describe("streams of the 1 000 €", () => {
     const { FRA } = years["2024"], education = STREAMS.find((s) => s.id === "education")!;
     expect(streamEffort(education, FRA)).toBeCloseTo(5.09, 2);
     expect(streamEffort(education, { ...FRA, pct_gdp: null })).toBeNull();
+  });
+  it("writes the effort on health as the health indicator does, every year", () => {
+    const health = STREAMS.find((s) => s.id === "sante")!;
+    expect(outcomes.health.spend_pct_gdp.map((p) => [p.year, fmtPercent(streamEffort(health, years[p.year].FRA)!, 1)]))
+      .toEqual(outcomes.health.spend_pct_gdp.map((p) => [p.year, fmtPercent(p.value, 1)]));
   });
   it("has readable text on every colour, and dots that show on white", () => {
     const luminance = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)

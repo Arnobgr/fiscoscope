@@ -24,11 +24,15 @@ describe("the four views", () => {
     expect(plain(spendingView(data).headline)).toBe("Sur 1 000 € d’argent public, 235 partent aux retraites.");
     expect(plain(spendingView(data).text)).toMatch(/^C’est 39 € de plus qu’en 1995\. Chaque point est un euro\./);
     expect(plain(sourceView(data).headline)).toBe("Sur 1 000 € dépensés, 101 sont empruntés.");
-    expect(plain(sourceView(data).text)).toBe("La moyenne de l’Union européenne est de 64 €. La France finance donc une plus grande part de ses dépenses par l’emprunt.");
+    expect(plain(sourceView(data).text)).toBe("La moyenne de l’Union européenne est de 64 €. La France finance donc une plus grande part de ses dépenses par l’emprunt. Chiffres de 2024.");
     expect(plain(staffView(data, overhead).headline)).toBe("217 € sur 1 000 paient les agents publics.");
     expect(plain(staffView(data, overhead).text)).toMatch(/^C’est comparable à la moyenne de six pays européens : 208 €\. On y compte/);
     expect(plain(resultsView(performance).headline)).toBe("L’État atteint 38 de ses objectifs sur 100.");
     expect(plain(resultsView(performance).text)).toMatch(/un point n’est plus un euro : il représente 1 % des objectifs/);
+  });
+  it("say the year of their figures", () => {
+    for (const v of [spendingView(data), sourceView(data), staffView(data, overhead), resultsView(performance)])
+      expect(plain(v.text)).toMatch(/ Chiffres de 2024\.$/);
   });
   it("write amounts in euros, except the targets", () => {
     const amounts = (v: ViewContent) => v.scene.groups.map((g) => plain(`${g.label} ${g.amount}`));
@@ -57,9 +61,9 @@ describe("when the data changes", () => {
   });
   it("compares borrowing only when there is a gap, and a European figure", () => {
     const near = changed(data, (d) => { d.years["2024"].EU27_AVG.borrowed = 100; });
-    expect(plain(sourceView(near).text)).toBe("La moyenne de l’Union européenne est de 100 €.");
+    expect(plain(sourceView(near).text)).toBe("La moyenne de l’Union européenne est de 100 €. Chiffres de 2024.");
     const noEurope = changed(data, (d) => { delete (d.years["2024"] as Record<string, unknown>).EU27_AVG; });
-    expect(sourceView(noEurope).text).toBe("");
+    expect(sourceView(noEurope).text).toBe("Chiffres de 2024.");
   });
   it("fails rather than guess the borrowing", () => {
     expect(() => sourceView(changed(data, (d) => { d.years["2024"].FRA.borrowed = null; }))).toThrow();

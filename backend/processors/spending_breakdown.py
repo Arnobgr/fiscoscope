@@ -3,7 +3,7 @@
 function and sub-function, per 1,000 € spent, for France, 5 peers and the EU27.
 
 Amounts come from eurostat_cofog2 (gov_10a_exp). Total spending in % of GDP
-comes from eurostat_exp, and the borrowed share (deficit ÷ expenditure) from
+comes from eurostat_exp (see total_pct_gdp), and the borrowed share (deficit ÷ expenditure) from
 eurostat_main, whose TE differs slightly from the COFOG total: each figure is
 used only with its own dataset.
 """
@@ -53,7 +53,9 @@ METHODOLOGY = (
     "du plus fort reste) ; un montant peut donc s'écarter de moins d'un euro de sa valeur "
     "exacte. La part financée par l'emprunt est le déficit public rapporté aux dépenses "
     "totales. À parts égales, deux pays peuvent dépenser des montants très différents "
-    "par habitant ou en part du PIB. Les années provisoires sont révisées par Eurostat. "
+    "par habitant ou en part du PIB. Eurostat arrondit les parts du PIB à une décimale ; "
+    "la part des dépenses totales est recalculée à partir des montants, de façon à "
+    "retrouver chacune des parts publiées. Les années provisoires sont révisées par Eurostat. "
     "« n.c.a. » : non classé ailleurs ; « R & D » : recherche et développement. "
     "Intitulés abrégés sur cette page : "
 )
@@ -97,6 +99,23 @@ def _by_country_year(df) -> dict[tuple[str, int], float]:
     return {(r.country, int(r.year)): r.value for r in df.itertuples()}
 
 
+def total_pct_gdp(exp) -> dict[tuple[str, int], float]:
+    """
+    Total spending in % of GDP, finer than the one decimal Eurostat publishes: a share
+    computed from the rounded total can differ from the published one (health, 9.0 for 8.9).
+    Uses the middle of the GDPs that fit every published share of the country and year.
+    """
+    rows = exp[exp["na_item"] == "TE"].pivot(index=["country", "year", "cofog99"], columns="unit", values="value")
+    out = {}
+    for key, g in rows.dropna().groupby(["country", "year"]):
+        total = g.loc[(*key, "TOTAL")]
+        g = g[g["PC_GDP"] > 0.05]  # a share of 0.0 says nothing about the GDP
+        low = (g["MIO_EUR"] / (g["PC_GDP"] + 0.05)).max()  # M€ per 1 % of GDP
+        high = (g["MIO_EUR"] / (g["PC_GDP"] - 0.05)).min()
+        out[key] = round(total["MIO_EUR"] / ((low + high) / 2), 3) if low <= high else total["PC_GDP"]
+    return out
+
+
 def _provisional(raw: dict) -> set[tuple[str, int]]:
     """(country, year) pairs whose total is flagged provisional."""
     from fetchers.eurostat import decode_jsonstat
@@ -116,8 +135,7 @@ def compute_spending_breakdown() -> dict:
     raw = json.loads(latest_raw("eurostat_cofog2").read_text())
     provisional = _provisional(raw)
 
-    exp = load_eurostat_long("eurostat_exp")
-    pct_gdp = _by_country_year(pick(exp, unit="PC_GDP", cofog99="TOTAL", na_item="TE"))
+    pct_gdp = total_pct_gdp(load_eurostat_long("eurostat_exp"))
     main = load_eurostat_long("eurostat_main")
     main = main[(main["unit"] == "MIO_EUR") & (main["sector"] == "S13")]
     balance = _by_country_year(pick(main, na_item="B9"))
