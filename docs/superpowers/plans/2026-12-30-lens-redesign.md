@@ -28,8 +28,9 @@ Fiscoscope is a live public dashboard about French public money (https://fiscosc
 
 - **Step 1 (Tasks 1 and 2): done**, commits `bba9570`, `ab42c3b`, `f72ca5a`, `9dca6bd`. Pushed to `dev`, not published.
 - **Step 2 (Tasks 3 to 6): done**, commits `481c3ce`, `36a5046`, `22cfa4e`, `5ba4be8`. On `dev`, not pushed. Accepted by the owner on 2026-12-31.
-- **Next: step 3 (Task 7)**, then stop at owner review 3. If the owner asks you to start step 3, they have accepted step 2.
-- **Before Task 7:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; `npx vitest run` passes 277 tests; ESLint reports no error (the 11 older ones are fixed: add none).
+- **Step 3 (Task 7): done**, commit `b21a0ce`. On `dev`, not pushed. Waiting for owner review 3.
+- **Next: step 4 (Tasks 8 and 9)**, then stop at owner review 4. If the owner accepts step 3, start step 4.
+- **Before Task 8:** `git branch --show-current` prints `dev`; `git status --short` shows only the four folders that must not be committed; `npx vitest run` passes 281 tests; ESLint reports no error (the 11 older ones are fixed: add none).
 
 What step 1 left, where it differs from the text of Tasks 1 and 2:
 
@@ -49,6 +50,14 @@ What step 2 left, where it differs from the text of Tasks 3 to 6:
 - `/depenses` already has its title before its data, and its links already say "Vue d’ensemble" (Task 7 asks for it).
 - The footer is as wide as the header on every page.
 - For Task 12: the area bar shows "Sécurité" and "Social", but their accessible names are the full ones (WCAG 2.5.3).
+
+What step 3 left, where it differs from the text of Task 7:
+
+- `LensPage`: a `.lens-page__more` in `below` goes under the text on wide screens and after the lens on narrow ones (it replaces the `.next-list` rule). `.lens-page__sheet` is the cream sheet for charts on a coloured page.
+- `GroupList` lists the groups of the lens by name on narrow screens (homepage and areas).
+- `streamParts` also gives a `short` name. In the lens, a full name over 24 characters gives way to it. A group takes at least 3 % of the lens.
+- `TimeSeriesChart` accepts a block of a `KpiView` directly.
+- The area bar must have no vertical overflow: it would scroll when a link takes the focus. The current area is taller, not moved.
 
 ## Traps in this codebase
 
